@@ -26,6 +26,7 @@ went after similar past patterns, and lets you practise trades with paper money 
 | 📊 **TradingView-style chart** | Indicators (EMA, SMA, Bollinger, VWAP, Supertrend, Donchian, RSI, MACD, Stochastic, ATR, volume), drawing tools, full screen, dark/light themes. |
 | 📝 **Paper trading** | BUY or SELL any time. Drag stop/target lines on the chart, run several trades at once, close with ✕. Live prices from OANDA or the forming candle. |
 | 🤖 **Auto-trader** | Optional: opens and closes paper trades by itself from the predictions, with stop/target rules. |
+| 🧭 **Strategies button** | Switch on a rule-based strategy and its BUY / SELL arrows appear on the chart. First one: an indecision candle at a support or resistance line you draw yourself. |
 | 🧪 **Backtests** | 74 strategies (trend, reversal, breakout, candle and chart patterns) tested fairly year by year, with fees. |
 | 🛡️ **Safety** | Risk per trade, optional daily target / max loss, STOP ALL button, intraday close at your day-end time. |
 
@@ -73,7 +74,9 @@ The one strategy that passed every test so far: Supertrend (10, 3) on Gold, 3-ho
 
 **Tested and rejected** (no gain on unseen years): daily news, dollar-index features, "follow the bigger trend"
 filter, busy-hours-only filter, look-alike direction alone, bigger-timeframe predictions as inputs, other model
-types (random forest, XGBoost, LightGBM, neural network), weekly retraining.
+types (random forest, XGBoost, LightGBM, neural network), weekly retraining, and 39 support / resistance inputs
+(distance to yesterday's high and low, pivots, VWAP, volume profile, touch density, indecision at a level):
+on crypto in 2026 they changed accuracy by 0.1–0.3 points either way (`research/sr_features.py`).
 **Tested and kept:** Bitcoin futures data (funding, open interest), bigger-candle context for short candles,
 one model trained on all four coins together, a 100-situation test every model and strategy must pass.
 
@@ -153,12 +156,14 @@ If a key leaks, delete it in the Alpaca dashboard and generate a new one.
 
 ## 🧠 How a prediction is made
 
-1. **Features:** for each candle, ~100 numbers: trend, momentum, volatility, volume, candle shapes, what 71
-   strategies are saying, bigger-candle context and (for Bitcoin) futures data. Only data available *at that
-   moment* is used. Tests check that nothing peeks into the future.
+1. **Features:** for each candle, 123 numbers: trend, momentum, volatility, volume, candle shapes, what 71
+   strategies are saying, bigger-candle context, plus the candle size, look-ahead and kind of market. Only data
+   available *at that moment* is used. Tests check that nothing peeks into the future.
 2. **Labels:** did price move up or down by a set size (based on normal volatility) within the next N candles?
-3. **Training:** one model per market × candle size × look-ahead (next 1, 2, 3, 5 candles, and a longer one).
-4. **Walk-forward exams:** trained on past years, tested on the next year, repeated. 2025 onward is held out completely.
+3. **Training:** one model for every market × candle size × look-ahead (next 1, 2, 3, 5 candles, and a longer one).
+4. **Fair testing:** it learns from history up to the end of 2025; 2026 is held out completely and used only
+   for the final score. Every model must also pass a 100-situation test (each month, weekday, session, calm and
+   wild markets).
 5. **On the chart:** the model scores every closed candle, so arrows and their right/wrong score are shown live.
 
 ---
@@ -182,7 +187,7 @@ engine/                 ← the trading brain
 research/               ← features, labels, model training, fair experiments, saved models
 web/                    ← the website (HTML/CSS/JS, TradingView Lightweight Charts)
 pine/                   ← TradingView Pine Script version of a strategy
-tests/                  ← 77 automated tests:  python -m pytest -q
+tests/                  ← 79 automated tests:  python -m pytest -q
 ```
 
 ---
