@@ -9,8 +9,7 @@ went after similar past patterns, and lets you practise trades with paper money 
 **Markets:** Bitcoin, Ethereum, Solana, XRP · Gold · EUR/USD, GBP/USD, USD/JPY
 **Candle sizes:** 5 min, 10 min, 15 min, 30 min, 1 hour, 3 hours
 
-> ⚠️ TradyMe gives *predictions with honest odds*, not guarantees. Every number below was measured on
-> years the models never learned from. Start with 📝 Paper mode. Never trade money you can't afford to lose.
+> ⚠️ TradyMe gives *predictions with honest odds*, not guarantees. Start with 📝 Paper mode. Never trade money you can't afford to lose.
 
 ---
 
@@ -18,67 +17,32 @@ went after similar past patterns, and lets you practise trades with paper money 
 
 | Feature | What you see |
 |---|---|
-| 🧠 **One prediction model** | A single machine-learning model (gradient boosting) for every market, candle size and look-ahead. It learns from up to 11 years of candles (2015 → 2025; Solana from 2020) and gives "up X% / down Y%" for the next few candles or hours. |
-| ▲▼ **Chart arrows** | An up/down arrow on every 2nd candle, for every market and candle size. Big arrows with a % mean the model is sure. A live score ("58 right · 77 wrong") is shown on the chart. |
+| 🧠 **One prediction model** | A single machine-learning model (gradient boosting) for every market, candle size and look-ahead. It learns from about 10 years of candles and gives "up X% / down Y%" for the next few candles or hours. |
+| ▲▼ **Chart arrows** | Up/down arrows on the chart for every market and candle size. Big arrows with a % mean the model is sure. A live right/wrong score is shown on the chart. |
 | 🔮 **Look-alike forecast** | Finds the most similar moments in history and draws the range price moved in afterwards (likely band, wide band, middle path), compared against a random-walk baseline. |
 | 🎯 **Trade plan** | Stop-loss and 3 targets as prices, each with "how often this was reached before". |
 | 📐 **Patterns before they finish** | Double top/bottom, head & shoulders, triangles and wedges, flagged while still forming, with "BUY above / SELL below this line". |
 | 📊 **TradingView-style chart** | Indicators (EMA, SMA, Bollinger, VWAP, Supertrend, Donchian, RSI, MACD, Stochastic, ATR, volume), drawing tools, full screen, dark/light themes. |
 | 📝 **Paper trading** | BUY or SELL any time. Drag stop/target lines on the chart, run several trades at once, close with ✕. Live prices from OANDA or the forming candle. |
 | 🤖 **Auto-trader** | Optional: opens and closes paper trades by itself from the predictions, with stop/target rules. |
-| 🧭 **Strategies button** | Switch on a rule-based strategy and its BUY / SELL arrows appear on the chart. First one: an indecision candle at a support or resistance line you draw yourself. |
-| 🧪 **Backtests** | 74 strategies (trend, reversal, breakout, candle and chart patterns) tested fairly year by year, with fees. |
+| 🧭 **Strategies button** | Switch on a rule-based strategy and its BUY / SELL arrows appear on the chart, including strategies built around support and resistance lines you draw yourself. |
+| 🧪 **Backtests** | Many strategies (trend, reversal, breakout, candle and chart patterns) tested fairly year by year, with fees. |
 | 🛡️ **Safety** | Risk per trade, optional daily target / max loss, STOP ALL button, intraday close at your day-end time. |
 
 ---
 
-## 📏 Honest results (crypto: tested on 2026 only)
+## 📏 How it is tested
 
-The app uses **one model for every market** (`research/models/UNIVERSAL.joblib`; the copy in this repository
-learned from the four coins — train your own, including gold and forex, with `python -m research.universal`).
-It learns from history up to the end of 2025 and is tested on **2026 only** (January → early November 2026),
-which is never used for learning or for choosing anything. On crypto it scores the same as 81 separate models
-(one per coin × candle size × look-ahead, kept in `research/models/separate/`): 51.2% vs 51.2% right on all
-predictions. The table shows the separate models' 2026 results; the one model's are within a point of them.
+- **Unseen data only.** The model learns from past years and is scored on the most recent period, which is
+  never used for learning or for choosing anything.
+- **Many situations.** A model or strategy must hold up across different months, weekdays, trading sessions,
+  and calm and wild markets, not just on average.
+- **Real costs.** Strategies are replayed over years of candles with fees and slippage included, year by year.
+- **Honest about failures.** Ideas that do not improve results on unseen data are dropped.
 
-| Candle size · what is predicted | Right, all predictions | Right when ≥ 55% sure | Passed the 100-situation test |
-|---|---|---|---|
-| 5 min · next 1–5 candles / next ~2 h | 50.6–51.7% | 50.6–53.8% | 11 of 19 |
-| 10 min · next 1–3 candles / next ~4 h | 50.0–51.4% | 50.1–53.4% | 1 of 13 |
-| 15 min · next 1–5 candles / next ~6 h | 49.6–52.1% | 49.8–53.7% | 3 of 15 |
-| 30 min · next 1–3 candles / next ~6 h | 49.4–51.6% | 48.2–53.3% | 0 of 10 |
-| 1 hour · next 1–5 candles | 49.4–52.3% | 47.4–53.2% | 0 of 10 |
-| 1 hour · big move in the next ~6 h | 52.0–53.5% | 51.8–56.0% | 0 of 4 |
-| 3 hours · next 2 candles | 48.7–52.8% | 50.4–54.8% | 0 of 4 |
-| 3 hours · big move in the next ~6 h | 54.5–57.4% | 58.8–60.0% | 2 of 4 |
-
-Passed: 10 of 23 Bitcoin models, 3 of 22 Ethereum, 2 of 16 Solana, 2 of 18 XRP. Most short-candle models are
-within 1–3 points of a coin flip. The 3-hour "big move" models score highest, but they only count moments when a
-big move happened, and each rests on about 350 confident predictions.
-
-**History used for learning:** Bitcoin and XRP from January 2015 (11 years), Ethereum from August 2015
-(10.4 years), Solana from August 2020 (5.4 years: it did not exist earlier). Ethereum before August 2017 and XRP
-before February 2017 come from other exchanges; for 2015 to early 2016 their dollar prices are calculated from
-their Bitcoin prices (`research/extend_history.py`).
-
-**Forex and gold** models are trained locally and are not in this repository. Their earlier scores (64–71% when
-≥ 65% sure, GBP/USD and USD/JPY, 5–15 min) came from year-by-year exams on 2019 → 2024 under the previous set-up
-and have **not** been re-measured on 2026 yet.
-
-These are **prediction scores** (did price move the predicted way by a set amount?), **not trading profit**.
-Turned into real trades with a stop, a target and costs, they did **not** make money in 2026: the four 3-hour
-"big move" crypto models lost money under all 9 trading rules tried with real costs (0.27% per side), and made
-money in 22 of 36 coin-and-rule combinations with costs set to zero.
-The one strategy that passed every test so far: Supertrend (10, 3) on Gold, 3-hour candles, buy only
-(made money in 10 of 12 years, 2015 → 2026).
-
-**Tested and rejected** (no gain on unseen years): daily news, dollar-index features, "follow the bigger trend"
-filter, busy-hours-only filter, look-alike direction alone, bigger-timeframe predictions as inputs, other model
-types (random forest, XGBoost, LightGBM, neural network), weekly retraining, and 39 support / resistance inputs
-(distance to yesterday's high and low, pivots, VWAP, volume profile, touch density, indecision at a level):
-on crypto in 2026 they changed accuracy by 0.1–0.3 points either way (`research/sr_features.py`).
-**Tested and kept:** Bitcoin futures data (funding, open interest), bigger-candle context for short candles,
-one model trained on all four coins together, a 100-situation test every model and strategy must pass.
+Prediction accuracy is **not** trading profit: a model can be right more often than wrong and still lose money
+after costs. Current numbers change as the project develops, so they are kept out of this page; run the scripts
+in `research/` to measure them yourself.
 
 ---
 
@@ -156,14 +120,12 @@ If a key leaks, delete it in the Alpaca dashboard and generate a new one.
 
 ## 🧠 How a prediction is made
 
-1. **Features:** for each candle, 123 numbers: trend, momentum, volatility, volume, candle shapes, what 71
-   strategies are saying, bigger-candle context, plus the candle size, look-ahead and kind of market. Only data
-   available *at that moment* is used. Tests check that nothing peeks into the future.
+1. **Features:** for each candle, a set of numbers: trend, momentum, volatility, volume, candle shapes, what the
+   built-in strategies are saying, and bigger-candle context. Only data available *at that moment* is used.
+   Tests check that nothing peeks into the future.
 2. **Labels:** did price move up or down by a set size (based on normal volatility) within the next N candles?
-3. **Training:** one model for every market × candle size × look-ahead (next 1, 2, 3, 5 candles, and a longer one).
-4. **Fair testing:** it learns from history up to the end of 2025; 2026 is held out completely and used only
-   for the final score. Every model must also pass a 100-situation test (each month, weekday, session, calm and
-   wild markets).
+3. **Training:** one model for every market, candle size and look-ahead.
+4. **Fair testing:** the most recent period is held out completely and used only for the final score.
 5. **On the chart:** the model scores every closed candle, so arrows and their right/wrong score are shown live.
 
 ---
@@ -181,13 +143,13 @@ server/                 ← FastAPI web server + SQLite
 engine/                 ← the trading brain
   analysis.py             pre-scan, confidence, trap check, trade plan
   analogs.py              look-alike forecast
-  strategies/             74 strategies incl. chart patterns
+  strategies/             the strategies, incl. chart patterns
   data/                   Binance, OANDA (incl. live stream), Yahoo, futures
   backtest/  risk/  execution/
 research/               ← features, labels, model training, fair experiments, saved models
 web/                    ← the website (HTML/CSS/JS, TradingView Lightweight Charts)
 pine/                   ← TradingView Pine Script version of a strategy
-tests/                  ← 79 automated tests:  python -m pytest -q
+tests/                  ← automated tests:  python -m pytest -q
 ```
 
 ---
