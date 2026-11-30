@@ -8,6 +8,7 @@ went after similar past patterns, and lets you practise trades with paper money 
 
 **Markets:** Bitcoin, Ethereum, Solana, XRP · Gold · EUR/USD, GBP/USD, USD/JPY
 **Candle sizes:** 5 min, 10 min, 15 min, 30 min, 1 hour, 3 hours
+**Built with:** Python, FastAPI, scikit-learn, and [Claude Code](https://claude.com/claude-code) as the coding assistant
 
 > ⚠️ TradyMe gives *predictions with honest odds*, not guarantees. Start with 📝 Paper mode. Never trade money you can't afford to lose.
 
@@ -41,8 +42,11 @@ went after similar past patterns, and lets you practise trades with paper money 
 - **Honest about failures.** Ideas that do not improve results on unseen data are dropped.
 
 Prediction accuracy is **not** trading profit: a model can be right more often than wrong and still lose money
-after costs. Current numbers change as the project develops, so they are kept out of this page; run the scripts
-in `research/` to measure them yourself.
+after costs.
+
+**Latest result (November 2026, crypto, unseen 2026 data):** most short-candle predictions are right 50–53% of
+the time; the model's confident longer-range predictions reach 56% on 1-hour candles and 57–60% on 3-hour
+candles. Numbers change as testing continues; run the scripts in `research/` to measure them yourself.
 
 ---
 
@@ -156,7 +160,8 @@ tests/                  ← automated tests:  python -m pytest -q
 
 ## 🚧 Status
 
-In progress.
+Working version done: prediction model, charts, paper trading, auto-trader, backtests, safety settings.
+Now improving: accuracy, and testing strategies year by year.
 
 ---
 
