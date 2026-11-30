@@ -17,7 +17,7 @@ went after similar past patterns, and lets you practise trades with paper money 
 
 | Feature | What you see |
 |---|---|
-| 🧠 **One prediction model** | A single machine-learning model (gradient boosting) for every market, candle size and look-ahead. It learns from about 10 years of candles and gives "up X% / down Y%" for the next few candles or hours. |
+| 🧠 **One prediction model** | A single machine-learning model (gradient boosting) for every market, candle size and look-ahead. It learns from about 10 years of candles (less for newer markets) and gives "up X% / down Y%" for the next few candles or hours. |
 | ▲▼ **Chart arrows** | Up/down arrows on the chart for every market and candle size. Big arrows with a % mean the model is sure. A live right/wrong score is shown on the chart. |
 | 🔮 **Look-alike forecast** | Finds the most similar moments in history and draws the range price moved in afterwards (likely band, wide band, middle path), compared against a random-walk baseline. |
 | 🎯 **Trade plan** | Stop-loss and 3 targets as prices, each with "how often this was reached before". |
@@ -25,7 +25,7 @@ went after similar past patterns, and lets you practise trades with paper money 
 | 📊 **TradingView-style chart** | Indicators (EMA, SMA, Bollinger, VWAP, Supertrend, Donchian, RSI, MACD, Stochastic, ATR, volume), drawing tools, full screen, dark/light themes. |
 | 📝 **Paper trading** | BUY or SELL any time. Drag stop/target lines on the chart, run several trades at once, close with ✕. Live prices from OANDA or the forming candle. |
 | 🤖 **Auto-trader** | Optional: opens and closes paper trades by itself from the predictions, with stop/target rules. |
-| 🧭 **Strategies button** | Switch on a rule-based strategy and its BUY / SELL arrows appear on the chart, including strategies built around support and resistance lines you draw yourself. |
+| 🧭 **Strategies button** | Switch on a rule-based strategy and its BUY / SELL arrows appear on the chart, for example an indecision candle at a support or resistance line you draw yourself. |
 | 🧪 **Backtests** | Many strategies (trend, reversal, breakout, candle and chart patterns) tested fairly year by year, with fees. |
 | 🛡️ **Safety** | Risk per trade, optional daily target / max loss, STOP ALL button, intraday close at your day-end time. |
 
@@ -35,8 +35,8 @@ went after similar past patterns, and lets you practise trades with paper money 
 
 - **Unseen data only.** The model learns from past years and is scored on the most recent period, which is
   never used for learning or for choosing anything.
-- **Many situations.** A model or strategy must hold up across different months, weekdays, trading sessions,
-  and calm and wild markets, not just on average.
+- **Many situations.** Every model and strategy is also checked across different months, weekdays, trading
+  sessions, and calm and wild markets, not just on average. Not all of them pass.
 - **Real costs.** Strategies are replayed over years of candles with fees and slippage included, year by year.
 - **Honest about failures.** Ideas that do not improve results on unseen data are dropped.
 
