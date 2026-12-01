@@ -444,12 +444,20 @@ function tpLines() {
 });
 $("#tp-hide").addEventListener("click", () => { tpShow = false; tpLines(); });
 
-// ✋ drag "Your stop" / "Your target" lines up and down on the chart
+// ✋ drag "Your stop" / "Your target" lines up and down on the chart.
+// The same works for a trade that is already OPEN: drag its "Trade stop" / "Trade target" line and it is saved.
 (function dragLines() {
   const host = $("#chart");
   let drag = null;
   const near = (yy) => {
     if (!candleSeries) return null;
+    for (const p of OPEN_POS.filter((x) => x.market === SETTINGS.market)) {          // an open trade's lines come first
+      for (const field of ["stop_loss", "take_profit"]) {
+        const ly = p[field] > 0 ? candleSeries.priceToCoordinate(p[field]) : null;
+        if (ly != null && Math.abs(ly - yy) <= 7) return { pid: p.id, field, from: p[field] };
+      }
+    }
+    if (!tpShow) return null;
     for (const [sel, name] of [["#tp-stop", "stop"], ["#tp-target", "target"]]) {
       const v = parseFloat($(sel).value), ly = v > 0 ? candleSeries.priceToCoordinate(v) : null;
       if (ly != null && Math.abs(ly - yy) <= 7) return { sel, name };
@@ -468,13 +476,32 @@ $("#tp-hide").addEventListener("click", () => { tpShow = false; tpLines(); });
   host.addEventListener("pointermove", (e) => {
     if (!drag) { host.style.cursor = near(yOf(e)) ? "ns-resize" : ""; return; }
     const price = candleSeries.coordinateToPrice(yOf(e));
-    if (price != null && price > 0) { $(drag.sel).value = price.toFixed(market(SETTINGS.market).decimals); tpLines(); }
+    if (!(price != null && price > 0)) return;
+    if (drag.pid != null) {                                 // an open trade: move its line while you drag
+      const p = OPEN_POS.find((x) => x.id === drag.pid);
+      drag.to = +price.toFixed(market(SETTINGS.market).decimals);
+      if (p) { p[drag.field] = drag.to; drawPositions(); }
+      return;
+    }
+    $(drag.sel).value = price.toFixed(market(SETTINGS.market).decimals); tpLines();
   }, true);
-  const end = () => {
+  const end = async () => {
     if (!drag) return;
+    const d = drag;
     drag = null;
     chart.applyOptions({ handleScroll: true, handleScale: true });
     host.style.cursor = "";
+    if (d.pid == null || d.to == null || d.to === d.from) return;
+    const what = d.field === "stop_loss" ? "stop" : "target";
+    try {
+      await api(`/api/levels/${d.pid}?${what}=${d.to}`, { method: "POST" });
+      toast(`✅ ${what === "stop" ? "Stop-loss" : "Target"} moved to ${px(SETTINGS.market, d.to)}`);
+    } catch (err) {                                         // not allowed (e.g. wrong side of the price) → put it back
+      const p = OPEN_POS.find((x) => x.id === d.pid);
+      if (p) { p[d.field] = d.from; drawPositions(); }
+      toast("⚠️ " + err.message, 6000);
+    }
+    refreshAccount();
   };
   host.addEventListener("pointerup", end, true);
   host.addEventListener("pointercancel", end, true);
@@ -1146,8 +1173,8 @@ function drawPositions() {
     const add = (price, color, title, style) => price && candleSeries._pos.push(candleSeries.createPriceLine({
       price, color, lineStyle: style, lineWidth: 2, axisLabelVisible: true, title }));
     add(p.entry, "#8a6d00", `${buy ? "BUY" : "SELL"} · ${signed(p.upnl)}`, 0);
-    add(p.stop_loss, c.sell, "Trade stop", 2);
-    add(p.take_profit, c.buy, "Trade target", 2);
+    add(p.stop_loss, c.sell, "Trade stop ✋", 2);          // ✋ = drag it to move
+    add(p.take_profit, c.buy, "Trade target ✋", 2);
     const x = document.createElement("button");
     x.className = "pos-x"; x.textContent = "✕"; x.title = "Close this trade now";
     x.dataset.price = p.entry;

@@ -529,6 +529,36 @@ def protect(pid: int):
     return {"ok": True}
 
 
+@app.post("/api/levels/{pid}")
+def move_levels(pid: int, stop: float | None = None, target: float | None = None):
+    """Move the stop-loss and / or the target of an OPEN trade (you dragged its line on the chart)."""
+    rows = db.q("SELECT * FROM positions WHERE id=?", (pid,))
+    if not rows:
+        raise HTTPException(404, "Trade not found (maybe it already closed).")
+    p = rows[0]
+    long_ = p["side"] == "LONG"
+    new_stop = p["stop_loss"] if stop is None else stop
+    new_target = p["take_profit"] if target is None else target
+    if (new_stop is not None and new_stop <= 0) or (new_target is not None and new_target <= 0):
+        raise HTTPException(400, "A stop or target must be a price above zero.")
+    try:
+        price = account.live_price(p["market"]) or account.last_price(p["market"])[0]
+    except Exception:
+        price = None
+    if price:                                               # on the wrong side of the price it would close at once
+        side = "BUY" if long_ else "SELL"
+        if stop is not None and ((long_ and stop >= price) or (not long_ and stop <= price)):
+            raise HTTPException(400, f"For a {side} trade the stop-loss must be {'below' if long_ else 'above'} the "
+                                     f"price now ({price:g}). To get out now, close the trade with ✕.")
+        if target is not None and ((long_ and target <= price) or (not long_ and target >= price)):
+            raise HTTPException(400, f"For a {side} trade the target must be {'above' if long_ else 'below'} the "
+                                     f"price now ({price:g}). To take profit now, close the trade with ✕.")
+    account.update_stop(pid, new_stop, new_target)
+    moved = " and ".join(n for n, v in (("stop-loss", stop), ("target", target)) if v is not None)
+    note(f"✋ {p['market']}: you moved the {moved}.")
+    return {"ok": True, "stop_loss": new_stop, "take_profit": new_target}
+
+
 @app.post("/api/emergency-stop")
 def emergency_stop():
     db.save_settings({"auto": False})
