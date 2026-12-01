@@ -500,3 +500,4 @@ body.chart-max .tv-side { top: 8px; }
 @media (max-width: 520px) { .tv-chart { padding-left: 6px; } .tv-tools { display: none; } }
 .tv-tools .tt-buy { color: var(--buy); } .tv-tools .tt-sell { color: var(--sell); }
 .tv-tools .tt-buy.on { background: var(--buy); color: #fff; } .tv-tools .tt-sell.on { background: var(--sell); color: #fff; }
+.tv-tools button.armed { box-shadow: inset 0 0 0 1.5px var(--accent); }

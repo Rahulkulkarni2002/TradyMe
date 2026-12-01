@@ -402,8 +402,12 @@
     for (const id in on) document.getElementById(id)?.classList.toggle("on", on[id]);
   }
 
+  let lastTool = (() => { try { return localStorage.getItem("drawLastTool") || "line"; } catch { return "line"; } })();
   function setTool(t) {
     tool = tool === t ? null : t;
+    if (tool) { lastTool = tool; try { localStorage.setItem("drawLastTool", tool); } catch {} }
+    // the tool that the Shift key switches on / off gets a thin outline
+    document.querySelectorAll("#draw-tools [data-tool]").forEach((b) => b.classList.toggle("armed", !tool && b.dataset.tool === lastTool));
     document.querySelectorAll("#draw-tools [data-tool]").forEach((b) => b.classList.toggle("on", b.dataset.tool === tool));
     const cur = document.getElementById("draw-cursor"); if (cur) cur.classList.toggle("on", !tool);
     svg.style.pointerEvents = tool ? "auto" : "none";            // when no tool: the chart scrolls/zooms as normal
@@ -471,6 +475,7 @@
     for (const id in toggles) document.getElementById(id)?.addEventListener("click", () => { toggles[id](); paintToggles(); render(); });
     paintToggles();
     document.getElementById("draw-cursor")?.classList.add("on");
+    document.querySelectorAll("#draw-tools [data-tool]").forEach((b) => b.classList.toggle("armed", b.dataset.tool === lastTool));
     const pb = document.getElementById("draw-patterns");
     const paintPb = () => pb.classList.toggle("on", showPatterns);
     pb.addEventListener("click", () => { showPatterns = !showPatterns; try { localStorage.setItem("showPatterns", showPatterns ? "1" : "0"); } catch {} paintPb(); render(); });
@@ -479,6 +484,17 @@
     document.getElementById("draw-clear").addEventListener("click", () => {
       if (!locked && drawings.length && confirm("Remove all drawings on this market?")) { drawings = []; save(); render(); }
     });
+    // ⇧ Shift (pressed on its own) switches the last drawing tool ON, Shift again switches it OFF → the chart slides again
+    let shiftAlone = false;
+    const typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "") || e.target?.isContentEditable;
+    document.addEventListener("keydown", (e) => { shiftAlone = e.key === "Shift" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e) ? true : (e.key === "Shift" ? shiftAlone : false); });
+    document.addEventListener("keyup", (e) => {
+      if (e.key !== "Shift" || !shiftAlone) return;
+      shiftAlone = false;
+      if (document.body.dataset.tab && document.body.dataset.tab !== "trade") return;
+      draft = null; setTool(tool || lastTool); render();
+    });
+    window.addEventListener("blur", () => { shiftAlone = false; });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { draft = null; measure = null; if (tool) setTool(tool); render(); } });
     setInterval(render, 150);                                     // follow zoom / scroll / new candles
   }
