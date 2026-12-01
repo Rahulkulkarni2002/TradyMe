@@ -6,6 +6,10 @@
   let tool = null;                 // null = normal chart (scroll/zoom), or "line" | "hline" | "rect" | "circle"
   let drawings = [];
   let draft = null;
+  let measure = null;              // 📏 the ruler: shown until the next click, never saved
+  const flag = (k) => { try { return localStorage.getItem(k) === "1"; } catch { return false; } };
+  const setFlag = (k, v) => { try { localStorage.setItem(k, v ? "1" : "0"); } catch {} };
+  let magnet = flag("drawMagnet"), locked = flag("drawLocked"), hidden = flag("drawHidden");
   let svg = null;
   let patterns = [];
   let forming = [];
@@ -40,11 +44,26 @@
   }
   const x = (t) => { const l = logicalOf(t); return l == null ? null : chart.timeScale().logicalToCoordinate(l); };
   const y = (p) => candleSeries.priceToCoordinate(p);
-  const toPoint = (px, py) => ({ time: timeOfLogical(chart.timeScale().coordinateToLogical(px)), price: candleSeries.coordinateToPrice(py) });
+  const toPoint = (px, py) => {
+    const p = { time: timeOfLogical(chart.timeScale().coordinateToLogical(px)), price: candleSeries.coordinateToPrice(py) };
+    if (!magnet || p.time == null || p.price == null) return p;
+    const cs = lastSuggestion?.candles || [];
+    let best = null;
+    for (let i = cs.length - 1; i >= 0; i--) {              // the candle this time falls in
+      if (cs[i].time <= p.time + tfSec() / 2) { best = cs[i]; break; }
+    }
+    if (!best || Math.abs(best.time - p.time) > tfSec()) return p;
+    let snap = null, gap = 14;                              // only snap when within 14 pixels
+    for (const v of [best.open, best.high, best.low, best.close]) {
+      const yy = candleSeries.priceToCoordinate(v);
+      if (yy != null && Math.abs(yy - py) < gap) { gap = Math.abs(yy - py); snap = v; }
+    }
+    return snap == null ? p : { time: p.time, price: snap };
+  };
 
   let dragging = null;                                     // { d: drawing, key: "a" | "b" | "move" } while an end is dragged
   document.addEventListener("pointermove", (e) => {
-    if (!dragging || !svg) return;
+    if (!dragging || !svg || locked) return;
     const r = svg.getBoundingClientRect();
     const p = toPoint(e.clientX - r.left, e.clientY - r.top);
     if (p.price == null) return;
@@ -139,9 +158,9 @@
       svg.appendChild(g);
     };
     const inView = (v, max) => Math.max(12, Math.min(max - 12, v));
-    for (const d of [...drawings, ...(draft ? [draft] : [])]) {
+    for (const d of [...(hidden ? [] : drawings), ...(draft ? [draft] : []), ...(measure ? [measure] : [])]) {
       const x1 = x(d.a.time), y1 = y(d.a.price);
-      const mine = d !== draft;
+      const mine = d !== draft && d !== measure && !locked;
       const style = { stroke: color, "stroke-width": 2, fill: "none" };
       if (d.type === "hline") {
         if (y1 == null) continue;
@@ -150,8 +169,31 @@
         continue;
       }
       if (x1 == null || y1 == null) continue;
+      if (d.type === "text") {                              // 🅣 a note on the chart
+        const surf = getComputedStyle(document.getElementById("chart")).getPropertyValue("--surface").trim() || "#fff";
+        const t = el("text", { x: x1 + 10, y: y1 + 4, fill: color, "font-size": 13, "font-weight": 700,
+          stroke: surf, "stroke-width": 3, "paint-order": "stroke" });
+        t.textContent = d.text; svg.appendChild(t);
+        if (mine) { handle(x1, y1, d, "a"); closeBtn(x1, y1 - 18, d); }
+        continue;
+      }
       const x2 = x(d.b.time), y2 = y(d.b.price);
       if (x2 == null || y2 == null) continue;
+      if (d.type === "measure") { drawMeasure(d, x1, y1, x2, y2); continue; }
+      if (d.type === "fib") {                               // Fibonacci retracement between the two points
+        const L = Math.min(x1, x2), Rr = Math.max(x1, x2, L + 60);
+        const cols = ["#8a93a6", "#e5484d", "#f59e0b", "#22a06b", "#0ea5e9", "#6b7cff", "#8a93a6"];
+        [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1].forEach((f, i) => {
+          const pr = d.b.price + (d.a.price - d.b.price) * f, yy = y(pr);
+          if (yy == null) return;
+          svg.appendChild(el("line", { x1: L, x2: Rr, y1: yy, y2: yy, stroke: cols[i], "stroke-width": 1.4 }));
+          const t = el("text", { x: Rr + 4, y: yy + 4, fill: cols[i], "font-size": 10.5, "font-weight": 700, stroke: "none" });
+          t.textContent = `${f} (${px(SETTINGS.market, pr)})`; svg.appendChild(t);
+        });
+        svg.appendChild(el("line", { x1, y1, x2, y2, stroke: "#8a93a6", "stroke-width": 1, "stroke-dasharray": "3 3" }));
+        if (mine) { closeBtn(inView((x1 + x2) / 2, W - 96), inView(Math.min(y1, y2) - 12, svg.clientHeight || 400), d); handle(x1, y1, d, "a"); handle(x2, y2, d, "b"); }
+        continue;
+      }
       if (d.type === "pos") {                               // 📦 trade box: entry (a), stop + right edge (b), target (t)
         const tp = d.t != null ? d.t : d.a.price - 2 * (d.b.price - d.a.price);
         const yt = y(tp);
@@ -178,6 +220,24 @@
     }
   }
 
+  // 📏 Ruler: price change, %, number of candles and time between two points
+  function drawMeasure(d, x1, y1, x2, y2) {
+    const up = d.b.price >= d.a.price, col = up ? "#2f6bff" : "#e5484d";
+    const g = el("g", {});
+    g.appendChild(el("rect", { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1),
+      fill: col, "fill-opacity": 0.14, stroke: col, "stroke-width": 1 }));
+    const diff = d.b.price - d.a.price, bars = Math.round(Math.abs(d.b.time - d.a.time) / tfSec());
+    const mins = Math.abs(d.b.time - d.a.time) / 60;
+    const dur = mins >= 2880 ? `${(mins / 1440).toFixed(1)} days` : mins >= 120 ? `${(mins / 60).toFixed(1)} h` : `${Math.round(mins)} min`;
+    const txt = `${diff >= 0 ? "+" : "−"}${px(SETTINGS.market, Math.abs(diff))} (${diff >= 0 ? "+" : "−"}${(Math.abs(diff) / d.a.price * 100).toFixed(2)}%) · ${bars} candles · ${dur}`;
+    const tw = txt.length * 6.4 + 14, cx = (x1 + x2) / 2, ly = up ? Math.min(y1, y2) - 24 : Math.max(y1, y2) + 6;
+    g.appendChild(el("rect", { x: cx - tw / 2, y: ly, width: tw, height: 20, rx: 5, fill: col, stroke: "none" }));
+    const t = el("text", { x: cx, y: ly + 14, fill: "#fff", "font-size": 11.5, "font-weight": 700, "text-anchor": "middle", stroke: "none" });
+    t.textContent = txt; g.appendChild(t);
+    svg.appendChild(g);
+  }
+
+  const posAmount = () => { try { return parseFloat(localStorage.getItem("posAmount")) || 1000; } catch { return 1000; } };
   // 📦 Trade box you draw yourself: red = risk, green = reward, with stop, target, risk/reward and how it ended
   function drawPosition(d, tp, L, R, ye, ys, yt) {
     const cs = getComputedStyle(document.getElementById("chart"));
@@ -203,19 +263,33 @@
     if (exit == null && last) exit = last.close;
     const pnl = exit == null ? null : (short ? entry - exit : exit - entry);
     const fmt = (v) => px(SETTINGS.market, v), pct = (v) => (v / entry * 100).toFixed(2) + "%";
-    const tag = (cy, text, bg) => {
+    const tag = (cy, text, bg, onClick) => {
       const tw = text.length * 6.4 + 14, lx = L + 14;       // starts right of the round handle
-      g.appendChild(el("rect", { x: lx, y: cy - 10, width: tw, height: 20, rx: 5, fill: bg, stroke: "none", opacity: 0.95 }));
+      const box = el("g", {});
+      box.appendChild(el("rect", { x: lx, y: cy - 10, width: tw, height: 20, rx: 5, fill: bg, stroke: "none", opacity: 0.95 }));
       const t = el("text", { x: lx + tw / 2, y: cy + 4, fill: "#fff", "font-size": 11.5, "font-weight": 700, "text-anchor": "middle", stroke: "none" });
-      t.textContent = text; g.appendChild(t);
+      t.textContent = text; box.appendChild(t);
+      if (onClick && !tool && !locked) {
+        box.style.pointerEvents = "auto"; box.style.cursor = "pointer";
+        const tip = el("title", {}); tip.textContent = "Click to change the amount of this trade"; box.appendChild(tip);
+        box.addEventListener("pointerdown", (e) => { e.stopPropagation(); e.preventDefault(); onClick(); });
+      }
+      g.appendChild(box);
     };
-    tag(ys + (short ? -12 : 12), `Stop: ${fmt(stop)} · ${fmt(risk)} away (${pct(risk)})`, sellC);
-    tag(yt + (short ? 12 : -12), `Target: ${fmt(tp)} · ${fmt(reward)} away (${pct(reward)})`, buyC);
-    const res = pnl == null ? "" : how === "target" ? ` · Hit target +${pct(reward)}` : how === "stop" ? ` · Hit stop −${pct(risk)}`
-      : ` · Open ${pnl >= 0 ? "+" : "−"}${pct(Math.abs(pnl))}`;
+    // the amount YOU put into this trade: how many units, and the money lost at the stop / won at the target
+    const amt = d.amt > 0 ? d.amt : posAmount();
+    const qty = amt / entry, usd = (v) => "$" + (Math.abs(v) * qty).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    const qtyTxt = qty >= 100 ? qty.toFixed(0) : qty >= 1 ? qty.toFixed(2) : qty.toPrecision(3);
+    tag(ys + (short ? -12 : 12), `Stop: ${fmt(stop)} (${pct(risk)}) · lose ${usd(risk)}`, sellC);
+    tag(yt + (short ? 12 : -12), `Target: ${fmt(tp)} (${pct(reward)}) · win ${usd(reward)}`, buyC);
+    const res = pnl == null ? "" : how === "target" ? ` · Hit target +${usd(reward)}` : how === "stop" ? ` · Hit stop −${usd(risk)}`
+      : ` · Open ${pnl >= 0 ? "+" : "−"}${usd(pnl)}`;
     const mid = wrong ? "Move the target to the other side of the entry"
-      : `${short ? "Sell" : "Buy"} ${fmt(entry)} · Risk/Reward 1:${(reward / risk).toFixed(2)}${res}`;
-    tag(ye, mid, wrong ? "#6b7280" : how === "target" ? buyC : how === "stop" ? sellC : "#4b5563");
+      : `${short ? "Sell" : "Buy"} ${fmt(entry)} · $${amt.toLocaleString()} ✎ · Qty ${qtyTxt} · Risk/Reward 1:${(reward / risk).toFixed(2)}${res}`;
+    tag(ye, mid, wrong ? "#6b7280" : how === "target" ? buyC : how === "stop" ? sellC : "#4b5563", d === draft ? null : () => {
+      const v = parseFloat(prompt("Amount you put into this trade ($):", String(amt)));
+      if (v > 0) { d.amt = v; try { localStorage.setItem("posAmount", String(v)); } catch {} save(); render(); }
+    });
     svg.appendChild(g);
   }
 
@@ -323,9 +397,15 @@
     svg.appendChild(g);
   }
 
+  function paintToggles() {
+    const on = { "draw-magnet": magnet, "draw-lock": locked, "draw-hide": hidden };
+    for (const id in on) document.getElementById(id)?.classList.toggle("on", on[id]);
+  }
+
   function setTool(t) {
     tool = tool === t ? null : t;
     document.querySelectorAll("#draw-tools [data-tool]").forEach((b) => b.classList.toggle("on", b.dataset.tool === tool));
+    const cur = document.getElementById("draw-cursor"); if (cur) cur.classList.toggle("on", !tool);
     svg.style.pointerEvents = tool ? "auto" : "none";            // when no tool: the chart scrolls/zooms as normal
     svg.style.cursor = tool ? "crosshair" : "default";
   }
@@ -342,7 +422,14 @@
       const r = svg.getBoundingClientRect();
       const p = toPoint(e.clientX - r.left, e.clientY - r.top);
       if (p.time == null || p.price == null) return;
+      measure = null;
+      if (hidden) { hidden = false; setFlag("drawHidden", false); paintToggles(); }      // drawing again shows the drawings
       if (tool === "hline") { drawings.push({ type: "hline", a: p }); save(); render(); return; }
+      if (tool === "text") {
+        const txt = (prompt("Text to put on the chart:") || "").trim();
+        if (txt) { drawings.push({ type: "text", a: p, text: txt.slice(0, 80) }); save(); }
+        setTool("text"); render(); return;
+      }
       draft = { type: tool, a: p, b: p };
       svg.setPointerCapture(e.pointerId);
     });
@@ -354,24 +441,33 @@
     });
     svg.addEventListener("pointerup", () => {
       if (!draft) return;
+      if (draft.type === "measure") { measure = draft; draft = null; render(); return; }
       if (draft.type === "pos") {                           // target starts at 1:2; drag its handle to change it
         const risk = draft.b.price - draft.a.price;
         if (!risk || Math.abs(y(draft.b.price) - y(draft.a.price)) < 4) { draft = null; render(); return; }
         draft.t = draft.a.price - 2 * risk;
+        draft.amt = posAmount();
         if (Math.abs(x(draft.b.time) - x(draft.a.time)) < 40) draft.b = { ...draft.b, time: draft.a.time + 20 * tfSec() };
       }
       drawings.push(draft); draft = null; save(); render();
     });
     document.querySelectorAll("#draw-tools [data-tool]").forEach((b) => b.addEventListener("click", () => setTool(b.dataset.tool)));
+    document.getElementById("draw-cursor")?.addEventListener("click", () => { if (tool) setTool(tool); measure = null; render(); });
+    const toggles = { "draw-magnet": () => { magnet = !magnet; setFlag("drawMagnet", magnet); },
+                      "draw-lock": () => { locked = !locked; setFlag("drawLocked", locked); },
+                      "draw-hide": () => { hidden = !hidden; setFlag("drawHidden", hidden); } };
+    for (const id in toggles) document.getElementById(id)?.addEventListener("click", () => { toggles[id](); paintToggles(); render(); });
+    paintToggles();
+    document.getElementById("draw-cursor")?.classList.add("on");
     const pb = document.getElementById("draw-patterns");
     const paintPb = () => pb.classList.toggle("on", showPatterns);
     pb.addEventListener("click", () => { showPatterns = !showPatterns; try { localStorage.setItem("showPatterns", showPatterns ? "1" : "0"); } catch {} paintPb(); render(); });
     paintPb();
-    document.getElementById("draw-undo").addEventListener("click", () => { drawings.pop(); save(); render(); });
+    document.getElementById("draw-undo").addEventListener("click", () => { if (!locked) { drawings.pop(); save(); render(); } });
     document.getElementById("draw-clear").addEventListener("click", () => {
-      if (drawings.length && confirm("Remove all drawings on this market?")) { drawings = []; save(); render(); }
+      if (!locked && drawings.length && confirm("Remove all drawings on this market?")) { drawings = []; save(); render(); }
     });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { draft = null; if (tool) setTool(tool); render(); } });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { draft = null; measure = null; if (tool) setTool(tool); render(); } });
     setInterval(render, 150);                                     // follow zoom / scroll / new candles
   }
 

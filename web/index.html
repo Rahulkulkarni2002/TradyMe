@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=36">
+  <link rel="stylesheet" href="/static/style.css?v=37">
   <script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
 </head>
 <body data-tab="trade">
@@ -101,15 +101,6 @@
             <div id="ind-menu" class="ind-menu hidden"></div></div>
           <div class="ind-wrap"><button id="strat-btn" class="tv-btn" title="Your strategies">🕯️ Strategies</button>
             <div id="strat-menu" class="ind-menu hidden"></div></div>
-          <div class="draw-tools tv-draw" id="draw-tools">
-            <button data-tool="line" title="Trend line — drag">╱</button>
-            <button data-tool="hline" title="Horizontal level — click">―</button>
-            <button data-tool="rect" title="Box — drag">▭</button>
-            <button data-tool="circle" title="Circle — drag">◯</button>
-            <button data-tool="pos" title="Trade box — drag from your ENTRY to your STOP. Shows stop, target, risk/reward and how it ended. Drag the dots to adjust.">⚖</button>
-            <button id="draw-undo" title="Undo last drawing">↶</button>
-            <button id="draw-clear" title="Clear all drawings">✕</button>
-          </div>
           <span class="tv-grow"></span>
           <div class="more-wrap">
             <button id="more-btn" class="tv-btn" title="More chart tools">More ▾</button>
@@ -147,6 +138,25 @@
         <div class="tv-body">
           <div class="tv-chart">
             <div class="tv-status"><b id="chart-title-sub"></b> <span id="chart-live" class="live-dot"></span> <span id="tv-score" class="tv-score"></span></div>
+            <div class="draw-tools tv-tools" id="draw-tools">
+              <button id="draw-cursor" title="Normal mouse: move and zoom the chart">✛</button>
+              <button data-tool="line" title="Trend line: drag">╱</button>
+              <button data-tool="hline" title="Horizontal level: click">―</button>
+              <button data-tool="fib" title="Fibonacci retracement: drag from the start of a move to its end">𝌆</button>
+              <button data-tool="rect" title="Box / zone: drag. Your strategies use it as a support or resistance zone">▭</button>
+              <button data-tool="circle" title="Circle: drag">◯</button>
+              <button data-tool="text" title="Text note: click where it should go">T</button>
+              <span class="tt-sep"></span>
+              <button data-tool="pos" title="Trade box (buy or sell): drag from your ENTRY to your STOP. Drag down for a buy, up for a sell. Shows stop, target, risk/reward, money won or lost for your amount, and how it ended. Drag the dots to adjust; click the middle label to change the amount.">⚖</button>
+              <button data-tool="measure" title="Ruler: drag to measure price change, %, candles and time">📏</button>
+              <span class="tt-sep"></span>
+              <button id="draw-magnet" title="Magnet: drawings snap to the candle's open, high, low or close">🧲</button>
+              <button id="draw-lock" title="Lock all drawings so they cannot be moved or removed">🔒</button>
+              <button id="draw-hide" title="Hide / show all drawings">👁</button>
+              <span class="tt-sep"></span>
+              <button id="draw-undo" title="Undo last drawing">↶</button>
+              <button id="draw-clear" title="Remove all drawings on this market">🗑</button>
+            </div>
             <div id="chart" class="chart"><div id="arrow-pop" class="arrow-pop hidden"></div></div>
             <div id="ind-panes" class="ind-panes"></div>
             <div id="plan-box" class="plan-box hidden"></div>
@@ -332,8 +342,8 @@
 
   <div id="tip" class="tip hidden"></div>
   <div id="toast" class="toast hidden"></div>
-  <script src="/static/app.js?v=62"></script>
-  <script src="/static/draw.js?v=18"></script>
+  <script src="/static/app.js?v=63"></script>
+  <script src="/static/draw.js?v=20"></script>
   <script src="/static/indicators.js?v=5"></script>
 </body>
 </html>

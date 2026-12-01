@@ -687,7 +687,7 @@ async function loadMyStrategy() {
       myStratData[st.key] = r;
       const live = r.live, last = r.signals[r.signals.length - 1];
       html += `<div class="ms-levels">${r.your_lines ? `📏 Using <b>your ${r.your_lines} drawn line${r.your_lines > 1 ? "s" : ""}</b> as the levels (sell under a line, buy above it)`
-        : `📏 Levels found automatically. <b>Draw your own lines or zones</b> (― ╱ or ▭ in the top bar) and it uses those.`}</div>`;
+        : `📏 Levels found automatically. <b>Draw your own lines or zones</b> (― ╱ or ▭ in the tools on the left of the chart) and it uses those.`}</div>`;
       if (r.wins + r.losses) html += `<div class="muted">On this chart: ${r.wins} hit target · ${r.losses} stopped</div>`;
       if (live) {
         const up = live.action === "BUY";

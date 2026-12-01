@@ -486,3 +486,15 @@ body.chart-max .tv-side { top: 8px; }
 #strat-menu { width: 380px; }
 .tv-bar .tv-btn, .tv-bar #more-btn { white-space: nowrap; }
 .mystrat-card .ms-levels { margin: 2px 0 5px; }
+
+/* TradingView-style tool strip down the left side of the chart */
+.tv-chart { position: relative; padding-left: 46px; }
+.tv-tools { position: absolute; left: 5px; top: 34px; width: 36px; display: flex; flex-direction: column; flex-wrap: nowrap;
+  align-items: center; gap: 2px; margin: 0; padding: 4px 0; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 9px; z-index: 6; }
+.tv-tools button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--text-2);
+  font: 600 .95rem var(--font); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.tv-tools button:hover { background: var(--surface); color: var(--text); }
+.tv-tools button.on { background: var(--accent); color: #fff; }
+.tv-tools .tt-sep { width: 22px; height: 1px; background: var(--line); margin: 3px 0; }
+@media (max-width: 900px) { .tv-chart { padding-left: 6px; } .tv-tools { display: none; } }
