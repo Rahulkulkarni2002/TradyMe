@@ -49,6 +49,7 @@
     const p = toPoint(e.clientX - r.left, e.clientY - r.top);
     if (p.price == null) return;
     if (dragging.key === "move") dragging.d.a = { ...dragging.d.a, price: p.price };      // a level only moves up / down
+    else if (dragging.key === "t") dragging.d.t = p.price;                                // trade box: the target line
     else if (p.time != null) dragging.d[dragging.key] = p;
     render();
   });
@@ -132,7 +133,7 @@
     // a round handle on each end: drag it to stretch or move that end
     const handle = (cx, cy, d, key) => {
       const g = el("circle", { cx, cy, r: 6.5, fill: "#ffffff", stroke: color, "stroke-width": 2, class: "draw-handle" });
-      g.style.pointerEvents = "auto"; g.style.cursor = key === "move" ? "ns-resize" : "grab";
+      g.style.pointerEvents = "auto"; g.style.cursor = key === "move" || key === "t" ? "ns-resize" : "grab";
       const tip = el("title", {}); tip.textContent = key === "move" ? "Drag to move this level" : "Drag to stretch this end"; g.appendChild(tip);
       g.addEventListener("pointerdown", (e) => { e.stopPropagation(); e.preventDefault(); dragging = { d, key }; });
       svg.appendChild(g);
@@ -151,6 +152,18 @@
       if (x1 == null || y1 == null) continue;
       const x2 = x(d.b.time), y2 = y(d.b.price);
       if (x2 == null || y2 == null) continue;
+      if (d.type === "pos") {                               // 📦 trade box: entry (a), stop + right edge (b), target (t)
+        const tp = d.t != null ? d.t : d.a.price - 2 * (d.b.price - d.a.price);
+        const yt = y(tp);
+        if (yt == null || d.b.price === d.a.price) continue;
+        drawPosition(d, tp, Math.min(x1, x2), Math.max(x1, x2), y1, y2, yt);
+        if (mine) {
+          const L = Math.min(x1, x2), R = Math.max(x1, x2);
+          closeBtn(inView(R, W - 96), inView(yt, svg.clientHeight || 400), d);          // ✕ on the target's right corner
+          handle(L, y1, d, "a"); handle(R, y2, d, "b"); handle(L, yt, d, "t");
+        }
+        continue;
+      }
       if (d.type === "line") svg.appendChild(el("line", { x1, y1, x2, y2, ...style }));
       if (d.type === "rect") svg.appendChild(el("rect", { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1),
         height: Math.abs(y2 - y1), ...style, fill: color, "fill-opacity": 0.1 }));
@@ -163,6 +176,47 @@
       else if (d.type === "circle") closeBtn(inView((x1 + x2) / 2, W - 96), inView(Math.min(y1, y2), H), d);
       handle(x1, y1, d, "a"); handle(x2, y2, d, "b");       // both ends can be dragged
     }
+  }
+
+  // 📦 Trade box you draw yourself: red = risk, green = reward, with stop, target, risk/reward and how it ended
+  function drawPosition(d, tp, L, R, ye, ys, yt) {
+    const cs = getComputedStyle(document.getElementById("chart"));
+    const buyC = cs.getPropertyValue("--buy").trim(), sellC = cs.getPropertyValue("--sell").trim();
+    const entry = d.a.price, stop = d.b.price, short = stop > entry;
+    const risk = Math.abs(stop - entry), reward = Math.abs(tp - entry);
+    const wrong = (tp > entry) === (stop > entry);          // target on the same side as the stop
+    const w = Math.max(40, R - L), g = el("g", {});
+    g.appendChild(el("rect", { x: L, y: Math.min(ye, ys), width: w, height: Math.abs(ys - ye), fill: sellC, "fill-opacity": 0.16, stroke: "none" }));
+    g.appendChild(el("rect", { x: L, y: Math.min(ye, yt), width: w, height: Math.abs(yt - ye), fill: buyC, "fill-opacity": 0.16, stroke: "none" }));
+    g.appendChild(el("line", { x1: L, x2: L + w, y1: ye, y2: ye, stroke: "#8a93a6", "stroke-width": 1.2 }));
+    // how it ended: walk the candles inside the box; if stop and target fall in the same candle, count the stop
+    const t0 = Math.min(d.a.time, d.b.time), t1 = Math.max(d.a.time, d.b.time);
+    let how = "open", exit = null, last = null;
+    for (const c of (lastSuggestion?.candles || [])) {
+      if (c.time < t0 - tfSec() / 2) continue;
+      if (c.time > t1) break;
+      last = c;
+      const hitS = short ? c.high >= stop : c.low <= stop, hitT = short ? c.low <= tp : c.high >= tp;
+      if (hitS) { how = "stop"; exit = stop; break; }
+      if (hitT) { how = "target"; exit = tp; break; }
+    }
+    if (exit == null && last) exit = last.close;
+    const pnl = exit == null ? null : (short ? entry - exit : exit - entry);
+    const fmt = (v) => px(SETTINGS.market, v), pct = (v) => (v / entry * 100).toFixed(2) + "%";
+    const tag = (cy, text, bg) => {
+      const tw = text.length * 6.4 + 14, lx = L + 14;       // starts right of the round handle
+      g.appendChild(el("rect", { x: lx, y: cy - 10, width: tw, height: 20, rx: 5, fill: bg, stroke: "none", opacity: 0.95 }));
+      const t = el("text", { x: lx + tw / 2, y: cy + 4, fill: "#fff", "font-size": 11.5, "font-weight": 700, "text-anchor": "middle", stroke: "none" });
+      t.textContent = text; g.appendChild(t);
+    };
+    tag(ys + (short ? -12 : 12), `Stop: ${fmt(stop)} · ${fmt(risk)} away (${pct(risk)})`, sellC);
+    tag(yt + (short ? 12 : -12), `Target: ${fmt(tp)} · ${fmt(reward)} away (${pct(reward)})`, buyC);
+    const res = pnl == null ? "" : how === "target" ? ` · Hit target +${pct(reward)}` : how === "stop" ? ` · Hit stop −${pct(risk)}`
+      : ` · Open ${pnl >= 0 ? "+" : "−"}${pct(Math.abs(pnl))}`;
+    const mid = wrong ? "Move the target to the other side of the entry"
+      : `${short ? "Sell" : "Buy"} ${fmt(entry)} · Risk/Reward 1:${(reward / risk).toFixed(2)}${res}`;
+    tag(ye, mid, wrong ? "#6b7280" : how === "target" ? buyC : how === "stop" ? sellC : "#4b5563");
+    svg.appendChild(g);
   }
 
   // Entry / Stop loss / TP boxes with shaded zones, and the "where price might land" cone (like a forecast)
@@ -300,6 +354,12 @@
     });
     svg.addEventListener("pointerup", () => {
       if (!draft) return;
+      if (draft.type === "pos") {                           // target starts at 1:2; drag its handle to change it
+        const risk = draft.b.price - draft.a.price;
+        if (!risk || Math.abs(y(draft.b.price) - y(draft.a.price)) < 4) { draft = null; render(); return; }
+        draft.t = draft.a.price - 2 * risk;
+        if (Math.abs(x(draft.b.time) - x(draft.a.time)) < 40) draft.b = { ...draft.b, time: draft.a.time + 20 * tfSec() };
+      }
       drawings.push(draft); draft = null; save(); render();
     });
     document.querySelectorAll("#draw-tools [data-tool]").forEach((b) => b.addEventListener("click", () => setTool(b.dataset.tool)));
@@ -316,8 +376,10 @@
   }
 
   // the levels you drew, for your strategies: [price] for a horizontal level, [t1, p1, t2, p2] for a line
-  const lines = () => drawings.filter((x) => x.type === "hline" || x.type === "line").map((x) => x.type === "hline"
-    ? [x.a.price] : [Math.round(x.a.time), x.a.price, Math.round(x.b.time), x.b.price]);
+  const lines = () => drawings.flatMap((x) => x.type === "hline" ? [[x.a.price]]
+    : x.type === "line" ? [[Math.round(x.a.time), x.a.price, Math.round(x.b.time), x.b.price]]
+    : x.type === "rect" ? [[Math.max(x.a.price, x.b.price)], [Math.min(x.a.price, x.b.price)]]       // a zone: its top and bottom
+    : []);
   window.TradyDraw = { init, lines, reload: () => { load(); render(); }, render, setPatterns: (p, f) => { patterns = p || []; forming = f || []; render(); },
     setPlan: (p) => { plan = p || null; render(); },
     setAnalog: (a) => { analog = a || null; render(); },

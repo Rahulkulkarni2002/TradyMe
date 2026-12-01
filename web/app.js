@@ -669,8 +669,10 @@ async function loadMyStrategy() {
     if (!on.length) { myStratData = {}; card.classList.add("hidden"); applyMarkers(); return; }
     let drawn = [];                                         // the levels you drew on THIS market (saved per market)
     try {
-      drawn = JSON.parse(localStorage.getItem(`drawings:${m}`) || "[]").filter((x) => x.type === "hline" || x.type === "line")
-        .map((x) => x.type === "hline" ? [x.a.price] : [Math.round(x.a.time), x.a.price, Math.round(x.b.time), x.b.price]);
+      drawn = JSON.parse(localStorage.getItem(`drawings:${m}`) || "[]").flatMap((x) => x.type === "hline" ? [[x.a.price]]
+        : x.type === "line" ? [[Math.round(x.a.time), x.a.price, Math.round(x.b.time), x.b.price]]
+        : x.type === "rect" ? [[Math.max(x.a.price, x.b.price)], [Math.min(x.a.price, x.b.price)]]     // a box = a zone: top and bottom
+        : []);
     } catch { drawn = []; }
     const lq = drawn.length ? `&lines=${encodeURIComponent(JSON.stringify(drawn))}` : "";
     const res = await Promise.all(on.map((st) => api(`/api/my-strategy?market=${m}&timeframe=${tf}&key=${st.key}${lq}`).catch((e) => ({ available: false, reason: e.message }))));
@@ -685,7 +687,7 @@ async function loadMyStrategy() {
       myStratData[st.key] = r;
       const live = r.live, last = r.signals[r.signals.length - 1];
       html += `<div class="ms-levels">${r.your_lines ? `📏 Using <b>your ${r.your_lines} drawn line${r.your_lines > 1 ? "s" : ""}</b> as the levels (sell under a line, buy above it)`
-        : `📏 Levels found automatically. <b>Draw your own lines</b> (― or ╱ in the top bar) and it uses those.`}</div>`;
+        : `📏 Levels found automatically. <b>Draw your own lines or zones</b> (― ╱ or ▭ in the top bar) and it uses those.`}</div>`;
       if (r.wins + r.losses) html += `<div class="muted">On this chart: ${r.wins} hit target · ${r.losses} stopped</div>`;
       if (live) {
         const up = live.action === "BUY";
