@@ -498,3 +498,5 @@ body.chart-max .tv-side { top: 8px; }
 .tv-tools button.on { background: var(--accent); color: #fff; }
 .tv-tools .tt-sep { width: 22px; height: 1px; background: var(--line); margin: 3px 0; }
 @media (max-width: 520px) { .tv-chart { padding-left: 6px; } .tv-tools { display: none; } }
+.tv-tools .tt-buy { color: var(--buy); } .tv-tools .tt-sell { color: var(--sell); }
+.tv-tools .tt-buy.on { background: var(--buy); color: #fff; } .tv-tools .tt-sell.on { background: var(--sell); color: #fff; }

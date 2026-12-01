@@ -430,21 +430,33 @@
         if (txt) { drawings.push({ type: "text", a: p, text: txt.slice(0, 80) }); save(); }
         setTool("text"); render(); return;
       }
-      draft = { type: tool, a: p, b: p };
+      draft = tool === "long" || tool === "short" ? { type: "pos", side: tool, a: p, b: p } : { type: tool, a: p, b: p };
       svg.setPointerCapture(e.pointerId);
     });
     svg.addEventListener("pointermove", (e) => {
       if (!draft) return;
       const r = svg.getBoundingClientRect();
       const p = toPoint(e.clientX - r.left, e.clientY - r.top);
-      if (p.time != null && p.price != null) { draft.b = p; render(); }
+      if (p.time != null && p.price != null) {
+        if (draft.side) {                                   // buy: stop always below the entry · sell: always above
+          const gap = Math.abs(p.price - draft.a.price);
+          p.price = draft.a.price + (draft.side === "short" ? gap : -gap);
+        }
+        draft.b = p; render();
+      }
     });
     svg.addEventListener("pointerup", () => {
       if (!draft) return;
       if (draft.type === "measure") { measure = draft; draft = null; render(); return; }
       if (draft.type === "pos") {                           // target starts at 1:2; drag its handle to change it
+        if (Math.abs(y(draft.b.price) - y(draft.a.price)) < 4) {      // just a click: start with a normal-sized box
+          const H = svg.clientHeight || 400;
+          const gap = Math.abs(candleSeries.coordinateToPrice(0) - candleSeries.coordinateToPrice(H)) * 0.08;
+          if (!(gap > 0)) { draft = null; render(); return; }
+          draft.b = { time: draft.a.time + 20 * tfSec(), price: draft.a.price + (draft.side === "short" ? gap : -gap) };
+        }
         const risk = draft.b.price - draft.a.price;
-        if (!risk || Math.abs(y(draft.b.price) - y(draft.a.price)) < 4) { draft = null; render(); return; }
+        delete draft.side;
         draft.t = draft.a.price - 2 * risk;
         draft.amt = posAmount();
         if (Math.abs(x(draft.b.time) - x(draft.a.time)) < 40) draft.b = { ...draft.b, time: draft.a.time + 20 * tfSec() };

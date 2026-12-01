@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=38">
+  <link rel="stylesheet" href="/static/style.css?v=39">
   <script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
 </head>
 <body data-tab="trade">
@@ -147,7 +147,8 @@
               <button data-tool="circle" title="Circle: drag">◯</button>
               <button data-tool="text" title="Text note: click where it should go">T</button>
               <span class="tt-sep"></span>
-              <button data-tool="pos" title="Trade box (buy or sell): drag from your ENTRY to your STOP. Drag down for a buy, up for a sell. Shows stop, target, risk/reward, money won or lost for your amount, and how it ended. Drag the dots to adjust; click the middle label to change the amount.">⚖</button>
+              <button data-tool="long" class="tt-buy" title="BUY trade box (long): click or drag at your entry. Stop below, target above. Shows stop, target, risk/reward, money won or lost for your amount, and how it ended. Drag the dots to adjust; click the middle label to change the amount.">▲</button>
+              <button data-tool="short" class="tt-sell" title="SELL trade box (short): click or drag at your entry. Stop above, target below. Shows stop, target, risk/reward, money won or lost for your amount, and how it ended. Drag the dots to adjust; click the middle label to change the amount.">▼</button>
               <button data-tool="measure" title="Ruler: drag to measure price change, %, candles and time">📏</button>
               <span class="tt-sep"></span>
               <button id="draw-magnet" title="Magnet: drawings snap to the candle's open, high, low or close">🧲</button>
@@ -343,7 +344,7 @@
   <div id="tip" class="tip hidden"></div>
   <div id="toast" class="toast hidden"></div>
   <script src="/static/app.js?v=63"></script>
-  <script src="/static/draw.js?v=20"></script>
+  <script src="/static/draw.js?v=21"></script>
   <script src="/static/indicators.js?v=5"></script>
 </body>
 </html>
