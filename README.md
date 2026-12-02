@@ -46,7 +46,7 @@ after costs.
 
 **Latest result (November 2026, crypto, unseen 2026 data):** most short-candle predictions are right 50–53% of
 the time; the model's confident longer-range predictions reach up to 56% on 1-hour candles and 57–60% on 3-hour
-candles (up to, on the best market). With fees and slippage included, these predictions have **not** made money
+candles. With fees and slippage included, these predictions have **not** made money
 as trades yet. Numbers change as testing continues; run the scripts in `research/` to measure them yourself.
 
 ---
