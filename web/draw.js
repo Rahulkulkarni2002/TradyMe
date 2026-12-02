@@ -15,6 +15,7 @@
   let forming = [];
   let plan = null;
   let analog = null;
+  let autoZones = [], autoRanges = [];    // 🟧 zones and ▒ ranges the code found for your strategy
   let boxes = [];                  // 📦 past signals drawn as trades: entry, stop, target, result               // 🔮 analog forecast: where price went after look-alike moments                 // the model's current call: entry, stop, targets, forecast cone
   let showPatterns = (() => { try { return localStorage.getItem("showPatterns") !== "0"; } catch { return true; } })();
 
@@ -130,6 +131,22 @@
           svg.appendChild(label);
         }
       }
+    }
+    if (autoZones.length || autoRanges.length) {
+      const g = el("g", {});
+      const band = (z, fill, op, label) => {
+        const xa = x(z.from), xb = x(z.to), ya = y(z.high), yb = y(z.low);
+        if ([xa, xb, ya, yb].some((v) => v == null)) return;
+        g.appendChild(el("rect", { x: Math.min(xa, xb), y: Math.min(ya, yb), width: Math.max(2, Math.abs(xb - xa)),
+          height: Math.max(2, Math.abs(yb - ya)), fill, "fill-opacity": op, stroke: "none" }));
+        if (label && Math.abs(xb - xa) > 90) {
+          const t = el("text", { x: Math.min(xa, xb) + 5, y: Math.min(ya, yb) + 12, fill: "#6b7280", "font-size": 10, "font-weight": 700, stroke: "none" });
+          t.textContent = label; g.appendChild(t);
+        }
+      };
+      for (const r of autoRanges) band(r, "#6b7280", 0.13, "range: no trades");
+      for (const z of autoZones) band(z, "#f59e0b", z.active ? 0.20 + 0.08 * Math.min(z.touches, 3) : 0.10);
+      svg.appendChild(g);
     }
     if (boxes.length) drawBoxes(boxes);
     if (analog) drawAnalog(analog);
@@ -507,5 +524,6 @@
   window.TradyDraw = { init, lines, reload: () => { load(); render(); }, render, setPatterns: (p, f) => { patterns = p || []; forming = f || []; render(); },
     setPlan: (p) => { plan = p || null; render(); },
     setAnalog: (a) => { analog = a || null; render(); },
+    setZones: (z, r) => { autoZones = z || []; autoRanges = r || []; render(); },
     setBoxes: (b) => { boxes = b || []; render(); } };
 })();

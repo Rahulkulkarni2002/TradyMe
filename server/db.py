@@ -30,6 +30,10 @@ DEFAULT_SETTINGS = {
 }
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS strategy_signals (
+  key TEXT, market TEXT, timeframe TEXT, signal_time INTEGER, own INTEGER, action TEXT, entry_time INTEGER,
+  price REAL, stop REAL, target REAL, rr REAL, exit_how TEXT, exit_time INTEGER, seen_at TEXT,
+  PRIMARY KEY (key, market, timeframe, signal_time, own));
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS accounts (mode TEXT PRIMARY KEY, balance REAL, started_at TEXT);
 CREATE TABLE IF NOT EXISTS positions (

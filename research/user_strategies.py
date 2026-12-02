@@ -447,11 +447,12 @@ def live_signals(df: pd.DataFrame, timeframe: str, lines: list | None = None) ->
 STRATEGIES = {
     "indecision_sr": {
         "name": "Indecision candle at support / resistance",
-        "rule": "Draw your support and resistance lines on the chart. A doji / spinning-top candle touching one of YOUR "
-                "lines → SELL under the line, BUY above it. Stop beyond the wick, target 1:3 on 1 hour (1:2 on shorter "
-                "candles). With no lines drawn, levels are found automatically and only sells in a down-trend are shown.",
-        "tested": "Gold · 1 hour: made money in 2025 and 2026 (about 40 trades a year), lost slightly over 2015–2024. "
-                  "Lost on crypto and on shorter candles.",
+        "rule": "An indecision candle (doji / spinning top) at a support or resistance zone, outside a sideways range. "
+                "Draw your own lines or boxes and it uses those: SELL under a level, BUY above it. With nothing drawn, "
+                "the code finds the zones (orange) and the ranges (grey) itself and waits for the next candle to "
+                "confirm. Stop beyond the push into the zone, target 1:3 on 1 hour (1:2 on shorter candles).",
+        "tested": "Gold · 1 hour, automatic zones, 2015 → 2026: buys at support made a small profit in every period "
+                  "(about 40 trades a year); sells are not proven; 15-minute candles and crypto lost.",
         "best_on": {"market": "GOLD", "timeframe": "1h"},
         "color": "#7c3aed",
         "live": live_signals,

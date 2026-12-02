@@ -693,7 +693,7 @@ async function loadMyStrategy() {
   try {
     if (!MY_STRATS.length) { MY_STRATS = await api("/api/my-strategies"); paintStratMenu(); $("#strat-menu").classList.add("hidden"); }
     const on = MY_STRATS.filter((st) => myStratOn.has(st.key));
-    if (!on.length) { myStratData = {}; card.classList.add("hidden"); applyMarkers(); return; }
+    if (!on.length) { myStratData = {}; card.classList.add("hidden"); window.TradyDraw?.setZones([], []); applyMarkers(); return; }
     let drawn = [];                                         // the levels you drew on THIS market (saved per market)
     try {
       drawn = JSON.parse(localStorage.getItem(`drawings:${m}`) || "[]").flatMap((x) => x.type === "hline" ? [[x.a.price]]
@@ -705,6 +705,8 @@ async function loadMyStrategy() {
     const res = await Promise.all(on.map((st) => api(`/api/my-strategy?market=${m}&timeframe=${tf}&key=${st.key}${lq}`).catch((e) => ({ available: false, reason: e.message }))));
     if (m !== SETTINGS.market || tf !== SETTINGS.timeframe) return;
     myStratData = {};
+    const zr = res.find((r) => r.available && (r.zones?.length || r.ranges?.length));
+    window.TradyDraw?.setZones(zr?.zones || [], zr?.ranges || []);                 // orange zones, grey ranges
     const when = (t) => tzFormat(t, { weekday: "short", hour: "numeric", minute: "2-digit" });
     let html = "";
     on.forEach((st, i) => {
@@ -714,11 +716,16 @@ async function loadMyStrategy() {
       myStratData[st.key] = r;
       const live = r.live, last = r.signals[r.signals.length - 1];
       html += `<div class="ms-levels">${r.your_lines ? `📏 Using <b>your ${r.your_lines} drawn line${r.your_lines > 1 ? "s" : ""}</b> as the levels (sell under a line, buy above it)`
-        : `📏 Levels found automatically. <b>Draw your own lines or zones</b> (― ╱ or ▭ in the tools on the left of the chart) and it uses those.`}</div>`;
-      if (r.wins + r.losses) html += `<div class="muted">On this chart: ${r.wins} hit target · ${r.losses} stopped</div>`;
+        : `🟧 The code found <b>${r.zones.filter((z) => z.active).length} zones</b> (orange) and the sideways ranges (grey) itself. <b>Draw your own lines or zones</b> (― ╱ or ▭ on the left of the chart) and it uses those instead.`}</div>`;
+      if (!r.your_lines && r.in_range) html += `<div class="muted">▒ Price is inside a sideways range now: no trade until it closes outside.</div>`;
+      if (r.wins + r.losses) html += `<div class="muted">On this chart (looking back): ${r.wins} hit target · ${r.losses} stopped</div>`;
+      const sc = r.scorecard;
+      if (sc) html += `<div class="ms-score">📒 <b>Live scorecard</b> (${r.your_lines ? "your levels" : "automatic zones"}): ${sc.wins + sc.losses + sc.open
+        ? `${sc.wins} hit target · ${sc.losses} stopped · ${sc.open} open → <b class="${sc.total_r >= 0 ? "pnl-pos" : "pnl-neg"}">${sc.total_r >= 0 ? "+" : ""}${sc.total_r} × risk</b> since ${sc.since}`
+        : "no signal seen live yet. It counts only signals that appear while the app is open, from now on."}</div>`;
       if (live) {
         const up = live.action === "BUY";
-        html += `<div class="ms-live"><b class="${up ? "pnl-pos" : "pnl-neg"}">${up ? "▲ BUY" : "▼ SELL"} signal</b> · ${when(live.signal_time)}${live.pending ? " · enter at the next candle" : ""}${live.confirmed ? " · confirmed ✓" : ""}</div>
+        html += `<div class="ms-live"><b class="${up ? "pnl-pos" : "pnl-neg"}">${up ? "▲ BUY" : "▼ SELL"} signal</b> · ${when(live.signal_time)}${live.waiting ? " · wait: the next candle must close " + (up ? "green" : "red") : live.pending ? " · enter at the next candle" : ""}${live.confirmed ? " · confirmed ✓" : ""}${live.proven === false ? " · ⚠️ sells are not proven in the backtest" : ""}</div>
           <div class="ms-row">Entry <b>${px(m, live.price)}</b> · Stop <b class="pnl-neg">${px(m, live.stop)}</b> · Target <b class="pnl-pos">${px(m, live.target)}</b> (1:${live.rr})</div>
           <button class="btn ghost small-btn" data-use="${st.key}">Use this stop &amp; target</button>`;
       } else if (last) html += `<div class="muted">No signal right now. Last one: ${when(last.signal_time)} → ${last.exit_how === "target" ? "hit the target ✓" : "stopped out ✗"}</div>`;

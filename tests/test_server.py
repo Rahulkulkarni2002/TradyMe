@@ -209,8 +209,13 @@ def test_my_strategy_endpoint(client):
     assert any(x["key"] == "indecision_sr" and x["name"] and x["tested"] for x in lst)
     r = c.get("/api/my-strategy", params={"market": "GOLD", "timeframe": "1h", "key": "indecision_sr"}).json()
     assert r["available"] and "signals" in r
-    for s in r["signals"]:                       # a SELL: stop above the entry, target below it, at 1:3 on 1 hour
-        assert s["action"] == "SELL" and s["stop"] > s["price"] > s["target"] and s["rr"] == 3.0
+    assert "zones" in r and "ranges" in r and r["scorecard"] is not None     # automatic zones + the live scorecard
+    for s in r["signals"]:                       # stop on the losing side, target on the winning side, 1:3 on 1 hour
+        assert s["rr"] == 3.0
+        if s["action"] == "SELL":
+            assert s["stop"] > s["price"] > s["target"]
+        else:
+            assert s["stop"] < s["price"] < s["target"]
 
 
 def test_my_strategy_uses_drawn_lines(client):

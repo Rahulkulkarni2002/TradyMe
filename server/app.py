@@ -330,6 +330,43 @@ def my_strategies():
     return [{"key": k, **{f: v[f] for f in ("name", "rule", "tested", "best_on", "color")}} for k, v in STRATEGIES.items()]
 
 
+def _scorecard(key: str, market: str, timeframe: str, sig: list[dict], own: bool, df) -> dict:
+    """📒 Live scorecard: a signal is written down only when it is FRESH (on one of the newest candles), so signals
+    that appear in the past after you draw a line do not count. Later it is marked 'target' or 'stop'."""
+    ts = [int(t.timestamp()) for t in df.index]
+    step = ts[-1] - ts[-2] if len(ts) > 1 else 3600
+    args = (key, market.upper(), timeframe, int(own))
+    for s in sig:
+        if s.get("waiting") or s["signal_time"] < ts[-1] - 2 * step:
+            continue
+        db.x("INSERT OR IGNORE INTO strategy_signals (key, market, timeframe, own, signal_time, action, entry_time, price,"
+             " stop, target, rr, exit_how, exit_time, seen_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+             (*args, s["signal_time"], s["action"], s["time"], s["price"], s["stop"], s["target"], s["rr"], "open", None,
+              datetime.now(timezone.utc).isoformat()))
+        if not s["pending"]:                               # the entry candle has opened: keep the real entry price
+            db.x("UPDATE strategy_signals SET entry_time=?, price=?, stop=?, target=? WHERE key=? AND market=? AND timeframe=?"
+                 " AND own=? AND signal_time=? AND exit_how='open'", (s["time"], s["price"], s["stop"], s["target"], *args, s["signal_time"]))
+    hi, lo = df["high"].to_numpy(float), df["low"].to_numpy(float)
+    for r in db.q("SELECT * FROM strategy_signals WHERE key=? AND market=? AND timeframe=? AND own=? AND exit_how='open'", args):
+        sell = r["action"] == "SELL"
+        for i, t in enumerate(ts):
+            if t < r["entry_time"]:
+                continue
+            hit_stop = hi[i] >= r["stop"] if sell else lo[i] <= r["stop"]
+            hit_target = lo[i] <= r["target"] if sell else hi[i] >= r["target"]
+            if hit_stop or hit_target:                     # both in one candle → the stop is counted
+                db.x("UPDATE strategy_signals SET exit_how=?, exit_time=? WHERE key=? AND market=? AND timeframe=? AND own=?"
+                     " AND signal_time=?", ("stop" if hit_stop else "target", t, *args, r["signal_time"]))
+                break
+    rows = db.q("SELECT * FROM strategy_signals WHERE key=? AND market=? AND timeframe=? AND own=? ORDER BY signal_time", args)
+    wins = [r for r in rows if r["exit_how"] == "target"]
+    losses = [r for r in rows if r["exit_how"] == "stop"]
+    return {"wins": len(wins), "losses": len(losses), "open": sum(r["exit_how"] == "open" for r in rows),
+            "total_r": round(sum(r["rr"] for r in wins) - len(losses), 2),
+            "since": rows[0]["seen_at"][:10] if rows else None,
+            "last": [{"time": r["signal_time"], "action": r["action"], "how": r["exit_how"]} for r in rows[-8:]]}
+
+
 @app.get("/api/my-strategy")
 def my_strategy(market: str, timeframe: str, key: str = "indecision_sr", lines: str = ""):
     """One of your strategies on the live chart: its signals with entry, stop, target and how each ended."""
@@ -345,9 +382,24 @@ def my_strategy(market: str, timeframe: str, key: str = "indecision_sr", lines: 
                 drawn = [x for x in json.loads(lines) if isinstance(x, list) and len(x) in (1, 4)][:40]
             except ValueError:
                 drawn = []
-        sig = st["live"](df, timeframe, drawn) if drawn else st["live"](df, timeframe)
+        auto = {}
+        if drawn:
+            sig = st["live"](df, timeframe, drawn)
+        elif key == "indecision_sr":                       # no lines drawn: the code finds the zones and ranges itself
+            from research import zones as zones_mod
+            auto = zones_mod.live(df, timeframe)
+            sig = auto["signals"]
+        else:
+            sig = st["live"](df, timeframe)
         done = [x for x in sig if x["exit_how"] != "open"]
+        try:
+            card = _scorecard(key, market, timeframe, sig, bool(drawn), df)
+        except Exception:
+            log.exception("scorecard failed")
+            card = None
         return {"available": True, "key": key, "name": st["name"], "signals": sig, "your_lines": len(drawn),
+                "zones": auto.get("zones", []), "ranges": auto.get("ranges", []), "in_range": auto.get("in_range", False),
+                "scorecard": card,
                 "live": next((x for x in reversed(sig) if x["exit_how"] == "open"), None),
                 "wins": sum(x["exit_how"] == "target" for x in done), "losses": sum(x["exit_how"] == "stop" for x in done),
                 "note": st["tested"]}

@@ -2,6 +2,7 @@
 
     python -m research.zones                                         (GOLD · 1h and 15m; gold history is on your Mac)
     python -m research.zones --timeframes 1h --picture gold_zones.png
+    python -m research.zones --timeframes 1h --stress                (the 100-situation test of the chosen versions)
     python -m research.zones --markets BTC ETH SOL XRP               (other markets, only for comparison)
 
 What the code draws by itself (nothing peeks ahead: a turning point is only known K candles after it happened):
@@ -301,17 +302,177 @@ def picture(code: str, tf: str, path: str, bars: int = 260, K: int = 20, rng: tu
     print(f"🖼️  saved {path}")
 
 
+# ── the versions that came out of the gold 1-hour backtest (chosen on 2015–2024, checked on 2025 and 2026) ──────────
+VERSIONS = {
+    "A": {"name": "BUY at a major support zone, with the up-trend, outside a tight range, next candle",
+          "K": 40, "touches": 1, "range": (20, 3.0), "trend": True, "side": 1, "entry": "next"},
+    "B": {"name": "BUY at a support zone, outside a range, after a green candle",
+          "K": 20, "touches": 1, "range": (20, 4.0), "trend": False, "side": 1, "entry": "colour"},
+    "C": {"name": "SELL at a resistance zone touched twice, outside a range, after a red candle",
+          "K": 20, "touches": 2, "range": (30, 4.0), "trend": False, "side": -1, "entry": "colour"},
+}
+
+
+def version_trades(df: pd.DataFrame, v: dict, R: float, cost: float) -> pd.DataFrame:
+    st = setups(df, "structure")
+    atr = st["atr"].to_numpy()
+    o, h, l, c = (df[k].to_numpy(float) for k in ("open", "high", "low", "close"))
+    ind = ((h - l) >= 0.5 * atr) & (np.abs(c - o) <= 0.3 * (h - l)) & np.isfinite(atr)
+    res, sup, _ = find_zones(df, atr, v["K"])
+    inside = find_ranges(df, atr, *v["range"])[0] if v["range"] else np.zeros(len(df), bool)
+    mask = ind & ((res if v["side"] == -1 else sup) >= v["touches"]) & ~inside
+    if v["trend"]:
+        mask &= st["trend"].to_numpy() == v["side"]
+    return simulate(df, np.flatnonzero(mask), v["side"], R, cost, atr, v["entry"])
+
+
+def stress(code: str, tf: str, need: float = 80.0, min_trades: int = 10) -> list[dict]:
+    """🧪 The 100-situation test for the chosen versions, over the WHOLE history (these versions trade too rarely
+    for a 2025-only test): each year, weekday, session, 2-hour block, calm / normal / wild market, falling / flat /
+    rising market, quiet / busy volume, trend × volatility, and random 6-month windows up to 100 situations.
+    A situation counts with ≥ 10 trades and is WON if those trades together made money after costs.
+    PASS = won ≥ 80% of the situations that count AND made money overall AND made money since January 2025."""
+    from .strategy_stress import market_state
+    df = features.candles(store.load_prices(code), tf)
+    m = get_market(code)
+    cost, R = (m.fee_bps + m.slippage_bps) / 10_000, (3.0 if tf == "1h" else 2.0)
+    X = market_state(df)
+    idx = df.index
+    sits: list[tuple[str, np.ndarray]] = [(f"year {y}", np.asarray(idx.year == y)) for y in sorted(set(idx.year))]
+    sits += [(f"weekday {n}", np.asarray(idx.dayofweek == d)) for d, n in enumerate(["Mon", "Tue", "Wed", "Thu", "Fri"])]
+    hr = idx.hour
+    sits += [(f"session {n}", np.asarray((hr >= a) & (hr < b))) for n, a, b in
+             [("Asia", 0, 7), ("London", 7, 12), ("London+NY", 12, 16), ("New York", 16, 21), ("late", 21, 24)]]
+    sits += [(f"hours {a:02d}-{a + 2:02d} UTC", np.asarray((hr >= a) & (hr < a + 2))) for a in range(0, 24, 2)]
+    vol, tr = X["atr_pct"].rank(pct=True).to_numpy(), X["slope_ema50"].rank(pct=True).to_numpy()
+    vols = {"calm": vol < 1 / 3, "normal": (vol >= 1 / 3) & (vol < 2 / 3), "wild": vol >= 2 / 3}
+    trs = {"falling": tr < 1 / 3, "flat": (tr >= 1 / 3) & (tr < 2 / 3), "rising": tr >= 2 / 3}
+    sits += [(f"{k} market", x) for k, x in vols.items()] + [(f"{k} market", x) for k, x in trs.items()]
+    vz = X["vol_z"].to_numpy()
+    sits += [("quiet volume", vz <= 0), ("busy volume", vz > 0)]
+    sits += [(f"{a} + {b}", x & y) for a, x in trs.items() for b, y in vols.items()]
+    rng = np.random.default_rng(7)
+    span = (idx[-1] - pd.Timedelta(days=183) - idx[0]).total_seconds()
+    while len(sits) < 100 and span > 0:
+        a = idx[0] + pd.Timedelta(seconds=float(rng.uniform(0, span)))
+        sits.append((f"random 6 months from {a:%b %Y}", np.asarray((idx >= a) & (idx < a + pd.Timedelta(days=183)))))
+    out = []
+    print(f"\n🧪 100-situation test · {code} · {tf} · target 1:{R:g} · whole history · results in units of risk, after costs")
+    for key, v in VERSIONS.items():
+        t = version_trades(df, v, R, cost)
+        pos = idx.get_indexer(pd.DatetimeIndex(t["time"]))
+        r = t["r"].to_numpy()
+        rows = []
+        for name, mask in sits[:100]:
+            sel = r[mask[pos]]
+            rows.append({"situation": name, "trades": int(len(sel)), "total_r": float(sel.sum()),
+                         "counts": len(sel) >= min_trades, "won": bool(len(sel) >= min_trades and sel.sum() > 0)})
+        counted = [x for x in rows if x["counts"]]
+        won = sum(x["won"] for x in counted)
+        pct = 100 * won / len(counted) if counted else 0.0
+        recent = r[(t["time"] >= pd.Timestamp("2025-01-01", tz="UTC")).to_numpy()]
+        ok = bool(counted and pct >= need and r.sum() > 0 and recent.sum() > 0)
+        # the worst run of losses in a row and the deepest dip, so the risk is visible too
+        streak = worst = 0
+        for x in r:
+            streak = streak + 1 if x < 0 else 0
+            worst = max(worst, streak)
+        eq = np.cumsum(r)
+        dip = float((np.maximum.accumulate(eq) - eq).max()) if len(eq) else 0.0
+        print(f"{'✅ PASS' if ok else '❌ FAIL'}  {key}: {v['name']}\n"
+              f"        made money in {won} of {len(counted)} situations ({pct:.0f}%, need {need:.0f}%) · "
+              f"{len(r)} trades · total {r.sum():+.1f} · since Jan 2025: {len(recent)} trades, {recent.sum():+.1f}\n"
+              f"        right {np.mean(t['gross'] > 0) if len(t) else 0:.0%} · longest losing run {worst} trades · "
+              f"deepest dip {dip:.1f} (in units of risk)", flush=True)
+        lost = sorted([x for x in counted if not x["won"]], key=lambda x: x["total_r"])[:6]
+        if lost:
+            print("        lost in: " + " · ".join(f"{x['situation']} ({x['total_r']:+.1f}, {x['trades']} trades)" for x in lost))
+        out.append({"version": key, "name": v["name"], "market": code, "timeframe": tf, "trades": int(len(r)),
+                    "total_r": float(r.sum()), "won": won, "counted": len(counted), "verdict": "PASS" if ok else "FAIL",
+                    "longest_losing_run": worst, "deepest_dip_r": dip, "rows": rows})
+    return out
+
+
+def live(df: pd.DataFrame, timeframe: str) -> dict:
+    """For the app: the zones and ranges the code finds on the chart's candles, and the signals of versions B (buy)
+    and C (sell) with entry, stop, target and how each ended. `df` = closed candles only."""
+    n = len(df)
+    if n < 120:
+        return {"signals": [], "zones": [], "ranges": []}
+    R = 3.0 if timeframe == "1h" else 2.0
+    st = setups(df, "structure")
+    atr = st["atr"].to_numpy()
+    o, h, l, c = (df[k].to_numpy(float) for k in ("open", "high", "low", "close"))
+    ind = ((h - l) >= 0.5 * atr) & (np.abs(c - o) <= 0.3 * (h - l)) & np.isfinite(atr)
+    res, sup, zs = find_zones(df, atr, 20, keep=True)
+    inside, boxes = find_ranges(df, atr, 20, 4.0, keep=True)
+    ts = [int(t.timestamp()) for t in df.index]
+    step = ts[1] - ts[0]
+    side = np.zeros(n, int)
+    side[ind & (sup >= 1) & ~inside] = 1
+    side[ind & (res >= 2) & ~inside & (side == 0)] = -1
+    free_from, out = 0, []
+    for i in np.flatnonzero(side):
+        if i < free_from:
+            continue
+        sd = int(side[i])
+        if i + 1 < n and not ((c[i + 1] < o[i + 1]) if sd == -1 else (c[i + 1] > o[i + 1])):
+            continue                                       # the next candle was the wrong colour: no trade
+        waiting = i + 1 >= n                               # the confirming candle has not closed yet
+        pending = i + 2 >= n                               # no entry candle yet
+        e = min(i + 2, n - 1)
+        entry = float(c[-1]) if pending else float(o[e])
+        a0 = max(0, i - STOP_LOOK + 1)
+        stop = float(h[a0:min(i + 2, n)].max() + BUFFER * atr[i]) if sd == -1 else float(l[a0:min(i + 2, n)].min() - BUFFER * atr[i])
+        risk = (stop - entry) if sd == -1 else (entry - stop)
+        if not risk > 0:
+            continue
+        target = entry - R * risk if sd == -1 else entry + R * risk
+        how, x = "open", n - 1
+        if not pending:
+            hs = np.flatnonzero(h[e:] >= stop) if sd == -1 else np.flatnonzero(l[e:] <= stop)
+            ht = np.flatnonzero(l[e:] <= target) if sd == -1 else np.flatnonzero(h[e:] >= target)
+            a, b = (hs[0] if len(hs) else 10 ** 9), (ht[0] if len(ht) else 10 ** 9)
+            if a <= b and a < 10 ** 9:
+                how, x = "stop", e + a
+            elif b < 10 ** 9:
+                how, x = "target", e + b
+        exit_px = stop if how == "stop" else target if how == "target" else float(c[-1])
+        out.append({"time": ts[i] + (step if waiting else 2 * step) if pending else ts[e], "signal_time": ts[i],
+                    "action": "SELL" if sd == -1 else "BUY", "price": entry, "stop": stop, "target": target, "rr": R,
+                    "pending": bool(pending), "waiting": bool(waiting), "confirmed": bool(not waiting),
+                    "exit_time": ts[x], "exit_how": how, "exit_pct": float(sd * (exit_px - entry) / entry * 100),
+                    "window_candles": int(max(1, x - i)), "proven": sd == 1})
+        free_from = n if how == "open" else x + 1
+    first = max(0, n - 500)
+    lo_v, hi_v = float(l[first:].min()), float(h[first:].max())
+    zones = [{"from": ts[max(a, first)], "to": ts[b] + (40 * step if b >= n - 1 else 0), "low": float(lo), "high": float(hi),
+              "touches": int(t), "active": bool(b >= n - 1)}
+             for a, b, lo, hi, t in zs if b >= first and hi >= lo_v and lo <= hi_v]
+    ranges = [{"from": ts[max(a, first)], "to": ts[b], "low": float(lo), "high": float(hi), "active": bool(b >= n - 1 and inside[-1])}
+              for a, b, lo, hi in boxes if b >= first]
+    return {"signals": out, "zones": zones, "ranges": ranges, "in_range": bool(inside[-1])}
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--markets", nargs="+", default=["GOLD"])        # this strategy is for gold
     ap.add_argument("--timeframes", nargs="+", default=["1h", "15m"])
     ap.add_argument("--picture", help="only save a picture of the zones and ranges on the latest candles to this file")
+    ap.add_argument("--stress", action="store_true", help="run the 100-situation test on the chosen versions")
     a = ap.parse_args()
     mk = [m.upper() for m in a.markets if (store.PRICES / f"{m.upper()}_5m.parquet").exists()]
     if not mk:
         raise SystemExit(f"No price history here for {', '.join(a.markets)}. Gold history is on your Mac: run it there.")
     if a.picture:
         picture(mk[0], a.timeframes[0], a.picture)
+    elif a.stress:
+        out = []
+        for tf in a.timeframes:
+            for code in mk:
+                out += stress(code, tf)
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        (RESULTS / f"zones_stress_{'-'.join(mk)}.json").write_text(json.dumps(out, indent=1, default=float))
     else:
         out = []
         for tf in a.timeframes:
