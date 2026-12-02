@@ -881,6 +881,22 @@ $$("#arrow-src button").forEach((b) => b.addEventListener("click", () => {
 }));
 paintArrowSwitch();
 
+// ▲▼ The model's up / down arrows are OFF until you switch them on: on short candles they are right about as often
+// as a coin flip, so they should not sit on the chart looking like advice. The button shows them, with their score.
+let showArrows = (() => { try { return localStorage.getItem("showArrows") === "1"; } catch { return false; } })();
+function paintArrowsBtn() {
+  const b = $("#arrows-btn"); if (!b) return;
+  b.classList.toggle("on", showArrows);
+  b.title = showArrows ? "Hide the model's up / down arrows" : "Show the model's up / down arrows and how often they were right (off by default: on short candles they are close to a coin flip)";
+}
+paintArrowsBtn();
+document.addEventListener("click", (e) => {
+  if (e.target?.id !== "arrows-btn") return;
+  showArrows = !showArrows;
+  try { localStorage.setItem("showArrows", showArrows ? "1" : "0"); } catch {}
+  paintArrowsBtn(); applyMarkers();
+});
+
 function applyMarkers() {
   if (!candleSeries) return;
   const c = chartColors();
@@ -925,8 +941,9 @@ function applyMarkers() {
     if (note) note.textContent = "Pattern arrows: an arrow where a chart pattern broke out. The % = how often that pattern was right on this market & candle size since 2015 (50% = coin flip).";
     if (scoreEl) scoreEl.textContent = w + l ? `On this chart: ${w} ✓ · ${l} ✗` : "";
   }
-  const marks = [...past];
-  if (useModel && modelMarkers.now) {                     // ALWAYS an arrow on the newest closed candle: the model's lean right now
+  const marks = showArrows ? [...past] : [];
+  if (!showArrows && ts) ts.textContent = "▲▼ Model arrows are hidden. Click “▲▼ Arrows” to check them.";
+  if (showArrows && useModel && modelMarkers.now) {                     // ALWAYS an arrow on the newest closed candle: the model's lean right now
     const n = modelMarkers.now, up = n.action === "BUY";
     if (!marks.some((m) => m.time === n.time)) marks.push({ time: n.time, position: up ? "belowBar" : "aboveBar",
       shape: up ? "arrowUp" : "arrowDown", size: n.confident ? 1.4 : 1,
@@ -940,7 +957,7 @@ function applyMarkers() {
     chart._arrowInfo[modelMarkers.now.time] = { ...modelMarkers.now, source: modelMarkers.now.confident ? "Model · NOW" : "Model · NOW (not sure enough for a real arrow)" };
   for (const m of src) chart._arrowInfo[m.time] = { ...m, source: arrowSource === "pattern" ? `📐 ${m.name}` : useModel ? (modelMarkers.short ? `Model · next ${modelMarkers.candles} candle${modelMarkers.candles > 1 ? "s" : ""}` : `Model · next ~${modelMarkers.horizon_hours} h`) : stratName(SETTINGS.strategy) };
   const p = previewSignal;
-  if (!useModel && p && (p.action === "BUY" || p.action === "SELL") && p.time > (chart._closedLast || 0)) {
+  if (showArrows && !useModel && p && (p.action === "BUY" || p.action === "SELL") && p.time > (chart._closedLast || 0)) {
     marks.push({ time: p.time, position: p.action === "BUY" ? "belowBar" : "aboveBar", text: "?",
       color: (p.action === "BUY" ? c.buy : c.sell) + "88", shape: p.action === "BUY" ? "arrowUp" : "arrowDown" });
   }
@@ -959,7 +976,7 @@ function applyMarkers() {
   candleSeries.setMarkers(marks);
   // 📦 the same arrows as trades (only the ones with a known stop/target; "Every candle" → only the sure ones)
   if (window.TradyDraw) {
-    const list = !showBoxes ? [] : src.filter((m) => m.target != null && m.stop != null && (!modelMarkers?.every || !useModel || m.strong));
+    const list = !showBoxes || !showArrows ? [] : src.filter((m) => m.target != null && m.stop != null && (!modelMarkers?.every || !useModel || m.strong));
     window.TradyDraw.setBoxes([...list, ...mine.filter((g) => !g.pending)]);
     const done = list.filter((m) => m.exit_how && m.exit_how !== "open");
     const wins = done.filter((m) => m.exit_pct > 0), tot = done.reduce((s, m) => s + m.exit_pct, 0);
