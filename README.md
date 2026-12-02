@@ -23,10 +23,10 @@ went after similar past patterns, and lets you practise trades with paper money 
 | 🔮 **Look-alike forecast** | Finds the most similar moments in history and draws the range price moved in afterwards (likely band, wide band, middle path), compared against a random-walk baseline. |
 | 🎯 **Trade plan** | Stop-loss and 3 targets as prices, each with "how often this was reached before". |
 | 📐 **Patterns before they finish** | Double top/bottom, head & shoulders, triangles and wedges, flagged while still forming, with "BUY above / SELL below this line". |
-| 📊 **TradingView-style chart** | Indicators (EMA, SMA, Bollinger, VWAP, Supertrend, Donchian, RSI, MACD, Stochastic, ATR, volume), drawing tools, full screen, dark/light themes. |
-| 📝 **Paper trading** | BUY or SELL any time. Drag stop/target lines on the chart, run several trades at once, close with ✕. Live prices from OANDA or the forming candle. |
+| 📊 **TradingView-style chart** | Indicators (EMA, SMA, Bollinger, VWAP, Supertrend, Donchian, RSI, MACD, Stochastic, ATR, volume), a drawing-tool strip (lines, zones, Fibonacci, text, ruler, buy / sell trade boxes with risk/reward, magnet, lock), full screen, dark/light themes. |
+| 📝 **Paper trading** | BUY or SELL any time. Drag stop/target lines on the chart before and after opening a trade, run several trades at once, close with ✕. Live prices from OANDA or the forming candle. |
 | 🤖 **Auto-trader** | Optional: opens and closes paper trades by itself from the predictions, with stop/target rules. |
-| 🧭 **Strategies button** | Switch on a rule-based strategy and its BUY / SELL arrows appear on the chart, for example an indecision candle at a support or resistance line you draw yourself. |
+| 🧭 **Strategies button** | Switch on a rule-based strategy and its BUY / SELL arrows appear on the chart. First one: an indecision candle at a support or resistance zone, outside a sideways range. It uses the lines and zones you draw, or finds the zones and ranges itself, and keeps a live scorecard of every signal. |
 | 🧪 **Backtests** | Many strategies (trend, reversal, breakout, candle and chart patterns) tested fairly year by year, with fees. |
 | 🛡️ **Safety** | Risk per trade, optional daily target / max loss, STOP ALL button, intraday close at your day-end time. |
 
@@ -45,8 +45,9 @@ Prediction accuracy is **not** trading profit: a model can be right more often t
 after costs.
 
 **Latest result (November 2026, crypto, unseen 2026 data):** most short-candle predictions are right 50–53% of
-the time; the model's confident longer-range predictions reach 56% on 1-hour candles and 57–60% on 3-hour
-candles. Numbers change as testing continues; run the scripts in `research/` to measure them yourself.
+the time; the model's confident longer-range predictions reach up to 56% on 1-hour candles and 57–60% on 3-hour
+candles (up to, on the best market). With fees and slippage included, these predictions have **not** made money
+as trades yet. Numbers change as testing continues; run the scripts in `research/` to measure them yourself.
 
 ---
 
