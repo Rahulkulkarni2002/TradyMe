@@ -310,7 +310,23 @@ VERSIONS = {
           "K": 20, "touches": 1, "range": (20, 4.0), "trend": False, "side": 1, "entry": "colour"},
     "C": {"name": "SELL at a resistance zone touched twice, outside a range, after a red candle",
           "K": 20, "touches": 2, "range": (30, 4.0), "trend": False, "side": -1, "entry": "colour"},
+    # Added AFTER the first 100-situation test showed all three lose in FLAT markets. Rahul's rule 1 says "trending
+    # market only", so this is his rule, but it was added with hindsight: only new trades can confirm it.
+    "D": {"name": "A, and the market must not be flat", "K": 40, "touches": 1, "range": (20, 3.0), "trend": True,
+          "side": 1, "entry": "next", "not_flat": True},
+    "E": {"name": "B, and the market must not be flat", "K": 20, "touches": 1, "range": (20, 4.0), "trend": False,
+          "side": 1, "entry": "colour", "not_flat": True},
+    "F": {"name": "C, and the market must not be flat", "K": 20, "touches": 2, "range": (30, 4.0), "trend": False,
+          "side": -1, "entry": "colour", "not_flat": True},
 }
+
+
+def not_flat(df: pd.DataFrame, atr: np.ndarray) -> np.ndarray:
+    """The EMA 50 is clearly rising or falling: its 5-candle slope is steeper than the flattest third of the last
+    2,000 candles (only the past is used)."""
+    ema = df["close"].ewm(span=50, adjust=False).mean()
+    slope = ((ema - ema.shift(5)) / pd.Series(atr, index=df.index)).abs()
+    return (slope >= slope.rolling(2000, min_periods=300).quantile(1 / 3).shift(1)).fillna(False).to_numpy()
 
 
 def version_trades(df: pd.DataFrame, v: dict, R: float, cost: float) -> pd.DataFrame:
@@ -323,6 +339,8 @@ def version_trades(df: pd.DataFrame, v: dict, R: float, cost: float) -> pd.DataF
     mask = ind & ((res if v["side"] == -1 else sup) >= v["touches"]) & ~inside
     if v["trend"]:
         mask &= st["trend"].to_numpy() == v["side"]
+    if v.get("not_flat"):
+        mask &= not_flat(df, atr)
     return simulate(df, np.flatnonzero(mask), v["side"], R, cost, atr, v["entry"])
 
 
