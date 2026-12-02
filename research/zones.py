@@ -1,8 +1,8 @@
 """Automatic support / resistance ZONES + a RANGE (sideways box) filter, backtested.
 
-    python -m research.zones                                         (BTC ETH SOL XRP · 1h and 15m)
-    python -m research.zones --markets GOLD --timeframes 1h 15m              (on your Mac)
-    python -m research.zones --markets GOLD --timeframes 1h --picture gold_zones.png
+    python -m research.zones                                         (GOLD · 1h and 15m; gold history is on your Mac)
+    python -m research.zones --timeframes 1h --picture gold_zones.png
+    python -m research.zones --markets BTC ETH SOL XRP               (other markets, only for comparison)
 
 What the code draws by itself (nothing peeks ahead: a turning point is only known K candles after it happened):
 
@@ -242,11 +242,13 @@ def picture(code: str, tf: str, path: str, bars: int = 260, K: int = 10, rng: tu
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--markets", nargs="+", default=["BTC", "ETH", "SOL", "XRP"])
+    ap.add_argument("--markets", nargs="+", default=["GOLD"])        # this strategy is for gold
     ap.add_argument("--timeframes", nargs="+", default=["1h", "15m"])
     ap.add_argument("--picture", help="only save a picture of the zones and ranges on the latest candles to this file")
     a = ap.parse_args()
     mk = [m.upper() for m in a.markets if (store.PRICES / f"{m.upper()}_5m.parquet").exists()]
+    if not mk:
+        raise SystemExit(f"No price history here for {', '.join(a.markets)}. Gold history is on your Mac: run it there.")
     if a.picture:
         picture(mk[0], a.timeframes[0], a.picture)
     else:
