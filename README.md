@@ -47,7 +47,15 @@ after costs.
 **Latest result (November 2026, crypto, unseen 2026 data):** most short-candle predictions are right 50–53% of
 the time; the model's confident longer-range predictions reach up to 56% on 1-hour candles and 57–60% on 3-hour
 candles. With fees and slippage included, these predictions have **not** made money
-as trades yet. Numbers change as testing continues; run the scripts in `research/` to measure them yourself.
+as trades yet.
+
+**What the same model predicts well (December 2026):** asked "will the next 4 candles move more than usual?"
+instead of "up or down?", it is right about 70% of the time on unseen 2026 data (gold and crypto, 5-minute to
+1-hour candles), and 75–83% when it is very sure. So the pipeline is sound; direction is the hard part.
+Other findings: 82 of the 123 inputs (the strategy votes) could be removed with no loss, and futures data gave a
+small, repeatable gain in direction on 5 to 30 minute candles in two separate unseen years
+(`research/vol_test.py`, `research/vote_search.py`, `research/improve.py`).
+Numbers change as testing continues; run the scripts in `research/` to measure them yourself.
 
 ---
 
