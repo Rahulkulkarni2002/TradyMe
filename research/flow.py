@@ -66,7 +66,7 @@ def download(codes: list[str]) -> None:
     for code in codes:
         symbol, first = SYMBOLS[code]
         parts = []
-        for m in pd.date_range(first, now, freq="MS", tz="UTC"):
+        for m in pd.date_range(pd.Timestamp(first, tz="UTC"), now, freq="MS"):
             df = _month(symbol, m.strftime("%Y-%m"), "monthly", s)
             if df is None and (now - m).days < 40:              # the unfinished month: day by day
                 days = [_month(symbol, d.strftime("%Y-%m-%d"), "daily", s) for d in
