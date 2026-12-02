@@ -6,8 +6,9 @@
 
 What the code draws by itself (nothing peeks ahead: a turning point is only known K candles after it happened):
 
-  ZONES     Every swing high makes a zone from the top of that candle's BODY to the top of its WICK; every swing
-            low a zone from the bottom of its wick to the bottom of its body (at most 1 normal candle thick).
+  ZONES     Every BIG swing high makes a thin zone from the top of that candle's BODY to the top of its WICK; every
+            big swing low a zone from the bottom of its wick to the bottom of its body (at most half a normal candle
+            thick, like a band drawn by hand across the wick tops).
             Zones that overlap are merged and count as "touched twice".
             Role reversal: a zone works from both sides. Price under it → it is resistance. Price above it →
             it is support. A zone is dropped after price has crossed it 3 times, or after 600 candles.
@@ -15,10 +16,15 @@ What the code draws by itself (nothing peeks ahead: a turning point is only know
   RANGE     A sideways box: the last W candles all fit inside a box only H normal candles high.
             The box stays until a candle CLOSES outside it. While price is inside a box: no trade.
 
-  SIGNAL    Indecision candle (small body, any colour) whose wick goes into a zone from below and whose body
-            stays under the zone's top → SELL. Mirror image from above → BUY.
-            Entry at the next candle's open ("the second candle"), stop beyond the wick + a small buffer,
-            target 1:3 on 1 hour, 1:2 on shorter candles. One trade at a time. Real costs both ways.
+  SIGNAL    (as in Rahul's chart examples) Price comes UP to a zone: 6 candles earlier it closed below it.
+            An indecision candle (small body, any colour) then forms AT the zone: inside it, poking through it, or
+            sitting just above it after a false break-out (up to half a normal candle above) → SELL.
+            Mirror image when price comes DOWN to a zone → BUY. So a broken support that price climbs back to is
+            resistance, without any extra rule.
+            Entry, three ways (all are tried): the next candle's open · only after the next candle closes the right
+            colour (red for a sell) · only after it closes beyond the indecision candle.
+            Stop beyond the highest wick of the last 3 candles + a small buffer (the top of the push into the zone).
+            Target 1:3 on 1 hour, 1:2 on shorter candles. One trade at a time. Real costs both ways.
 
 Honest selection: every combination of settings is tried, the best are CHOSEN on 2015–2024 only, and only then
 shown on 2025 and 2026. "avg R" = average result per trade in units of risk after costs.
@@ -35,9 +41,52 @@ import pandas as pd
 from engine.markets import get_market
 from . import features, store
 from .league import RESULTS
-from .user_strategies import PERIODS, setups, simulate, summarise
+from .user_strategies import BUFFER, MAX_BARS, PERIODS, setups, summarise
 
-MAX_AGE, MAX_CROSS, THICK, THIN, POKE = 600, 3, 1.0, 0.15, 1.0
+MAX_AGE, MAX_CROSS, THICK, THIN, POKE, APPROACH, STOP_LOOK = 600, 3, 0.5, 0.15, 0.5, 6, 3
+
+
+def simulate(df: pd.DataFrame, sig_idx: np.ndarray, side: int, R: float, cost: float, atr: np.ndarray, entry_rule: str) -> pd.DataFrame:
+    """entry_rule: "next" = next candle's open · "colour" = after the next candle closes red (sell) / green (buy) ·
+    "break" = after the next candle closes beyond the signal candle."""
+    o, h, l, c = (df[k].to_numpy(float) for k in ("open", "high", "low", "close"))
+    n, free_from, rows = len(df), 0, []
+    for i in sig_idx:
+        e = i + 1
+        if entry_rule != "next":
+            if i + 2 >= n:
+                continue
+            nxt = i + 1
+            ok = ((c[nxt] < o[nxt]) if side == -1 else (c[nxt] > o[nxt])) if entry_rule == "colour" else \
+                 ((c[nxt] < l[i]) if side == -1 else (c[nxt] > h[i]))
+            if not ok:
+                continue
+            e = i + 2
+        if e >= n or e < free_from:
+            continue
+        entry = o[e]
+        a0 = max(0, i - STOP_LOOK + 1)
+        stop = h[a0:e].max() + BUFFER * atr[i] if side == -1 else l[a0:e].min() - BUFFER * atr[i]
+        risk = (stop - entry) if side == -1 else (entry - stop)
+        if not risk > 0:
+            continue
+        target = entry - R * risk if side == -1 else entry + R * risk
+        end = min(n, e + MAX_BARS)
+        hh, ll = h[e:end], l[e:end]
+        hs = np.flatnonzero(hh >= stop) if side == -1 else np.flatnonzero(ll <= stop)
+        ht = np.flatnonzero(ll <= target) if side == -1 else np.flatnonzero(hh >= target)
+        s_, t_ = (hs[0] if len(hs) else 10 ** 9), (ht[0] if len(ht) else 10 ** 9)
+        if s_ <= t_ and s_ < 10 ** 9:
+            exit_px, x = stop, e + s_
+        elif t_ < 10 ** 9:
+            exit_px, x = target, e + t_
+        else:
+            x = end - 1
+            exit_px = c[x]
+        gross = ((entry - exit_px) if side == -1 else (exit_px - entry)) / risk
+        rows.append((df.index[e], gross - 2 * cost * entry / risk, gross))
+        free_from = x + 1
+    return pd.DataFrame(rows, columns=["time", "r", "gross"])
 
 
 def swing_points(h: np.ndarray, l: np.ndarray, K: int) -> tuple[np.ndarray, np.ndarray]:
@@ -94,10 +143,11 @@ def find_zones(df: pd.DataFrame, atr: np.ndarray, K: int, keep: bool = False):
             alive.append(z)
             if z[6] == i:
                 continue                                       # born on this candle: usable from the next one
-            if h[i] >= z[0] and top[i] <= z[1] and h[i] <= z[1] + POKE * a and l[i] < z[0]:
-                res[i] = max(res[i], z[2])                     # came up into it from below
-            if l[i] <= z[1] and bot[i] >= z[0] and l[i] >= z[0] - POKE * a and h[i] > z[1]:
-                sup[i] = max(sup[i], z[2])                     # came down into it from above
+            before = c[i - APPROACH]                           # where price was a few candles ago
+            if before < z[0] and h[i] >= z[0] and c[i] <= z[1] + POKE * a and l[i] <= z[1]:
+                res[i] = max(res[i], z[2])                     # came UP to it: at / in / just above the zone
+            if before > z[1] and l[i] <= z[1] and c[i] >= z[0] - POKE * a and h[i] >= z[0]:
+                sup[i] = max(sup[i], z[2])                     # came DOWN to it
         zones = alive
     if keep:
         done += [(z[6], n - 1, z[0], z[1], z[2]) for z in zones]
@@ -145,8 +195,8 @@ def run(markets: list[str], tf: str) -> list[dict]:
         o, h, l, c = (df[k].to_numpy(float) for k in ("open", "high", "low", "close"))
         rng = h - l
         indecision = (rng >= 0.5 * atr) & (np.abs(c - o) <= 0.3 * rng) & np.isfinite(atr)
-        d = {"df": df, "trend": st["trend"].to_numpy(), "ind": indecision, "cost": (m.fee_bps + m.slippage_bps) / 10_000,
-             "zones": {K: find_zones(df, atr, K)[:2] for K in (5, 10, 20)},
+        d = {"df": df, "atr": atr, "trend": st["trend"].to_numpy(), "ind": indecision, "cost": (m.fee_bps + m.slippage_bps) / 10_000,
+             "zones": {K: find_zones(df, atr, K)[:2] for K in (10, 20, 40)},
              "range": {name: (find_ranges(df, atr, *p)[0] if p else np.zeros(len(df), bool)) for name, p in RANGES.items()}}
         data[code] = d
         share = {k: f"{v.mean():.0%}" for k, v in d["range"].items() if k != "no range filter"}
@@ -154,14 +204,14 @@ def run(markets: list[str], tf: str) -> list[dict]:
     years = {code: max(1e-9, (d["df"].index[-1] - d["df"].index[0]).days / 365.25) for code, d in data.items()}
     results = []
     for K, touches, rname, trend, (side, sname), confirm in itertools.product(
-            (5, 10, 20), (1, 2), RANGES, (False, True), ((-1, "SELL"), (1, "BUY")), (False, True)):
+            (10, 20, 40), (1, 2), RANGES, (False, True), ((-1, "SELL"), (1, "BUY")), ("next", "colour", "break")):
         allt = []
         for d in data.values():
             res, sup = d["zones"][K]
             mask = d["ind"] & ((res if side == -1 else sup) >= touches) & ~d["range"][rname]
             if trend:
                 mask = mask & (d["trend"] == side)
-            allt.append(simulate(d["df"], np.flatnonzero(mask), side, R, d["cost"], confirm))
+            allt.append(simulate(d["df"], np.flatnonzero(mask), side, R, d["cost"], d["atr"], confirm))
         results.append({"timeframe": tf, "swing": K, "touches": touches, "range": rname, "trend": trend, "side": sname,
                         "confirm": confirm, "result": summarise(pd.concat(allt))})
     base = PERIODS[0][0]
@@ -172,13 +222,15 @@ def run(markets: list[str], tf: str) -> list[dict]:
         return " | ".join(f"{p[0]}: {r[p[0]]['trades']} trades, " + (f"{r[p[0]]['win']:.0%} right, {r[p[0]]['avg_r']:+.2f} "
                           f"({r[p[0]]['avg_r_before_costs']:+.2f})" if r[p[0]]["trades"] else "—") for p in PERIODS)
 
-    print(f"\n📦 Does staying OUT of a range help? · {', '.join(markets)} · {tf} · target 1:{R:g} · swings of 10 candles, "
-          f"any zone, no trend rule, enter on the next candle · avg R after costs (before costs)")
+    ENTRY = {"next": "next candle", "colour": "after a red / green candle", "break": "after a close beyond the candle"}
+    print(f"\n📦 The plain version · {', '.join(markets)} · {tf} · target 1:{R:g} · swings of 20 candles, any zone, "
+          f"no trend rule · avg R after costs (before costs)")
     for sname in ("SELL", "BUY"):
-        for rname in RANGES:
-            x = next(r for r in results if r["swing"] == 10 and r["touches"] == 1 and r["range"] == rname and not r["trend"]
-                     and r["side"] == sname and not r["confirm"])
-            print(f"   {sname:<5}{rname:<24}{line(x)}")
+        for confirm in ENTRY:
+            for rname in ("no range filter", "range: 20 candles ≤ 5"):
+                x = next(r for r in results if r["swing"] == 20 and r["touches"] == 1 and r["range"] == rname and not r["trend"]
+                         and r["side"] == sname and r["confirm"] == confirm)
+                print(f"   {sname:<5}{ENTRY[confirm]:<33}{rname:<24}{line(x)}")
     chosen = sorted([x for x in results if x["result"][base]["trades"] >= 100 and x["result"][base]["avg_r"] > 0],
                     key=lambda x: -x["result"][base]["avg_r"])
     print(f"\n🏁 {len(results)} combinations tried · {len(chosen)} made money after costs on {base} with ≥ 100 trades")
@@ -188,7 +240,7 @@ def run(markets: list[str], tf: str) -> list[dict]:
         ok = all(r[p[0]]["trades"] >= 10 and r[p[0]]["avg_r"] > 0 for p in PERIODS[1:])
         passed += ok
         what = (f"{x['side']} · swings of {x['swing']} · zone touched ≥ {x['touches']}× · {x['range']} · "
-                f"{'with the trend' if x['trend'] else 'any trend'} · {'after confirmation' if x['confirm'] else 'next candle'}")
+                f"{'with the trend' if x['trend'] else 'any trend'} · enter: {ENTRY[x['confirm']]}")
         print(f"   {'✅' if ok else '❌'} {what}\n        {line(x)} · about {per_year(x):.0f} trades a year per market", flush=True)
     if chosen:
         print(f"   → {passed} of the best {min(15, len(chosen))} also made money in BOTH 2025 and 2026")
@@ -197,20 +249,23 @@ def run(markets: list[str], tf: str) -> list[dict]:
         print("   The 5 least bad:")
         for x in best:
             print(f"   {x['side']} · swings {x['swing']} · ≥ {x['touches']}× · {x['range']} · "
-                  f"{'trend' if x['trend'] else 'any'} · {'confirm' if x['confirm'] else 'next'}\n        {line(x)}")
+                  f"{'trend' if x['trend'] else 'any'} · enter: {ENTRY[x['confirm']]}\n        {line(x)}")
     return results
 
 
-def picture(code: str, tf: str, path: str, bars: int = 260, K: int = 10, rng: tuple = (20, 5.0)) -> None:
+def picture(code: str, tf: str, path: str, bars: int = 260, K: int = 20, rng: tuple = (20, 5.0)) -> None:
     """The last `bars` candles with the zones (orange) and ranges (grey) the code found."""
-    import matplotlib
+    try:
+        import matplotlib
+    except ImportError:
+        raise SystemExit("The picture needs one extra package. Run:  pip install matplotlib   and then this command again.")
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.patches import Rectangle
     df = features.candles(store.load_prices(code), tf).iloc[-(bars + MAX_AGE + 2 * K):]
     atr = setups(df, "structure")["atr"].to_numpy()
     res, sup, zones = find_zones(df, atr, K, keep=True)
-    _, boxes = find_ranges(df, atr, *rng, keep=True)
+    inside, boxes = find_ranges(df, atr, *rng, keep=True)
     o, h, l, c = (df[k].to_numpy(float) for k in ("open", "high", "low", "close"))
     n, s = len(df), len(df) - bars
     ind = ((h - l) >= 0.5 * atr) & (np.abs(c - o) <= 0.3 * (h - l))
@@ -225,15 +280,15 @@ def picture(code: str, tf: str, path: str, bars: int = 260, K: int = 10, rng: tu
         col = "#16a34a" if c[i] >= o[i] else "#dc2626"
         ax.plot([i, i], [l[i], h[i]], color=col, lw=0.8)
         ax.add_patch(Rectangle((i - .35, min(o[i], c[i])), .7, max(abs(c[i] - o[i]), 1e-9), color=col, lw=0))
-        if ind[i] and res[i]:
+        if ind[i] and res[i] and not inside[i]:
             ax.annotate("▼", (i, h[i]), ha="center", va="bottom", color="#b91c1c", fontsize=11)
-        if ind[i] and sup[i]:
+        if ind[i] and sup[i] and not inside[i]:
             ax.annotate("▲", (i, l[i]), ha="center", va="top", color="#15803d", fontsize=11)
     ax.set_xlim(s - 1, n + 2); ax.set_ylim(l[s:].min() - atr[-1], h[s:].max() + atr[-1])
     step = max(1, bars // 10)
     ax.set_xticks(range(s, n, step)); ax.set_xticklabels([df.index[i].strftime("%d %b %H:%M") for i in range(s, n, step)], fontsize=8)
     ax.set_title(f"{code} · {tf} · orange = support / resistance zones found by the code (darker = touched more often) · "
-                 f"grey = sideways range (no trades inside)\n▼ sell signal, ▲ buy signal (indecision candle at a zone, before the range filter)",
+                 f"grey = sideways range (no trades inside)\n▼ sell signal, ▲ buy signal (indecision candle at a zone, outside a range)",
                  fontsize=11)
     ax.grid(alpha=0.2)
     fig.tight_layout(); fig.savefig(path); plt.close(fig)
