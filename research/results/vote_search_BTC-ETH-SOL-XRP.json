@@ -1,0 +1,1654 @@
+[
+ {
+  "timeframe": "1h",
+  "markets": [
+   "BTC",
+   "ETH",
+   "SOL",
+   "XRP"
+  ],
+  "selection_2025": {
+   "ALL 71 votes (today's model)": {
+    "subset": [
+     "ema_9_21",
+     "ema_21_50",
+     "ema_50_200",
+     "price_ema200",
+     "ema_stack",
+     "macd_signal",
+     "macd_zero",
+     "supertrend",
+     "adx_dmi",
+     "ichimoku",
+     "psar",
+     "hull_slope",
+     "regression_slope",
+     "aroon",
+     "heikin_ashi",
+     "rsi_30_70",
+     "rsi2_connors",
+     "bollinger_bounce",
+     "stochastic",
+     "williams_r",
+     "cci",
+     "vwap_reversion",
+     "zscore",
+     "keltner_reversion",
+     "mfi",
+     "donchian_20",
+     "donchian_55",
+     "bollinger_squeeze",
+     "keltner_breakout",
+     "prev_day_break",
+     "opening_range",
+     "asian_range_london",
+     "volume_breakout",
+     "inside_bar_break",
+     "roc_12",
+     "rsi_50",
+     "macd_hist_turn",
+     "momentum_volume",
+     "obv_trend",
+     "vwap_trend",
+     "cdl_dragonfly_gravestone",
+     "cdl_hammer",
+     "cdl_hanging_man",
+     "cdl_inverted_hammer",
+     "cdl_shooting_star",
+     "cdl_marubozu",
+     "cdl_engulfing",
+     "cdl_harami",
+     "cdl_piercing_darkcloud",
+     "cdl_tweezer",
+     "cdl_kicker",
+     "cdl_morning_evening_star",
+     "cdl_three_soldiers_crows",
+     "cdl_three_inside",
+     "cdl_three_outside",
+     "cdl_three_methods",
+     "pin_at_band",
+     "pat_double_bottom",
+     "pat_inv_head_shoulders",
+     "pat_falling_wedge",
+     "pat_double_top",
+     "pat_head_shoulders",
+     "pat_rising_wedge",
+     "pat_bull_flag",
+     "pat_bull_pennant",
+     "pat_ascending_triangle",
+     "pat_bear_flag",
+     "pat_bear_pennant",
+     "pat_descending_triangle",
+     "london_open_momentum",
+     "ny_open_momentum"
+    ],
+    "inputs": 123,
+    "n": 123770,
+    "auc": 0.5286989659162442,
+    "right": 0.520917831461582,
+    "right_55": 0.5450922876829842,
+    "n_55": 36137
+   },
+   "NO votes": {
+    "subset": [],
+    "inputs": 41,
+    "n": 123770,
+    "auc": 0.5290444332129209,
+    "right": 0.5211682960329643,
+    "right_55": 0.5483088930936613,
+    "n_55": 33824
+   },
+   "all votes EXCEPT trend (15)": {
+    "subset": [
+     "rsi_30_70",
+     "rsi2_connors",
+     "bollinger_bounce",
+     "stochastic",
+     "williams_r",
+     "cci",
+     "vwap_reversion",
+     "zscore",
+     "keltner_reversion",
+     "mfi",
+     "donchian_20",
+     "donchian_55",
+     "bollinger_squeeze",
+     "keltner_breakout",
+     "prev_day_break",
+     "opening_range",
+     "asian_range_london",
+     "volume_breakout",
+     "inside_bar_break",
+     "roc_12",
+     "rsi_50",
+     "macd_hist_turn",
+     "momentum_volume",
+     "obv_trend",
+     "vwap_trend",
+     "cdl_dragonfly_gravestone",
+     "cdl_hammer",
+     "cdl_hanging_man",
+     "cdl_inverted_hammer",
+     "cdl_shooting_star",
+     "cdl_marubozu",
+     "cdl_engulfing",
+     "cdl_harami",
+     "cdl_piercing_darkcloud",
+     "cdl_tweezer",
+     "cdl_kicker",
+     "cdl_morning_evening_star",
+     "cdl_three_soldiers_crows",
+     "cdl_three_inside",
+     "cdl_three_outside",
+     "cdl_three_methods",
+     "pin_at_band",
+     "pat_double_bottom",
+     "pat_inv_head_shoulders",
+     "pat_falling_wedge",
+     "pat_double_top",
+     "pat_head_shoulders",
+     "pat_rising_wedge",
+     "pat_bull_flag",
+     "pat_bull_pennant",
+     "pat_ascending_triangle",
+     "pat_bear_flag",
+     "pat_bear_pennant",
+     "pat_descending_triangle",
+     "london_open_momentum",
+     "ny_open_momentum"
+    ],
+    "inputs": 107,
+    "n": 123770,
+    "auc": 0.5261310466735101,
+    "right": 0.5188656378767068,
+    "right_55": 0.5427642736009045,
+    "n_55": 35380
+   },
+   "ONLY the trend votes (15)": {
+    "subset": [
+     "ema_9_21",
+     "ema_21_50",
+     "ema_50_200",
+     "price_ema200",
+     "ema_stack",
+     "macd_signal",
+     "macd_zero",
+     "supertrend",
+     "adx_dmi",
+     "ichimoku",
+     "psar",
+     "hull_slope",
+     "regression_slope",
+     "aroon",
+     "heikin_ashi"
+    ],
+    "inputs": 61,
+    "n": 123770,
+    "auc": 0.5286065896393114,
+    "right": 0.520845115940858,
+    "right_55": 0.5459235168778738,
+    "n_55": 35668
+   },
+   "all votes EXCEPT bounce (10)": {
+    "subset": [
+     "ema_9_21",
+     "ema_21_50",
+     "ema_50_200",
+     "price_ema200",
+     "ema_stack",
+     "macd_signal",
+     "macd_zero",
+     "supertrend",
+     "adx_dmi",
+     "ichimoku",
+     "psar",
+     "hull_slope",
+     "regression_slope",
+     "aroon",
+     "heikin_ashi",
+     "donchian_20",
+     "donchian_55",
+     "bollinger_squeeze",
+     "keltner_breakout",
+     "prev_day_break",
+     "opening_range",
+     "asian_range_london",
+     "volume_breakout",
+     "inside_bar_break",
+     "roc_12",
+     "rsi_50",
+     "macd_hist_turn",
+     "momentum_volume",
+     "obv_trend",
+     "vwap_trend",
+     "cdl_dragonfly_gravestone",
+     "cdl_hammer",
+     "cdl_hanging_man",
+     "cdl_inverted_hammer",
+     "cdl_shooting_star",
+     "cdl_marubozu",
+     "cdl_engulfing",
+     "cdl_harami",
+     "cdl_piercing_darkcloud",
+     "cdl_tweezer",
+     "cdl_kicker",
+     "cdl_morning_evening_star",
+     "cdl_three_soldiers_crows",
+     "cdl_three_inside",
+     "cdl_three_outside",
+     "cdl_three_methods",
+     "pin_at_band",
+     "pat_double_bottom",
+     "pat_inv_head_shoulders",
+     "pat_falling_wedge",
+     "pat_double_top",
+     "pat_head_shoulders",
+     "pat_rising_wedge",
+     "pat_bull_flag",
+     "pat_bull_pennant",
+     "pat_ascending_triangle",
+     "pat_bear_flag",
+     "pat_bear_pennant",
+     "pat_descending_triangle",
+     "london_open_momentum",
+     "ny_open_momentum"
+    ],
+    "inputs": 112,
+    "n": 123770,
+    "auc": 0.5285135249744679,
+    "right": 0.5209824674800032,
+    "right_55": 0.5435920526819384,
+    "n_55": 35534
+   },
+   "ONLY the bounce votes (10)": {
+    "subset": [
+     "rsi_30_70",
+     "rsi2_connors",
+     "bollinger_bounce",
+     "stochastic",
+     "williams_r",
+     "cci",
+     "vwap_reversion",
+     "zscore",
+     "keltner_reversion",
+     "mfi"
+    ],
+    "inputs": 56,
+    "n": 123770,
+    "auc": 0.5259178003975437,
+    "right": 0.5195604750747354,
+    "right_55": 0.5450616202324631,
+    "n_55": 34242
+   },
+   "all votes EXCEPT breakout (9)": {
+    "subset": [
+     "ema_9_21",
+     "ema_21_50",
+     "ema_50_200",
+     "price_ema200",
+     "ema_stack",
+     "macd_signal",
+     "macd_zero",
+     "supertrend",
+     "adx_dmi",
+     "ichimoku",
+     "psar",
+     "hull_slope",
+     "regression_slope",
+     "aroon",
+     "heikin_ashi",
+     "rsi_30_70",
+     "rsi2_connors",
+     "bollinger_bounce",
+     "stochastic",
+     "williams_r",
+     "cci",
+     "vwap_reversion",
+     "zscore",
+     "keltner_reversion",
+     "mfi",
+     "roc_12",
+     "rsi_50",
+     "macd_hist_turn",
+     "momentum_volume",
+     "obv_trend",
+     "vwap_trend",
+     "cdl_dragonfly_gravestone",
+     "cdl_hammer",
+     "cdl_hanging_man",
+     "cdl_inverted_hammer",
+     "cdl_shooting_star",
+     "cdl_marubozu",
+     "cdl_engulfing",
+     "cdl_harami",
+     "cdl_piercing_darkcloud",
+     "cdl_tweezer",
+     "cdl_kicker",
+     "cdl_morning_evening_star",
+     "cdl_three_soldiers_crows",
+     "cdl_three_inside",
+     "cdl_three_outside",
+     "cdl_three_methods",
+     "pin_at_band",
+     "pat_double_bottom",
+     "pat_inv_head_shoulders",
+     "pat_falling_wedge",
+     "pat_double_top",
+     "pat_head_shoulders",
+     "pat_rising_wedge",
+     "pat_bull_flag",
+     "pat_bull_pennant",
+     "pat_ascending_triangle",
+     "pat_bear_flag",
+     "pat_bear_pennant",
+     "pat_descending_triangle",
+     "london_open_momentum",
+     "ny_open_momentum"
+    ],
+    "inputs": 113,
+    "n": 123770,
+    "auc": 0.5284387023933593,
+    "right": 0.5225579704290215,
+    "right_55": 0.5462642394460576,
+    "n_55": 35816
+   },
+   "ONLY the breakout votes (9)": {
+    "subset": [
+     "donchian_20",
+     "donchian_55",
+     "bollinger_squeeze",
+     "keltner_breakout",
+     "prev_day_break",
+     "opening_range",
+     "asian_range_london",
+     "volume_breakout",
+     "inside_bar_break"
+    ],
+    "inputs": 55,
+    "n": 123770,
+    "auc": 0.529331527017038,
+    "right": 0.5206027308717783,
+    "right_55": 0.549850944021199,
+    "n_55": 33209
+   },
+   "all votes EXCEPT momentum (6)": {
+    "subset": [
+     "ema_9_21",
+     "ema_21_50",
+     "ema_50_200",
+     "price_ema200",
+     "ema_stack",
+     "macd_signal",
+     "macd_zero",
+     "supertrend",
+     "adx_dmi",
+     "ichimoku",
+     "psar",
+     "hull_slope",
+     "regression_slope",
+     "aroon",
+     "heikin_ashi",
+     "rsi_30_70",
+     "rsi2_connors",
+     "bollinger_bounce",
+     "stochastic",
+     "williams_r",
+     "cci",
+     "vwap_reversion",
+     "zscore",
+     "keltner_reversion",
+     "mfi",
+     "donchian_20",
+     "donchian_55",
+     "bollinger_squeeze",
+     "keltner_breakout",
+     "prev_day_break",
+     "opening_range",
+     "asian_range_london",
+     "volume_breakout",
+     "inside_bar_break",
+     "cdl_dragonfly_gravestone",
+     "cdl_hammer",
+     "cdl_hanging_man",
+     "cdl_inverted_hammer",
+     "cdl_shooting_star",
+     "cdl_marubozu",
+     "cdl_engulfing",
+     "cdl_harami",
+     "cdl_piercing_darkcloud",
+     "cdl_tweezer",
+     "cdl_kicker",
+     "cdl_morning_evening_star",
+     "cdl_three_soldiers_crows",
+     "cdl_three_inside",
+     "cdl_three_outside",
+     "cdl_three_methods",
+     "pin_at_band",
+     "pat_double_bottom",
+     "pat_inv_head_shoulders",
+     "pat_falling_wedge",
+     "pat_double_top",
+     "pat_head_shoulders",
+     "pat_rising_wedge",
+     "pat_bull_flag",
+     "pat_bull_pennant",
+     "pat_ascending_triangle",
+     "pat_bear_flag",
+     "pat_bear_pennant",
+     "pat_descending_triangle",
+     "london_open_momentum",
+     "ny_open_momentum"
+    ],
+    "inputs": 116,
+    "n": 123770,
+    "auc": 0.5275006219129635,
+    "right": 0.5206188898763836,
+    "right_55": 0.542871415138693,
+    "n_55": 34032
+   },
+   "ONLY the momentum votes (6)": {
+    "subset": [
+     "roc_12",
+     "rsi_50",
+     "macd_hist_turn",
+     "momentum_volume",
+     "obv_trend",
+     "vwap_trend"
+    ],
+    "inputs": 52,
+    "n": 123770,
+    "auc": 0.5281414364857346,
+    "right": 0.5217500201987557,
+    "right_55": 0.5421417587837641,
+    "n_55": 34467
+   },
+   "all votes EXCEPT candle patterns (17)": {
+    "subset": [
+     "ema_9_21",
+     "ema_21_50",
+     "ema_50_200",
+     "price_ema200",
+     "ema_stack",
+     "macd_signal",
+     "macd_zero",
+     "supertrend",
+     "adx_dmi",
+     "ichimoku",
+     "psar",
+     "hull_slope",
+     "regression_slope",
+     "aroon",
+     "heikin_ashi",
+     "rsi_30_70",
+     "rsi2_connors",
+     "bollinger_bounce",
+     "stochastic",
+     "williams_r",
+     "cci",
+     "vwap_reversion",
+     "zscore",
+     "keltner_reversion",
+     "mfi",
+     "donchian_20",
+     "donchian_55",
+     "bollinger_squeeze",
+     "keltner_breakout",
+     "prev_day_break",
+     "opening_range",
+     "asian_range_london",
+     "volume_breakout",
+     "inside_bar_break",
+     "roc_12",
+     "rsi_50",
+     "macd_hist_turn",
+     "momentum_volume",
+     "obv_trend",
+     "vwap_trend",
+     "pat_double_bottom",
+     "pat_inv_head_shoulders",
+     "pat_falling_wedge",
+     "pat_double_top",
+     "pat_head_shoulders",
+     "pat_rising_wedge",
+     "pat_bull_flag",
+     "pat_bull_pennant",
+     "pat_ascending_triangle",
+     "pat_bear_flag",
+     "pat_bear_pennant",
+     "pat_descending_triangle",
+     "london_open_momentum",
+     "ny_open_momentum"
+    ],
+    "inputs": 105,
+    "n": 123770,
+    "auc": 0.5270366386662173,
+    "right": 0.5196251110931567,
+    "right_55": 0.5411195009848982,
+    "n_55": 36552
+   },
+   "ONLY the candle patterns votes (17)": {
+    "subset": [
+     "cdl_dragonfly_gravestone",
+     "cdl_hammer",
+     "cdl_hanging_man",
+     "cdl_inverted_hammer",
+     "cdl_shooting_star",
+     "cdl_marubozu",
+     "cdl_engulfing",
+     "cdl_harami",
+     "cdl_piercing_darkcloud",
+     "cdl_tweezer",
+     "cdl_kicker",
+     "cdl_morning_evening_star",
+     "cdl_three_soldiers_crows",
+     "cdl_three_inside",
+     "cdl_three_outside",
+     "cdl_three_methods",
+     "pin_at_band"
+    ],
+    "inputs": 63,
+    "n": 123770,
+    "auc": 0.5293849544600902,
+    "right": 0.5195604750747354,
+    "right_55": 0.5460621110395781,
+    "n_55": 32619
+   },
+   "all votes EXCEPT chart patterns (12)": {
+    "subset": [
+     "ema_9_21",
+     "ema_21_50",
+     "ema_50_200",
+     "price_ema200",
+     "ema_stack",
+     "macd_signal",
+     "macd_zero",
+     "supertrend",
+     "adx_dmi",
+     "ichimoku",
+     "psar",
+     "hull_slope",
+     "regression_slope",
+     "aroon",
+     "heikin_ashi",
+     "rsi_30_70",
+     "rsi2_connors",
+     "bollinger_bounce",
+     "stochastic",
+     "williams_r",
+     "cci",
+     "vwap_reversion",
+     "zscore",
+     "keltner_reversion",
+     "mfi",
+     "donchian_20",
+     "donchian_55",
+     "bollinger_squeeze",
+     "keltner_breakout",
+     "prev_day_break",
+     "opening_range",
+     "asian_range_london",
+     "volume_breakout",
+     "inside_bar_break",
+     "roc_12",
+     "rsi_50",
+     "macd_hist_turn",
+     "momentum_volume",
+     "obv_trend",
+     "vwap_trend",
+     "cdl_dragonfly_gravestone",
+     "cdl_hammer",
+     "cdl_hanging_man",
+     "cdl_inverted_hammer",
+     "cdl_shooting_star",
+     "cdl_marubozu",
+     "cdl_engulfing",
+     "cdl_harami",
+     "cdl_piercing_darkcloud",
+     "cdl_tweezer",
+     "cdl_kicker",
+     "cdl_morning_evening_star",
+     "cdl_three_soldiers_crows",
+     "cdl_three_inside",
+     "cdl_three_outside",
+     "cdl_three_methods",
+     "pin_at_band",
+     "london_open_momentum",
+     "ny_open_momentum"
+    ],
+    "inputs": 110,
+    "n": 123770,
+    "auc": 0.52779465209703,
+    "right": 0.5212894885675042,
+    "right_55": 0.5432471777405444,
+    "n_55": 36407
+   },
+   "ONLY the chart patterns votes (12)": {
+    "subset": [
+     "pat_double_bottom",
+     "pat_inv_head_shoulders",
+     "pat_falling_wedge",
+     "pat_double_top",
+     "pat_head_shoulders",
+     "pat_rising_wedge",
+     "pat_bull_flag",
+     "pat_bull_pennant",
+     "pat_ascending_triangle",
+     "pat_bear_flag",
+     "pat_bear_pennant",
+     "pat_descending_triangle"
+    ],
+    "inputs": 58,
+    "n": 123770,
+    "auc": 0.5282915309088915,
+    "right": 0.5207400824109235,
+    "right_55": 0.5491369879664519,
+    "n_55": 32908
+   },
+   "all votes EXCEPT session (2)": {
+    "subset": [
+     "ema_9_21",
+     "ema_21_50",
+     "ema_50_200",
+     "price_ema200",
+     "ema_stack",
+     "macd_signal",
+     "macd_zero",
+     "supertrend",
+     "adx_dmi",
+     "ichimoku",
+     "psar",
+     "hull_slope",
+     "regression_slope",
+     "aroon",
+     "heikin_ashi",
+     "rsi_30_70",
+     "rsi2_connors",
+     "bollinger_bounce",
+     "stochastic",
+     "williams_r",
+     "cci",
+     "vwap_reversion",
+     "zscore",
+     "keltner_reversion",
+     "mfi",
+     "donchian_20",
+     "donchian_55",
+     "bollinger_squeeze",
+     "keltner_breakout",
+     "prev_day_break",
+     "opening_range",
+     "asian_range_london",
+     "volume_breakout",
+     "inside_bar_break",
+     "roc_12",
+     "rsi_50",
+     "macd_hist_turn",
+     "momentum_volume",
+     "obv_trend",
+     "vwap_trend",
+     "cdl_dragonfly_gravestone",
+     "cdl_hammer",
+     "cdl_hanging_man",
+     "cdl_inverted_hammer",
+     "cdl_shooting_star",
+     "cdl_marubozu",
+     "cdl_engulfing",
+     "cdl_harami",
+     "cdl_piercing_darkcloud",
+     "cdl_tweezer",
+     "cdl_kicker",
+     "cdl_morning_evening_star",
+     "cdl_three_soldiers_crows",
+     "cdl_three_inside",
+     "cdl_three_outside",
+     "cdl_three_methods",
+     "pin_at_band",
+     "pat_double_bottom",
+     "pat_inv_head_shoulders",
+     "pat_falling_wedge",
+     "pat_double_top",
+     "pat_head_shoulders",
+     "pat_rising_wedge",
+     "pat_bull_flag",
+     "pat_bull_pennant",
+     "pat_ascending_triangle",
+     "pat_bear_flag",
+     "pat_bear_pennant",
+     "pat_descending_triangle"
+    ],
+    "inputs": 120,
+    "n": 123770,
+    "auc": 0.5271759683271038,
+    "right": 0.5216369071665186,
+    "right_55": 0.5429183951889077,
+    "n_55": 35917
+   },
+   "ONLY the session votes (2)": {
+    "subset": [
+     "london_open_momentum",
+     "ny_open_momentum"
+    ],
+    "inputs": 48,
+    "n": 123770,
+    "auc": 0.5292067078315063,
+    "right": 0.5204411408257251,
+    "right_55": 0.5471986112773853,
+    "n_55": 33412
+   },
+   "Rahul's idea: candle + chart patterns + session": {
+    "subset": [
+     "cdl_dragonfly_gravestone",
+     "cdl_hammer",
+     "cdl_hanging_man",
+     "cdl_inverted_hammer",
+     "cdl_shooting_star",
+     "cdl_marubozu",
+     "cdl_engulfing",
+     "cdl_harami",
+     "cdl_piercing_darkcloud",
+     "cdl_tweezer",
+     "cdl_kicker",
+     "cdl_morning_evening_star",
+     "cdl_three_soldiers_crows",
+     "cdl_three_inside",
+     "cdl_three_outside",
+     "cdl_three_methods",
+     "pin_at_band",
+     "pat_double_bottom",
+     "pat_inv_head_shoulders",
+     "pat_falling_wedge",
+     "pat_double_top",
+     "pat_head_shoulders",
+     "pat_rising_wedge",
+     "pat_bull_flag",
+     "pat_bull_pennant",
+     "pat_ascending_triangle",
+     "pat_bear_flag",
+     "pat_bear_pennant",
+     "pat_descending_triangle",
+     "london_open_momentum",
+     "ny_open_momentum"
+    ],
+    "inputs": 79,
+    "n": 123770,
+    "auc": 0.5254652880624577,
+    "right": 0.5181304031671649,
+    "right_55": 0.5470170942841964,
+    "n_55": 31999
+   },
+   "no votes + ema_9_21": {
+    "subset": [
+     "ema_9_21"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.529074187608234,
+    "right": 0.5208208774339501,
+    "right_55": 0.5458958913962061,
+    "n_55": 33369
+   },
+   "no votes + ema_21_50": {
+    "subset": [
+     "ema_21_50"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5286102855941345,
+    "right": 0.5211844550375697,
+    "right_55": 0.5446063621823352,
+    "n_55": 33762
+   },
+   "no votes + ema_50_200": {
+    "subset": [
+     "ema_50_200"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5290477358032237,
+    "right": 0.5211763755352671,
+    "right_55": 0.5482716815991011,
+    "n_55": 33819
+   },
+   "no votes + price_ema200": {
+    "subset": [
+     "price_ema200"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5289266544948296,
+    "right": 0.5200371657105922,
+    "right_55": 0.5476760184243584,
+    "n_55": 33434
+   },
+   "no votes + ema_stack": {
+    "subset": [
+     "ema_stack"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5297972396572035,
+    "right": 0.5223479033691525,
+    "right_55": 0.5518876364286992,
+    "n_55": 33534
+   },
+   "no votes + macd_signal": {
+    "subset": [
+     "macd_signal"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5281843164834361,
+    "right": 0.5204653793326331,
+    "right_55": 0.547085201793722,
+    "n_55": 34119
+   },
+   "no votes + macd_zero": {
+    "subset": [
+     "macd_zero"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5294280068486175,
+    "right": 0.5210390239961218,
+    "right_55": 0.5451395112624724,
+    "n_55": 33474
+   },
+   "no votes + supertrend": {
+    "subset": [
+     "supertrend"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5284579113023081,
+    "right": 0.5205219358487517,
+    "right_55": 0.546923238317897,
+    "n_55": 33363
+   },
+   "no votes + adx_dmi": {
+    "subset": [
+     "adx_dmi"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5303213681040405,
+    "right": 0.5240122808435,
+    "right_55": 0.547311156693124,
+    "n_55": 33639
+   },
+   "no votes + ichimoku": {
+    "subset": [
+     "ichimoku"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5296786056455384,
+    "right": 0.5219277692494142,
+    "right_55": 0.5492598563681665,
+    "n_55": 34115
+   },
+   "no votes + psar": {
+    "subset": [
+     "psar"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5276457437749934,
+    "right": 0.5192211359780238,
+    "right_55": 0.5432662004382147,
+    "n_55": 33317
+   },
+   "no votes + hull_slope": {
+    "subset": [
+     "hull_slope"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5278425828847254,
+    "right": 0.5206673668901995,
+    "right_55": 0.5501770253785963,
+    "n_55": 33611
+   },
+   "no votes + regression_slope": {
+    "subset": [
+     "regression_slope"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5300600674936202,
+    "right": 0.5217338611941504,
+    "right_55": 0.5502623666057426,
+    "n_55": 33922
+   },
+   "no votes + aroon": {
+    "subset": [
+     "aroon"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5284693581837321,
+    "right": 0.5227276399773774,
+    "right_55": 0.5449083987627885,
+    "n_55": 33624
+   },
+   "no votes + heikin_ashi": {
+    "subset": [
+     "heikin_ashi"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5293222096847077,
+    "right": 0.5230669790740891,
+    "right_55": 0.5460952271815733,
+    "n_55": 34906
+   },
+   "no votes + rsi_30_70": {
+    "subset": [
+     "rsi_30_70"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5287164860480971,
+    "right": 0.5214753171204654,
+    "right_55": 0.5498705241539423,
+    "n_55": 33597
+   },
+   "no votes + rsi2_connors": {
+    "subset": [
+     "rsi2_connors"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5278287959284421,
+    "right": 0.5214914761250707,
+    "right_55": 0.5477211323857629,
+    "n_55": 34052
+   },
+   "no votes + bollinger_bounce": {
+    "subset": [
+     "bollinger_bounce"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5275317937004214,
+    "right": 0.5197059061161833,
+    "right_55": 0.5493635746138625,
+    "n_55": 33861
+   },
+   "no votes + stochastic": {
+    "subset": [
+     "stochastic"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5275080880029045,
+    "right": 0.5206269693786862,
+    "right_55": 0.545832714306938,
+    "n_55": 33655
+   },
+   "no votes + williams_r": {
+    "subset": [
+     "williams_r"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5282099327153383,
+    "right": 0.5207643209178314,
+    "right_55": 0.5470059880239521,
+    "n_55": 33400
+   },
+   "no votes + cci": {
+    "subset": [
+     "cci"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5289174032456491,
+    "right": 0.5222024723277046,
+    "right_55": 0.5460191981931113,
+    "n_55": 33649
+   },
+   "no votes + vwap_reversion": {
+    "subset": [
+     "vwap_reversion"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5279952141956009,
+    "right": 0.5203199482911852,
+    "right_55": 0.551710777300906,
+    "n_55": 33552
+   },
+   "no votes + zscore": {
+    "subset": [
+     "zscore"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.529157096886256,
+    "right": 0.5214429991112548,
+    "right_55": 0.5487852023671455,
+    "n_55": 33627
+   },
+   "no votes + keltner_reversion": {
+    "subset": [
+     "keltner_reversion"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5283421009740081,
+    "right": 0.5193423285125637,
+    "right_55": 0.5517848089941252,
+    "n_55": 33533
+   },
+   "no votes + mfi": {
+    "subset": [
+     "mfi"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.528012350104871,
+    "right": 0.5200129272036843,
+    "right_55": 0.5481455274485524,
+    "n_55": 33918
+   },
+   "no votes + donchian_20": {
+    "subset": [
+     "donchian_20"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5295553857767121,
+    "right": 0.5225822089359295,
+    "right_55": 0.5480415430267063,
+    "n_55": 33700
+   },
+   "no votes + donchian_55": {
+    "subset": [
+     "donchian_55"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5283183496974019,
+    "right": 0.5209501494707925,
+    "right_55": 0.5476077547874548,
+    "n_55": 33734
+   },
+   "no votes + bollinger_squeeze": {
+    "subset": [
+     "bollinger_squeeze"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.528993413233869,
+    "right": 0.5205865718671729,
+    "right_55": 0.5517303370786517,
+    "n_55": 33375
+   },
+   "no votes + keltner_breakout": {
+    "subset": [
+     "keltner_breakout"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5274889075645617,
+    "right": 0.5194150440332875,
+    "right_55": 0.5492268195116127,
+    "n_55": 33498
+   },
+   "no votes + prev_day_break": {
+    "subset": [
+     "prev_day_break"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5277993780870365,
+    "right": 0.521434919608952,
+    "right_55": 0.5427458847129624,
+    "n_55": 33898
+   },
+   "no votes + opening_range": {
+    "subset": [
+     "opening_range"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5276221923150259,
+    "right": 0.5202957097842773,
+    "right_55": 0.5433287076677787,
+    "n_55": 33869
+   },
+   "no votes + asian_range_london": {
+    "subset": [
+     "asian_range_london"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5282065789301844,
+    "right": 0.5205300153510544,
+    "right_55": 0.5486860593739723,
+    "n_55": 33449
+   },
+   "no votes + volume_breakout": {
+    "subset": [
+     "volume_breakout"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5278770508631295,
+    "right": 0.5210067059869112,
+    "right_55": 0.5443930117963267,
+    "n_55": 33485
+   },
+   "no votes + inside_bar_break": {
+    "subset": [
+     "inside_bar_break"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5286877436652901,
+    "right": 0.5199967681990789,
+    "right_55": 0.5432368576491435,
+    "n_55": 33860
+   },
+   "no votes + roc_12": {
+    "subset": [
+     "roc_12"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5284272472841914,
+    "right": 0.5208612749454633,
+    "right_55": 0.5482668098562138,
+    "n_55": 33522
+   },
+   "no votes + rsi_50": {
+    "subset": [
+     "rsi_50"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5288560481753998,
+    "right": 0.5209743879777006,
+    "right_55": 0.5508184128109673,
+    "n_55": 33846
+   },
+   "no votes + macd_hist_turn": {
+    "subset": [
+     "macd_hist_turn"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5273742232617912,
+    "right": 0.5208127979316474,
+    "right_55": 0.5453895639742673,
+    "n_55": 33576
+   },
+   "no votes + momentum_volume": {
+    "subset": [
+     "momentum_volume"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5289543452935999,
+    "right": 0.5221943928254019,
+    "right_55": 0.5483227669137125,
+    "n_55": 33597
+   },
+   "no votes + obv_trend": {
+    "subset": [
+     "obv_trend"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5287405680016508,
+    "right": 0.5212167730467803,
+    "right_55": 0.5454706874611583,
+    "n_55": 33791
+   },
+   "no votes + vwap_trend": {
+    "subset": [
+     "vwap_trend"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5298619515163863,
+    "right": 0.5233093641431688,
+    "right_55": 0.5484851995597521,
+    "n_55": 34526
+   },
+   "no votes + cdl_dragonfly_gravestone": {
+    "subset": [
+     "cdl_dragonfly_gravestone"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5283554967859558,
+    "right": 0.5210067059869112,
+    "right_55": 0.5496341499540836,
+    "n_55": 33757
+   },
+   "no votes + cdl_hammer": {
+    "subset": [
+     "cdl_hammer"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5286251497318801,
+    "right": 0.520328027793488,
+    "right_55": 0.5467819802742647,
+    "n_55": 33763
+   },
+   "no votes + cdl_hanging_man": {
+    "subset": [
+     "cdl_hanging_man"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5282243349240305,
+    "right": 0.521935848751717,
+    "right_55": 0.5494875417029845,
+    "n_55": 33271
+   },
+   "no votes + cdl_inverted_hammer": {
+    "subset": [
+     "cdl_inverted_hammer"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5290444332129209,
+    "right": 0.5211682960329643,
+    "right_55": 0.5483088930936613,
+    "n_55": 33824
+   },
+   "no votes + cdl_shooting_star": {
+    "subset": [
+     "cdl_shooting_star"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5290444332129209,
+    "right": 0.5211682960329643,
+    "right_55": 0.5483088930936613,
+    "n_55": 33824
+   },
+   "no votes + cdl_marubozu": {
+    "subset": [
+     "cdl_marubozu"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5302925600298811,
+    "right": 0.5231962511109316,
+    "right_55": 0.5485768332692933,
+    "n_55": 33833
+   },
+   "no votes + cdl_engulfing": {
+    "subset": [
+     "cdl_engulfing"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5276093148509473,
+    "right": 0.5193988850286823,
+    "right_55": 0.5482961363090952,
+    "n_55": 33336
+   },
+   "no votes + cdl_harami": {
+    "subset": [
+     "cdl_harami"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5286434696526847,
+    "right": 0.5215157146319787,
+    "right_55": 0.5471371425159711,
+    "n_55": 33498
+   },
+   "no votes + cdl_piercing_darkcloud": {
+    "subset": [
+     "cdl_piercing_darkcloud"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5291634002523176,
+    "right": 0.5213056475721095,
+    "right_55": 0.5506217219635806,
+    "n_55": 33938
+   },
+   "no votes + cdl_tweezer": {
+    "subset": [
+     "cdl_tweezer"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5290797922690551,
+    "right": 0.5215237941342813,
+    "right_55": 0.5494837125358738,
+    "n_55": 33799
+   },
+   "no votes + cdl_kicker": {
+    "subset": [
+     "cdl_kicker"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5291092359690845,
+    "right": 0.521200614042175,
+    "right_55": 0.5473228772309356,
+    "n_55": 33282
+   },
+   "no votes + cdl_morning_evening_star": {
+    "subset": [
+     "cdl_morning_evening_star"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5274618957505661,
+    "right": 0.5196493496000646,
+    "right_55": 0.5460006510224011,
+    "n_55": 33793
+   },
+   "no votes + cdl_three_soldiers_crows": {
+    "subset": [
+     "cdl_three_soldiers_crows"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5275685347563412,
+    "right": 0.5196897471115779,
+    "right_55": 0.5472569663157263,
+    "n_55": 33339
+   },
+   "no votes + cdl_three_inside": {
+    "subset": [
+     "cdl_three_inside"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.527512932185106,
+    "right": 0.5191241819503919,
+    "right_55": 0.5494766470226053,
+    "n_55": 34107
+   },
+   "no votes + cdl_three_outside": {
+    "subset": [
+     "cdl_three_outside"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5291504462571601,
+    "right": 0.5225498909267189,
+    "right_55": 0.5478284118590696,
+    "n_55": 33662
+   },
+   "no votes + cdl_three_methods": {
+    "subset": [
+     "cdl_three_methods"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5287231951855944,
+    "right": 0.5217742587056637,
+    "right_55": 0.5462440684036172,
+    "n_55": 33507
+   },
+   "no votes + pin_at_band": {
+    "subset": [
+     "pin_at_band"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5286469951756688,
+    "right": 0.519237294982629,
+    "right_55": 0.5492609351432881,
+    "n_55": 33150
+   },
+   "no votes + pat_double_bottom": {
+    "subset": [
+     "pat_double_bottom"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.528884092636561,
+    "right": 0.5204492203280278,
+    "right_55": 0.549395070948469,
+    "n_55": 33475
+   },
+   "no votes + pat_inv_head_shoulders": {
+    "subset": [
+     "pat_inv_head_shoulders"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5290444332129209,
+    "right": 0.5211682960329643,
+    "right_55": 0.5483088930936613,
+    "n_55": 33824
+   },
+   "no votes + pat_falling_wedge": {
+    "subset": [
+     "pat_falling_wedge"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5296688336977048,
+    "right": 0.5231396945948129,
+    "right_55": 0.5466431306845381,
+    "n_55": 33424
+   },
+   "no votes + pat_double_top": {
+    "subset": [
+     "pat_double_top"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5280722914397507,
+    "right": 0.5203361072957906,
+    "right_55": 0.5477733392513685,
+    "n_55": 33795
+   },
+   "no votes + pat_head_shoulders": {
+    "subset": [
+     "pat_head_shoulders"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5271238266322931,
+    "right": 0.5203684253050012,
+    "right_55": 0.5463685474189676,
+    "n_55": 33320
+   },
+   "no votes + pat_rising_wedge": {
+    "subset": [
+     "pat_rising_wedge"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5283586784414824,
+    "right": 0.5219277692494142,
+    "right_55": 0.5478046284871648,
+    "n_55": 33229
+   },
+   "no votes + pat_bull_flag": {
+    "subset": [
+     "pat_bull_flag"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5287081936575848,
+    "right": 0.519948291185263,
+    "right_55": 0.5465074519662417,
+    "n_55": 33414
+   },
+   "no votes + pat_bull_pennant": {
+    "subset": [
+     "pat_bull_pennant"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5287499798877371,
+    "right": 0.5199886886967763,
+    "right_55": 0.5494756177045683,
+    "n_55": 33754
+   },
+   "no votes + pat_ascending_triangle": {
+    "subset": [
+     "pat_ascending_triangle"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5285763888562391,
+    "right": 0.5208047184293447,
+    "right_55": 0.5465126716734987,
+    "n_55": 33421
+   },
+   "no votes + pat_bear_flag": {
+    "subset": [
+     "pat_bear_flag"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5290444332129209,
+    "right": 0.5211682960329643,
+    "right_55": 0.5483088930936613,
+    "n_55": 33824
+   },
+   "no votes + pat_bear_pennant": {
+    "subset": [
+     "pat_bear_pennant"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5290604685634881,
+    "right": 0.5211763755352671,
+    "right_55": 0.5483890214797136,
+    "n_55": 33520
+   },
+   "no votes + pat_descending_triangle": {
+    "subset": [
+     "pat_descending_triangle"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5285513234913843,
+    "right": 0.519972529692171,
+    "right_55": 0.5490172897886804,
+    "n_55": 33835
+   },
+   "no votes + london_open_momentum": {
+    "subset": [
+     "london_open_momentum"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5284884709717357,
+    "right": 0.5210067059869112,
+    "right_55": 0.5488405407825231,
+    "n_55": 33507
+   },
+   "no votes + ny_open_momentum": {
+    "subset": [
+     "ny_open_momentum"
+    ],
+    "inputs": 47,
+    "n": 123770,
+    "auc": 0.5276389911479923,
+    "right": 0.5199806091944736,
+    "right_55": 0.5468377358490566,
+    "n_55": 33125
+   },
+   "ONE from each family: ADX + DMI, Z-score 2\u03c3, Donchian 20 breakout, VWAP trend, Marubozu, Falling wedge, London open momentum": {
+    "subset": [
+     "adx_dmi",
+     "zscore",
+     "donchian_20",
+     "vwap_trend",
+     "cdl_marubozu",
+     "pat_falling_wedge",
+     "london_open_momentum"
+    ],
+    "inputs": 59,
+    "n": 123770,
+    "auc": 0.5304460330520229,
+    "right": 0.5225660499313243,
+    "right_55": 0.546591529858256,
+    "n_55": 34781
+   },
+   "the 10 best single votes": {
+    "subset": [
+     "adx_dmi",
+     "cdl_marubozu",
+     "regression_slope",
+     "vwap_trend",
+     "ema_stack",
+     "ichimoku",
+     "pat_falling_wedge",
+     "donchian_20",
+     "macd_zero",
+     "heikin_ashi"
+    ],
+    "inputs": 60,
+    "n": 123770,
+    "auc": 0.5307911755487121,
+    "right": 0.5212894885675042,
+    "right_55": 0.5496835180629647,
+    "n_55": 36179
+   }
+  },
+  "final_2026": {
+   "ALL 71 votes (today's model)": {
+    "inputs": 123,
+    "n": 112010,
+    "auc": 0.503300929675961,
+    "right": 0.5084099633961253,
+    "right_55": 0.5096076593465453,
+    "n_55": 29872
+   },
+   "NO votes": {
+    "inputs": 41,
+    "n": 112010,
+    "auc": 0.500476553061249,
+    "right": 0.5069636639585752,
+    "right_55": 0.5042296184108456,
+    "n_55": 27071
+   },
+   "Rahul's idea: candle + chart patterns + session": {
+    "inputs": 79,
+    "n": 112010,
+    "auc": 0.5021747361943786,
+    "right": 0.5079546469065263,
+    "right_55": 0.5033740182160109,
+    "n_55": 27119
+   },
+   "the 10 best single votes": {
+    "inputs": 60,
+    "n": 112010,
+    "auc": 0.5024780940156709,
+    "right": 0.5061958753682707,
+    "right_55": 0.5073802525758212,
+    "n_55": 30961
+   },
+   "ONE from each family: ADX + DMI, Z-score 2\u03c3, Donchian 20 breakout, VWAP trend, Marubozu, Falling wedge, London open momentum": {
+    "inputs": 59,
+    "n": 112010,
+    "auc": 0.5024257500887395,
+    "right": 0.5079189358093027,
+    "right_55": 0.5046137266787903,
+    "n_55": 29694
+   },
+   "ONLY the candle patterns votes (17)": {
+    "inputs": 63,
+    "n": 112010,
+    "auc": 0.5010166023144017,
+    "right": 0.5069011695384341,
+    "right_55": 0.5057095034405803,
+    "n_55": 26885
+   }
+  },
+  "winners": [
+   "the 10 best single votes",
+   "ONE from each family: ADX + DMI, Z-score 2\u03c3, Donchian 20 breakout, VWAP trend, Marubozu, Falling wedge, London open momentum",
+   "ONLY the candle patterns votes (17)"
+  ]
+ }
+]
