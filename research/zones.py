@@ -11,10 +11,12 @@ What the code draws by itself (nothing peeks ahead: a turning point is only know
             thick, like a band drawn by hand across the wick tops).
             Zones that overlap are merged and count as "touched twice".
             Role reversal: a zone works from both sides. Price under it → it is resistance. Price above it →
-            it is support. A zone is dropped after price has crossed it 3 times, or after 600 candles.
+            it is support. A zone is dropped after price has crossed it 4 times, or when price has not come
+            back to it for 600 candles.
 
   RANGE     A sideways box: the last W candles all fit inside a box only H normal candles high.
             The box stays until a candle CLOSES outside it. While price is inside a box: no trade.
+            Tried: 20 candles inside 3 normal candles (tight), 20 inside 4, 30 inside 4.
 
   SIGNAL    (as in Rahul's chart examples) Price comes UP to a zone: 6 candles earlier it closed below it.
             An indecision candle (small body, any colour) then forms AT the zone: inside it, poking through it, or
@@ -43,7 +45,7 @@ from . import features, store
 from .league import RESULTS
 from .user_strategies import BUFFER, MAX_BARS, PERIODS, setups, summarise
 
-MAX_AGE, MAX_CROSS, THICK, THIN, POKE, APPROACH, STOP_LOOK = 600, 3, 0.5, 0.15, 0.5, 6, 3
+MAX_AGE, MAX_CROSS, THICK, THIN, POKE, APPROACH, STOP_LOOK = 600, 4, 0.5, 0.15, 0.5, 6, 3
 
 
 def simulate(df: pd.DataFrame, sig_idx: np.ndarray, side: int, R: float, cost: float, atr: np.ndarray, entry_rule: str) -> pd.DataFrame:
@@ -131,6 +133,8 @@ def find_zones(df: pd.DataFrame, atr: np.ndarray, K: int, keep: bool = False):
                 zones.append([lo, hi, 1, 0, 0, i, i])
         alive = []
         for z in zones:
+            if h[i] >= z[0] and l[i] <= z[1]:
+                z[5] = i                                       # price is at the zone: it is still in play
             side = 1 if c[i] > z[1] else -1 if c[i] < z[0] else 0
             if side and z[4] and side != z[4]:
                 z[3] += 1                                      # a close went from one side to the other
@@ -169,6 +173,8 @@ def find_ranges(df: pd.DataFrame, atr: np.ndarray, W: int, H: float, keep: bool 
         if box is None:
             if hi[i] - lo[i] <= H * a:
                 box = [i - W + 1, lo[i], hi[i]]
+                if keep and boxes and boxes[-1][1] > box[0]:
+                    box[0] = boxes[-1][1]                      # never draw over the previous box
         elif c[i] > box[2] + 0.25 * a or c[i] < box[1] - 0.25 * a:      # closed outside: the range is over
             if keep:
                 boxes.append((box[0], i, box[1], box[2]))
@@ -180,8 +186,8 @@ def find_ranges(df: pd.DataFrame, atr: np.ndarray, W: int, H: float, keep: bool 
     return inside, boxes
 
 
-RANGES = {"no range filter": None, "range: 20 candles ≤ 4": (20, 4.0), "range: 20 candles ≤ 5": (20, 5.0),
-          "range: 30 candles ≤ 6": (30, 6.0)}
+RANGES = {"no range filter": None, "range: 20 candles ≤ 3": (20, 3.0), "range: 20 candles ≤ 4": (20, 4.0),
+          "range: 30 candles ≤ 4": (30, 4.0)}
 
 
 def run(markets: list[str], tf: str) -> list[dict]:
@@ -227,7 +233,7 @@ def run(markets: list[str], tf: str) -> list[dict]:
           f"no trend rule · avg R after costs (before costs)")
     for sname in ("SELL", "BUY"):
         for confirm in ENTRY:
-            for rname in ("no range filter", "range: 20 candles ≤ 5"):
+            for rname in ("no range filter", "range: 20 candles ≤ 3"):
                 x = next(r for r in results if r["swing"] == 20 and r["touches"] == 1 and r["range"] == rname and not r["trend"]
                          and r["side"] == sname and r["confirm"] == confirm)
                 print(f"   {sname:<5}{ENTRY[confirm]:<33}{rname:<24}{line(x)}")
@@ -253,7 +259,7 @@ def run(markets: list[str], tf: str) -> list[dict]:
     return results
 
 
-def picture(code: str, tf: str, path: str, bars: int = 260, K: int = 20, rng: tuple = (20, 5.0)) -> None:
+def picture(code: str, tf: str, path: str, bars: int = 260, K: int = 20, rng: tuple = (20, 3.0)) -> None:
     """The last `bars` candles with the zones (orange) and ranges (grey) the code found."""
     try:
         import matplotlib
