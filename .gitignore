@@ -1,4 +1,9 @@
+# private keys: every .env file and every copy of one stays off GitHub (only the empty example is shared)
 .env
+.env*
+*.env
+*env copy*
+!.env.example
 /data/
 __pycache__/
 *.pyc
