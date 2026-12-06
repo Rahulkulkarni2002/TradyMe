@@ -6,7 +6,8 @@
     python -m research.simple_model --train          ← builds THE model the app uses for its up / down arrows:
                                                        one for 1-hour and 3-hour candles, one for 5 to 30 minutes
                                                        (every market downloaded here; the same inputs in both)
-    python -m research.simple_model --train --only short       (or: long)
+    python -m research.simple_model --train --only long        (or: short)
+  One model per KIND of market (crypto, gold, forex), because they behave differently.
 
 1. SUPPORT AND RESISTANCE (9 inputs). The zones are the ones the code already draws on the chart: a thin band on every
    big swing high and low, merged when they overlap, valid from both sides (a broken support becomes resistance).
@@ -89,9 +90,13 @@ GROUPS = {"long": (("1h", "3h"), "SIMPLE.joblib"), "short": (("5m", "10m", "15m"
 SIMPLE_TFS = GROUPS["long"][0]
 
 
-def train(codes: list[str], rows: int, group: str = "long") -> None:
-    """THE model for the app's up / down arrows: learns up to the end of 2025, scored on 2026 only."""
+def train(codes: list[str], rows: int, group: str = "long", kind: str | None = None) -> None:
+    """THE model for the app's up / down arrows: learns up to the end of 2025, scored on 2026 only.
+    kind = "crypto" / "gold" / "forex": one model per KIND of market (they behave differently: a model that learned
+    all eight markets together scored 50.6% on confident 1-hour and 3-hour calls, the crypto-only one 54.5%)."""
     SIMPLE_TFS, filename = GROUPS[group]
+    if kind:
+        filename = filename.replace(".joblib", f"_{kind}.joblib")
     import joblib
     from .strategy_league import MODELS
     rng = np.random.default_rng(7)
@@ -223,9 +228,12 @@ if __name__ == "__main__":
     if not mk:
         raise SystemExit("No price history here. Run  python download_history.py  first.")
     if a.train:
+        kinds = sorted({MARKETS[c].kind for c in mk})
         for g in ([a.only] if a.only else list(GROUPS)):
-            print(f"\n🕯️  SIMPLE model for: {', '.join(mk)} · candles {', '.join(GROUPS[g][0])} · 5 look-aheads each", flush=True)
-            train(mk, max(a.rows, 60000) if g == "long" else a.rows, g)
+            for kind in kinds:                              # one model per kind of market
+                part = [c for c in mk if MARKETS[c].kind == kind]
+                print(f"\n🕯️  SIMPLE model · {kind.upper()}: {', '.join(part)} · candles {', '.join(GROUPS[g][0])} · 5 look-aheads each", flush=True)
+                train(part, max(a.rows, 60000) if g == "long" else a.rows, g, kind)
         raise SystemExit(0)
     res = []
     for tf in a.timeframes:

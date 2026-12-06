@@ -55,13 +55,17 @@ def _universal_file(path: str, mtime: float) -> dict:
     return b
 
 
-def _simple_path(timeframe: str = "1h"):
+def _simple_path(timeframe: str = "1h", kind: str | None = None):
     """The SIMPLE model (support / resistance + candle patterns): THE model for up / down. One copy for 1-hour and
-    3-hour candles, one for 5 to 30 minutes. The older 123-input model is kept only as a backup file."""
-    name = "SIMPLE.joblib" if timeframe in ("1h", "3h") else "SIMPLE_SHORT.joblib"
-    for p in (MODELS / "universal" / name, MODELS / name):
-        if p.exists():
-            return p
+    3-hour candles, one for 5 to 30 minutes, and each of them per KIND of market (crypto, gold, forex) because one
+    model for all kinds tested worse. A copy trained on this computer wins over the one that comes with the project;
+    a model for this kind of market wins over an all-kinds one."""
+    stem = "SIMPLE" if timeframe in ("1h", "3h") else "SIMPLE_SHORT"
+    names = ([f"{stem}_{kind}.joblib"] if kind else []) + [f"{stem}.joblib"]
+    for name in names:
+        for p in (MODELS / "universal" / name, MODELS / name):
+            if p.exists():
+                return p
     return None
 
 
@@ -71,7 +75,7 @@ def _universal_bundle(code: str, timeframe: str, tags: tuple):
     from research.universal import targets
     kind = MARKETS[code].kind if code in MARKETS else None
     tg = targets(timeframe)
-    sp = _simple_path(timeframe)
+    sp = _simple_path(timeframe, kind)
     if sp is not None:
         s = _universal_file(str(sp), sp.stat().st_mtime)
         if timeframe in s.get("timeframes", []) and kind in s["kinds"]:
