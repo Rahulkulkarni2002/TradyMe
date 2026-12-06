@@ -7,6 +7,7 @@
                                                        one for 1-hour and 3-hour candles, one for 5 to 30 minutes
                                                        (every market downloaded here; the same inputs in both)
     python -m research.simple_model --train --only long        (or: short)
+    python -m research.simple_model --chart 8        ← do the 20 chart patterns help? with and without, same samples
     python -m research.simple_model --spread 100     ← how STEADY is the result? trains 100 times on different
                                                        random parts of the history and tests each one on 2026
   One model per KIND of market (crypto, gold, forex), because they behave differently.
@@ -151,6 +152,79 @@ def train(codes: list[str], rows: int, group: str = "long", kind: str | None = N
     print(f"💾 saved {out / filename}  ({(out / filename).stat().st_size / 1e6:.1f} MB) — restart TradyMe to use it")
 
 
+CHART = [k for k, v in INFO.items() if v[1] == "chart"]          # the 12 chart patterns already in the project
+
+
+def chart_inputs(df: pd.DataFrame, V: pd.DataFrame) -> pd.DataFrame:
+    """THIRD kind of input: 20 chart patterns, each +1 (bullish) / −1 (bearish) / 0, held for 6 candles after it
+    completes: the 12 older ones (head and shoulders, double top / bottom, wedges, triangles, flags, pennants) and the
+    8 from research/more_patterns.py (triple top / bottom, symmetrical triangle, rectangle, cup and handle, rounding
+    bottom, channel, broadening), plus their sum."""
+    from . import more_patterns
+    C = pd.concat([V[[c for c in CHART if c in V]].astype("float32"), more_patterns.inputs(df).reindex(V.index)], axis=1)
+    C["pat_sum"] = C.sum(axis=1)
+    return C
+
+
+def compare_chart(codes: list[str], rows: int, group: str = "long", runs: int = 8) -> None:
+    """Do the 20 chart patterns help? The SAME random training sample is used for both versions in every run, so the
+    only difference is the chart patterns. Two unseen years: learn up to 2024 → test 2025, learn up to 2025 → 2026."""
+    tfs = GROUPS[group][0]
+    data = []
+    for tf in tfs:
+        for code in codes:
+            df, X, V, _ = prepare(code, tf, *MAIN[tf][:2], mtf=True)
+            M = pd.concat([simple_inputs(df, V), chart_inputs(df, V)], axis=1)
+            for tag, (Hn, barrier) in targets(tf).items():
+                y = labels.triple_barrier(df, Hn, barrier)["label"].reindex(M.index)
+                data.append((tf, MARKETS[code].kind, Hn, barrier, M, y))
+        print(f"   {tf}: inputs ready", flush=True)
+    pat = [c for c in data[0][4].columns if c.startswith("pat_")]
+    old12 = [c for c in pat if c in CHART]
+    versions = {"S/R + candle patterns (now)": [], "+ the 12 older chart patterns": old12, "+ all 20 chart patterns": pat}
+    exams = {"2025": (T25, HOLDOUT_START), "2026": (HOLDOUT_START, None)}
+    res = {v: {e: [] for e in exams} for v in versions}
+    print(f"\n📐 {', '.join(codes)} · {', '.join(tfs)} · right when ≥ 55% sure · {runs} random training samples, the same for every version")
+    for run_ in range(runs):
+        rng = np.random.default_rng(500 + run_)
+        for exam, (a, b) in exams.items():
+            trX, trY, te = [], [], []
+            for tf, kind, Hn, barrier, M, y in data:
+                known = y.notna().to_numpy()
+                ok = np.flatnonzero(known & (M.index < a - GAP))
+                pick = np.sort(rng.choice(ok, min(rows, int(0.7 * len(ok))), replace=False))
+                trX.append(with_extra(M.iloc[pick], tf, kind, Hn, barrier)); trY.append(y.iloc[pick].astype(int).to_numpy())
+                m = known & (M.index >= a) & ((M.index < b - GAP) if b is not None else True)
+                te.append((with_extra(M[m], tf, kind, Hn, barrier), y[m].astype(int).to_numpy()))
+            Xtr, ytr = pd.concat(trX, ignore_index=True), np.concatenate(trY)
+            for vname, extra in versions.items():
+                cols = [c for c in Xtr.columns if not c.startswith("pat_")] + extra
+                model = new_model().fit(Xtr[cols], ytr)
+                w = n_ = 0
+                for Xte, yte in te:
+                    pr = model.predict_proba(Xte[cols])[:, 1]
+                    sure = np.abs(pr - 0.5) >= 0.05
+                    w += int((((pr >= 0.5) == (yte == 1)) & sure).sum()); n_ += int(sure.sum())
+                res[vname][exam].append((w / n_ * 100 if n_ else np.nan, n_))
+        print(f"   … run {run_ + 1} of {runs} done", flush=True)
+    print(f"\n   {'inputs':<34}{'count':<7}{'2025: average (lowest – highest)':<38}{'2026: average (lowest – highest)':<38}confident calls a year")
+    base = {e: np.array([x[0] for x in res["S/R + candle patterns (now)"][e]]) for e in exams}
+    for vname, extra in versions.items():
+        cells = ""
+        for e in exams:
+            g = np.array([x[0] for x in res[vname][e]])
+            cells += f"{np.nanmean(g):.1f}%  ({np.nanmin(g):.1f} – {np.nanmax(g):.1f})".ljust(38)
+        n26 = int(np.mean([x[1] for x in res[vname]["2026"]]))
+        print(f"   {vname:<34}{31 + len(extra):<7}{cells}{n26:,}")
+    for vname in list(versions)[1:]:
+        d = {e: np.array([x[0] for x in res[vname][e]]) - base[e] for e in exams}
+        print(f"   {vname}: better than now in {int((d['2025'] > 0).sum())} of {runs} runs on 2025 (average {np.nanmean(d['2025']):+.2f} points) · "
+              f"{int((d['2026'] > 0).sum())} of {runs} runs on 2026 (average {np.nanmean(d['2026']):+.2f} points)")
+    from .league import RESULTS
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    (RESULTS / f"simple_chart_{'-'.join(codes)}_{group}.json").write_text(json.dumps(res, indent=1, default=float))
+
+
 def spread(codes: list[str], rows: int, group: str = "long", runs: int = 6) -> None:
     """How STEADY is the result? The same model is trained several times, each time on a different random sample of
     the learning examples (a random 70% of each market's history) and once on ALL of them, and each is scored on 2026. If the score moves by several
@@ -286,6 +360,8 @@ if __name__ == "__main__":
     ap.add_argument("--timeframes", nargs="+", default=["1h", "15m"])
     ap.add_argument("--rows", type=int, default=30000, help="learning examples per market × look-ahead")
     ap.add_argument("--train", action="store_true", help="build the models the app uses for its up / down arrows")
+    ap.add_argument("--chart", type=int, default=0, metavar="N",
+                    help="do the 20 chart patterns help? N paired training runs, with and without them, on 2025 and 2026")
     ap.add_argument("--spread", type=int, default=0, metavar="N",
                     help="train N times on different random samples and show how much the 2026 score moves")
     ap.add_argument("--only", choices=list(GROUPS), help="with --train: only the bigger candles (long) or the shorter ones (short)")
@@ -293,6 +369,12 @@ if __name__ == "__main__":
     mk = [m.upper() for m in (a.markets or MARKETS) if (store.PRICES / f"{m.upper()}_5m.parquet").exists()]
     if not mk:
         raise SystemExit("No price history here. Run  python download_history.py  first.")
+    if a.chart:
+        for kind in sorted({MARKETS[c].kind for c in mk}):
+            part = [c for c in mk if MARKETS[c].kind == kind]
+            print(f"\n📐 Do the 20 chart patterns help the simple model? · {kind.upper()}", flush=True)
+            compare_chart(part, max(a.rows, 60000), a.only or "long", a.chart)
+        raise SystemExit(0)
     if a.spread:
         for kind in sorted({MARKETS[c].kind for c in mk}):
             part = [c for c in mk if MARKETS[c].kind == kind]
