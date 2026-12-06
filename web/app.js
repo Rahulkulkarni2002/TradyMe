@@ -638,7 +638,11 @@ $("#arrow-horizon").addEventListener("change", (e) => {
   arrowHorizon = e.target.value; try { localStorage.setItem("arrowHorizon", arrowHorizon); } catch {}
   loadModelMarkers();
 });
-let arrowSure = (() => { try { return localStorage.getItem("arrowSure") || "every2"; } catch { return "every2"; } })();
+// Arrows show only where the model is at least 55% sure: that is where it tested better than a coin on unseen data.
+// (Older versions defaulted to "an arrow on every 2nd candle"; that choice is moved to 55% once.)
+let arrowSure = (() => { try {
+  if (!localStorage.getItem("arrowSureV2")) { localStorage.setItem("arrowSureV2", "1"); if ((localStorage.getItem("arrowSure") || "every2") === "every2") localStorage.setItem("arrowSure", "55"); }
+  return localStorage.getItem("arrowSure") || "55"; } catch { return "55"; } })();
 $("#arrow-sure").value = String(arrowSure);
 $("#arrow-sure").addEventListener("change", (e) => {
   arrowSure = e.target.value; try { localStorage.setItem("arrowSure", arrowSure); } catch {}
@@ -949,7 +953,8 @@ function applyMarkers() {
   if (ts) {
     const votes = useModel && modelMarkers.source === "strategies";
     ts.textContent = sc && sc.wins + sc.losses
-      ? `${!useModel ? `${stratName(SETTINGS.strategy)} arrows` : votes ? "⚠️ No model here — strategy-vote arrows (weak)" : `Model arrows (next ${modelMarkers.short || modelMarkers.every ? modelMarkers.candles + " candles" : "~" + modelMarkers.horizon_hours + " h"})`}: ${sc.wins} right · ${sc.losses} wrong (${Math.round(100 * sc.wins / (sc.wins + sc.losses))}%)` : "";
+      ? `${!useModel ? `${stratName(SETTINGS.strategy)} arrows` : votes ? "⚠️ No model here — strategy-vote arrows (weak)" : `${modelMarkers.simple ? "🕯️ Simple model (S/R + candle patterns)" : modelMarkers.backup ? "⚠️ Backup model (close to a coin flip on this candle size)" : "Model"} arrows (next ${modelMarkers.short || modelMarkers.every ? modelMarkers.candles + " candles" : "~" + modelMarkers.horizon_hours + " h"})`}: ${sc.wins} right · ${sc.losses} wrong (${Math.round(100 * sc.wins / (sc.wins + sc.losses))}%)${useModel && modelMarkers.exam_sure ? ` · 2026 test: ${Math.round(modelMarkers.exam_sure * 100)}% right when sure` : ""}`
+      : useModel && modelMarkers.simple ? "🕯️ Simple model (S/R + candle patterns): no confident arrow on this chart yet" : "";
     ts.title = votes ? "No prediction model for this market & candle size yet, so these arrows are the 71 strategies' combined vote. "
       + "That is not a probability and has tested close to a coin flip. Train the model: python train_models.py" : "";
   }

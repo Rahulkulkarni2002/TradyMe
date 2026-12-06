@@ -48,18 +48,42 @@ def _universal_file(path: str, mtime: float) -> dict:
     return b
 
 
+def _simple_path():
+    """The SIMPLE model (support / resistance + candle patterns): it is THE model for up / down on the candle sizes
+    it covers. The older 123-input model stays as the backup for every other candle size."""
+    for p in (MODELS / "universal" / "SIMPLE.joblib", MODELS / "SIMPLE.joblib"):
+        if p.exists():
+            return p
+    return None
+
+
 def _universal_bundle(code: str, timeframe: str, tags: tuple):
-    p = _universal_path()
-    if p is None:
-        return None
     from engine.data.base import tf_seconds
     from engine.markets import MARKETS
     from research.universal import targets
-    u = _universal_file(str(p), p.stat().st_mtime)
     kind = MARKETS[code].kind if code in MARKETS else None
+    tg = targets(timeframe)
+    sp = _simple_path()
+    if sp is not None:
+        s = _universal_file(str(sp), sp.stat().st_mtime)
+        if timeframe in s.get("timeframes", []) and kind in s["kinds"]:
+            for tag in tags:
+                if tag in tg:
+                    H, barrier = tg[tag]
+                    sc = s["scores"].get(f"{code}_{timeframe}{tag}", {})
+                    return {"model": s["model"], "columns": s["columns"], "universal": True, "simple": True, "tag": tag,
+                            "kind": kind, "u_horizon": H, "barrier_atr": barrier,
+                            "horizon_hours": round(H * tf_seconds(timeframe) / 3600, 1),
+                            "exam_accuracy": sc.get("right_all"), "exam_sure": sc.get("right_55"), "exam_auc": sc.get("auc"),
+                            "exam_period": "2026 (never seen in training)" if sc else None,
+                            "trained_until": s.get("trained_until"), "hit_rates": {},
+                            "name": "Simple model: support / resistance + candle patterns"}
+    p = _universal_path()
+    if p is None:
+        return None
+    u = _universal_file(str(p), p.stat().st_mtime)
     if kind not in u["kinds"]:
         return None                                        # this copy never learned this kind of market
-    tg = targets(timeframe)
     for tag in tags:
         if tag in tg:
             H, barrier = tg[tag]
@@ -68,7 +92,8 @@ def _universal_bundle(code: str, timeframe: str, tags: tuple):
                     "u_horizon": H, "barrier_atr": barrier, "horizon_hours": round(H * tf_seconds(timeframe) / 3600, 1),
                     "exam_accuracy": sc.get("right_all"), "exam_auc": sc.get("auc"),
                     "exam_period": "2026 (never seen in training)" if sc else None,
-                    "trained_until": u.get("trained_until"), "hit_rates": {}}
+                    "trained_until": u.get("trained_until"), "hit_rates": {},
+                    "name": "Backup model (123 inputs)" if sp is not None else "Model (123 inputs)", "backup": sp is not None}
     return None
 
 
@@ -137,6 +162,10 @@ def _with_mtf(bundle, market: Market, timeframe: str, df, X):
 
 def _pooled(bundle, market: Market, timeframe: str, df, M):
     """ONE-model-for-all-coins: add which coin this is, and Bitcoin's clues (from live Bitcoin candles)."""
+    if bundle and bundle.get("simple"):                    # the simple model builds its own few inputs from the candles
+        from research.simple_model import simple_inputs
+        from research.universal import with_extra
+        return with_extra(simple_inputs(df, M), timeframe, bundle["kind"], bundle["u_horizon"], bundle["barrier_atr"])
     if bundle and bundle.get("universal"):                 # ONE model: tell it the candle size, look-ahead, market kind
         from research.universal import with_extra
         return with_extra(M, timeframe, bundle["kind"], bundle["u_horizon"], bundle["barrier_atr"])
@@ -359,7 +388,9 @@ def model_markers(market: Market, timeframe: str, bars: int = 300, threshold: fl
             "plan": plan,
             "confident_share": round(100 * conf_share, 1),
             "candles": int(horizon[1:]) if short else None,
-            "horizon_hours": bundle.get("horizon_hours"), "exam_accuracy": bundle.get("exam_accuracy")}
+            "horizon_hours": bundle.get("horizon_hours"), "exam_accuracy": bundle.get("exam_accuracy"),
+            "exam_sure": bundle.get("exam_sure"), "model_name": bundle.get("name"), "simple": bool(bundle.get("simple")),
+            "backup": bool(bundle.get("backup"))}
 
 
 def candle_arrows(market: Market, timeframe: str, step: int = 2) -> dict:

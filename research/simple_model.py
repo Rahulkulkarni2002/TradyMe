@@ -3,6 +3,8 @@
     python -m research.simple_model                               (every market downloaded here · 1h and 15m)
     python -m research.simple_model --timeframes 5m 10m 15m 30m 1h 3h
     python -m research.simple_model --markets GOLD --timeframes 1h          (on your Mac)
+    python -m research.simple_model --train          ← builds THE model the app uses for its up / down arrows
+                                                       (1-hour and 3-hour candles, every market downloaded here)
 
 1. SUPPORT AND RESISTANCE (9 inputs). The zones are the ones the code already draws on the chart: a thin band on every
    big swing high and low, merged when they overlap, valid from both sides (a broken support becomes resistance).
@@ -68,13 +70,72 @@ def pattern_inputs(df: pd.DataFrame, V: pd.DataFrame) -> pd.DataFrame:
     return P
 
 
-def build(code: str, tf: str):
-    df, X, V, _ = prepare(code, tf, *MAIN[tf][:2], mtf=True)
+def simple_inputs(df: pd.DataFrame, V: pd.DataFrame) -> pd.DataFrame:
+    """The 31 inputs of the simple model. Used for learning AND live in the app, so they always match.
+    V = any table that has the candle-pattern votes as columns (the vote table, or the app's full input table)."""
     S = sr_inputs(df).reindex(V.index)
     P = pattern_inputs(df, V)
     C = pd.DataFrame({"at_bull_sup": (P["cdl_sum"] > 0) * (S["sr_at_sup"] > 0), "at_bear_res": (P["cdl_sum"] < 0) * (S["sr_at_res"] > 0),
                       "at_ind_sup": P["cdl_indecision"] * (S["sr_at_sup"] > 0), "at_ind_res": P["cdl_indecision"] * (S["sr_at_res"] > 0)},
                      index=V.index).astype("float32")
+    return pd.concat([S, P, C], axis=1)
+
+
+SIMPLE_TFS = ("1h", "3h")            # where it tested well in two unseen years; on shorter candles it did not
+
+
+def train(codes: list[str], rows: int) -> None:
+    """THE model for the app's up / down arrows: learns up to the end of 2025, scored on 2026 only."""
+    import joblib
+    from .strategy_league import MODELS
+    rng = np.random.default_rng(7)
+    trX, trY, tests, cols = [], [], [], None
+    for tf in SIMPLE_TFS:
+        for code in codes:
+            kind = MARKETS[code].kind
+            df, X, V, _ = prepare(code, tf, *MAIN[tf][:2], mtf=True)
+            M = simple_inputs(df, V)
+            for tag, (Hn, barrier) in targets(tf).items():
+                y = labels.triple_barrier(df, Hn, barrier)["label"].reindex(M.index)
+                known = y.notna().to_numpy()
+                ok = np.flatnonzero(known & (M.index < HOLDOUT_START - GAP))
+                pick = np.sort(rng.choice(ok, min(rows, len(ok)), replace=False))
+                Xi = with_extra(M.iloc[pick], tf, kind, Hn, barrier)
+                cols = cols or list(Xi.columns)
+                trX.append(Xi[cols]); trY.append(y.iloc[pick].astype(int).to_numpy())
+                m26 = known & (M.index >= HOLDOUT_START)
+                if m26.sum() >= 100:
+                    tests.append((f"{code}_{tf}{tag}", with_extra(M[m26], tf, kind, Hn, barrier)[cols], y[m26].astype(int).to_numpy()))
+            print(f"   {code} {tf}: inputs ready", flush=True)
+    Xtr, ytr = pd.concat(trX, ignore_index=True), np.concatenate(trY)
+    print(f"🏋️  learning from {len(Xtr):,} examples, {len(cols)} inputs…", flush=True)
+    model = new_model().fit(Xtr, ytr)
+    scores = {}
+    print("\n📊 2026 only · UP or DOWN · the simple model (support / resistance + candle patterns)")
+    print(f"   {'market · candles · look-ahead':<32}{'right, all':<12}{'right when ≥ 55% sure':<26}ranking skill")
+    for name, Xte, yte in tests:
+        p = model.predict_proba(Xte)[:, 1]
+        right = (p >= 0.5) == (yte == 1)
+        sure = np.abs(p - 0.5) >= 0.05
+        s = {"right_all": float(right.mean()), "right_55": float(right[sure].mean()) if sure.sum() >= 30 else None,
+             "n_55": int(sure.sum()), "n": int(len(yte)), "auc": float(roc_auc_score(yte, p))}
+        scores[name] = s
+        r55 = f"{s['right_55'] * 100:.1f}% of {s['n_55']:,}" if s["right_55"] is not None else "never that sure"
+        print(f"   {name:<32}{s['right_all'] * 100:<12.1f}{r55:<26}{s['auc']:.3f}", flush=True)
+    n55 = sum(s["n_55"] for s in scores.values() if s["right_55"] is not None)
+    w55 = sum(s["right_55"] * s["n_55"] for s in scores.values() if s["right_55"] is not None)
+    print(f"   all together: right when ≥ 55% sure {w55 / max(n55, 1) * 100:.1f}% of {n55:,} predictions")
+    out = MODELS / "universal"
+    out.mkdir(parents=True, exist_ok=True)
+    joblib.dump({"model": model, "columns": cols, "universal": True, "simple": True, "timeframes": list(SIMPLE_TFS),
+                 "markets": codes, "trained_until": str(HOLDOUT_START.date()), "scores": scores}, out / "SIMPLE.joblib", compress=3)
+    print(f"💾 saved {out / 'SIMPLE.joblib'}  ({(out / 'SIMPLE.joblib').stat().st_size / 1e6:.1f} MB) — restart TradyMe to use it")
+
+
+def build(code: str, tf: str):
+    df, X, V, _ = prepare(code, tf, *MAIN[tf][:2], mtf=True)
+    SPC = simple_inputs(df, V)
+    S, P, C = SPC, SPC.iloc[:, :0], SPC.iloc[:, :0]
     B = plain_inputs(X, tf, MARKETS[code].kind).drop(columns=[c for c in ("u_tf_minutes",) if c in X]).add_prefix("b_")
     return df, pd.concat([S, P, C, B], axis=1)
 
@@ -143,10 +204,15 @@ if __name__ == "__main__":
     ap.add_argument("--markets", nargs="+")
     ap.add_argument("--timeframes", nargs="+", default=["1h", "15m"])
     ap.add_argument("--rows", type=int, default=30000, help="learning examples per market × look-ahead")
+    ap.add_argument("--train", action="store_true", help="build the model the app uses (1-hour and 3-hour candles)")
     a = ap.parse_args()
     mk = [m.upper() for m in (a.markets or MARKETS) if (store.PRICES / f"{m.upper()}_5m.parquet").exists()]
     if not mk:
         raise SystemExit("No price history here. Run  python download_history.py  first.")
+    if a.train:
+        print(f"🕯️  SIMPLE model for: {', '.join(mk)} · candles {', '.join(SIMPLE_TFS)} · 5 look-aheads each", flush=True)
+        train(mk, max(a.rows, 60000))
+        raise SystemExit(0)
     res = []
     for tf in a.timeframes:
         res.append(run(mk, tf, a.rows))
