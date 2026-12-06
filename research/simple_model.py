@@ -7,7 +7,8 @@
                                                        one for 1-hour and 3-hour candles, one for 5 to 30 minutes
                                                        (every market downloaded here; the same inputs in both)
     python -m research.simple_model --train --only long        (or: short)
-    python -m research.simple_model --spread 6       ← how STEADY is the result? trains 6 times on different samples
+    python -m research.simple_model --spread 100     ← how STEADY is the result? trains 100 times on different
+                                                       random parts of the history and tests each one on 2026
   One model per KIND of market (crypto, gold, forex), because they behave differently.
 
 1. SUPPORT AND RESISTANCE (9 inputs). The zones are the ones the code already draws on the chart: a thin band on every
@@ -170,7 +171,7 @@ def spread(codes: list[str], rows: int, group: str = "long", runs: int = 6) -> N
         test.append((tf, with_extra(M[m26], tf, kind, Hn, barrier), y[m26].astype(int).to_numpy()))
     print(f"\n🎲 {', '.join(codes)} · {', '.join(tfs)} · 2026 only · right when ≥ 55% sure, for each training run")
     print(f"   {'run':<34}{'all':<22}" + "".join(f"{tf:<22}" for tf in tfs))
-    got = []
+    got, per_tf = [], {}
     for run_ in range(runs + 1):
         rng = np.random.default_rng(100 + run_)
         trX, trY = [], []
@@ -190,11 +191,26 @@ def spread(codes: list[str], rows: int, group: str = "long", runs: int = 6) -> N
                 tot[k][0] += w; tot[k][1] += int(sure.sum())
         cell = lambda k: (f"{tot[k][0] / tot[k][1] * 100:.1f}% of {tot[k][1]:,}" if tot[k][1] else "never sure").ljust(22)
         name = "ALL learning examples" if run_ == runs else f"random sample {run_ + 1}"
-        print(f"   {name:<34}{cell('all')}" + "".join(cell(tf) for tf in tfs), flush=True)
-        if tot["all"][1]:
+        if runs <= 12 or run_ == runs or (run_ + 1) % 10 == 0:          # with 100 runs: a line every 10th run
+            print(f"   {name:<34}{cell('all')}" + "".join(cell(tf) for tf in tfs), flush=True)
+        if tot["all"][1] and run_ < runs:
             got.append(tot["all"][0] / tot["all"][1] * 100)
+            for tf in tfs:
+                if tot[tf][1]:
+                    per_tf.setdefault(tf, []).append(tot[tf][0] / tot[tf][1] * 100)
     if got:
-        print(f"   → average {np.mean(got):.1f}% · lowest {min(got):.1f}% · highest {max(got):.1f}%   (a coin flip is 50%)")
+        g = np.array(got)
+        print(f"\n   🎯 RESULT of {len(g)} random training runs · {', '.join(codes)} · right when ≥ 55% sure on 2026")
+        print(f"      average {g.mean():.1f}% · lowest {g.min():.1f}% · highest {g.max():.1f}% · middle half between "
+              f"{np.percentile(g, 25):.1f}% and {np.percentile(g, 75):.1f}%   (a coin flip is 50%)")
+        print(f"      better than a coin (above 50%): {int((g > 50).sum())} of {len(g)} runs · above 52%: {int((g > 52).sum())} · "
+              f"above 54%: {int((g > 54).sum())} · above 56%: {int((g > 56).sum())}")
+        for tf, v in per_tf.items():
+            v = np.array(v)
+            print(f"      {tf:<4} average {v.mean():.1f}% · lowest {v.min():.1f}% · highest {v.max():.1f}% · above 50% in {int((v > 50).sum())} of {len(v)} runs")
+        from .league import RESULTS
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        (RESULTS / f"simple_spread_{'-'.join(codes)}_{group}.json").write_text(json.dumps({"markets": codes, "timeframes": list(tfs), "runs": got, "per_timeframe": per_tf}, indent=1))
 
 
 def build(code: str, tf: str):
