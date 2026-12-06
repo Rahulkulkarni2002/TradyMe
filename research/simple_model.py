@@ -152,7 +152,7 @@ def train(codes: list[str], rows: int, group: str = "long", kind: str | None = N
 
 def spread(codes: list[str], rows: int, group: str = "long", runs: int = 6) -> None:
     """How STEADY is the result? The same model is trained several times, each time on a different random sample of
-    the learning examples (and once on ALL of them), and each one is scored on 2026. If the score moves by several
+    the learning examples (a random 70% of each market's history) and once on ALL of them, and each is scored on 2026. If the score moves by several
     points between runs, a single good number cannot be trusted; the average and the range are the honest answer."""
     tfs = GROUPS[group][0]
     data = []                                              # (tf, kind, H, barrier, M, y)
@@ -176,7 +176,8 @@ def spread(codes: list[str], rows: int, group: str = "long", runs: int = 6) -> N
         trX, trY = [], []
         for tf, kind, Hn, barrier, M, y in data:
             ok = np.flatnonzero(y.notna().to_numpy() & (M.index < HOLDOUT_START - GAP))
-            pick = ok if run_ == runs else np.sort(rng.choice(ok, min(rows, len(ok)), replace=False))
+            # each run: a different random 70% of this market's history (never more than `rows`), so runs really differ
+            pick = ok if run_ == runs else np.sort(rng.choice(ok, min(rows, int(0.7 * len(ok))), replace=False))
             trX.append(with_extra(M.iloc[pick], tf, kind, Hn, barrier)); trY.append(y.iloc[pick].astype(int).to_numpy())
         Xtr = pd.concat(trX, ignore_index=True)
         model = new_model().fit(Xtr, np.concatenate(trY))
