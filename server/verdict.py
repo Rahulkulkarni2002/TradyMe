@@ -48,10 +48,11 @@ def _universal_file(path: str, mtime: float) -> dict:
     return b
 
 
-def _simple_path():
-    """The SIMPLE model (support / resistance + candle patterns): it is THE model for up / down on the candle sizes
-    it covers. The older 123-input model stays as the backup for every other candle size."""
-    for p in (MODELS / "universal" / "SIMPLE.joblib", MODELS / "SIMPLE.joblib"):
+def _simple_path(timeframe: str = "1h"):
+    """The SIMPLE model (support / resistance + candle patterns): THE model for up / down. One copy for 1-hour and
+    3-hour candles, one for 5 to 30 minutes. The older 123-input model is kept only as a backup file."""
+    name = "SIMPLE.joblib" if timeframe in ("1h", "3h") else "SIMPLE_SHORT.joblib"
+    for p in (MODELS / "universal" / name, MODELS / name):
         if p.exists():
             return p
     return None
@@ -63,7 +64,7 @@ def _universal_bundle(code: str, timeframe: str, tags: tuple):
     from research.universal import targets
     kind = MARKETS[code].kind if code in MARKETS else None
     tg = targets(timeframe)
-    sp = _simple_path()
+    sp = _simple_path(timeframe)
     if sp is not None:
         s = _universal_file(str(sp), sp.stat().st_mtime)
         if timeframe in s.get("timeframes", []) and kind in s["kinds"]:

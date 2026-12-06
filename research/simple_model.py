@@ -3,8 +3,10 @@
     python -m research.simple_model                               (every market downloaded here · 1h and 15m)
     python -m research.simple_model --timeframes 5m 10m 15m 30m 1h 3h
     python -m research.simple_model --markets GOLD --timeframes 1h          (on your Mac)
-    python -m research.simple_model --train          ← builds THE model the app uses for its up / down arrows
-                                                       (1-hour and 3-hour candles, every market downloaded here)
+    python -m research.simple_model --train          ← builds THE model the app uses for its up / down arrows:
+                                                       one for 1-hour and 3-hour candles, one for 5 to 30 minutes
+                                                       (every market downloaded here; the same inputs in both)
+    python -m research.simple_model --train --only short       (or: long)
 
 1. SUPPORT AND RESISTANCE (9 inputs). The zones are the ones the code already draws on the chart: a thin band on every
    big swing high and low, merged when they overlap, valid from both sides (a broken support becomes resistance).
@@ -81,11 +83,15 @@ def simple_inputs(df: pd.DataFrame, V: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([S, P, C], axis=1)
 
 
-SIMPLE_TFS = ("1h", "3h")            # where it tested well in two unseen years; on shorter candles it did not
+# Two copies with exactly the same inputs: the bigger candles (where it tested well in two unseen years) and the
+# shorter candles (where it tested close to a coin flip). Kept apart so the short candles cannot disturb the others.
+GROUPS = {"long": (("1h", "3h"), "SIMPLE.joblib"), "short": (("5m", "10m", "15m", "30m"), "SIMPLE_SHORT.joblib")}
+SIMPLE_TFS = GROUPS["long"][0]
 
 
-def train(codes: list[str], rows: int) -> None:
+def train(codes: list[str], rows: int, group: str = "long") -> None:
     """THE model for the app's up / down arrows: learns up to the end of 2025, scored on 2026 only."""
+    SIMPLE_TFS, filename = GROUPS[group]
     import joblib
     from .strategy_league import MODELS
     rng = np.random.default_rng(7)
@@ -111,7 +117,7 @@ def train(codes: list[str], rows: int) -> None:
     print(f"🏋️  learning from {len(Xtr):,} examples, {len(cols)} inputs…", flush=True)
     model = new_model().fit(Xtr, ytr)
     scores = {}
-    print("\n📊 2026 only · UP or DOWN · the simple model (support / resistance + candle patterns)")
+    print(f"\n📊 2026 only · UP or DOWN · the simple model (support / resistance + candle patterns) · {', '.join(SIMPLE_TFS)}")
     print(f"   {'market · candles · look-ahead':<32}{'right, all':<12}{'right when ≥ 55% sure':<26}ranking skill")
     for name, Xte, yte in tests:
         p = model.predict_proba(Xte)[:, 1]
@@ -125,11 +131,17 @@ def train(codes: list[str], rows: int) -> None:
     n55 = sum(s["n_55"] for s in scores.values() if s["right_55"] is not None)
     w55 = sum(s["right_55"] * s["n_55"] for s in scores.values() if s["right_55"] is not None)
     print(f"   all together: right when ≥ 55% sure {w55 / max(n55, 1) * 100:.1f}% of {n55:,} predictions")
+    for tf in SIMPLE_TFS:
+        part = [s for k, s in scores.items() if f"_{tf}_" in k and s["right_55"] is not None]
+        n = sum(s["n_55"] for s in part)
+        if n:
+            print(f"   {tf:<4} right when ≥ 55% sure {sum(s['right_55'] * s['n_55'] for s in part) / n * 100:.1f}% of {n:,} · "
+                  f"right, all {np.mean([s['right_all'] for k, s in scores.items() if f'_{tf}_' in k]) * 100:.1f}%")
     out = MODELS / "universal"
     out.mkdir(parents=True, exist_ok=True)
     joblib.dump({"model": model, "columns": cols, "universal": True, "simple": True, "timeframes": list(SIMPLE_TFS),
-                 "markets": codes, "trained_until": str(HOLDOUT_START.date()), "scores": scores}, out / "SIMPLE.joblib", compress=3)
-    print(f"💾 saved {out / 'SIMPLE.joblib'}  ({(out / 'SIMPLE.joblib').stat().st_size / 1e6:.1f} MB) — restart TradyMe to use it")
+                 "markets": codes, "trained_until": str(HOLDOUT_START.date()), "scores": scores}, out / filename, compress=3)
+    print(f"💾 saved {out / filename}  ({(out / filename).stat().st_size / 1e6:.1f} MB) — restart TradyMe to use it")
 
 
 def build(code: str, tf: str):
@@ -204,14 +216,16 @@ if __name__ == "__main__":
     ap.add_argument("--markets", nargs="+")
     ap.add_argument("--timeframes", nargs="+", default=["1h", "15m"])
     ap.add_argument("--rows", type=int, default=30000, help="learning examples per market × look-ahead")
-    ap.add_argument("--train", action="store_true", help="build the model the app uses (1-hour and 3-hour candles)")
+    ap.add_argument("--train", action="store_true", help="build the models the app uses for its up / down arrows")
+    ap.add_argument("--only", choices=list(GROUPS), help="with --train: only the bigger candles (long) or the shorter ones (short)")
     a = ap.parse_args()
     mk = [m.upper() for m in (a.markets or MARKETS) if (store.PRICES / f"{m.upper()}_5m.parquet").exists()]
     if not mk:
         raise SystemExit("No price history here. Run  python download_history.py  first.")
     if a.train:
-        print(f"🕯️  SIMPLE model for: {', '.join(mk)} · candles {', '.join(SIMPLE_TFS)} · 5 look-aheads each", flush=True)
-        train(mk, max(a.rows, 60000))
+        for g in ([a.only] if a.only else list(GROUPS)):
+            print(f"\n🕯️  SIMPLE model for: {', '.join(mk)} · candles {', '.join(GROUPS[g][0])} · 5 look-aheads each", flush=True)
+            train(mk, max(a.rows, 60000) if g == "long" else a.rows, g)
         raise SystemExit(0)
     res = []
     for tf in a.timeframes:
