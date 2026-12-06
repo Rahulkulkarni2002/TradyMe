@@ -956,7 +956,7 @@ function applyMarkers() {
       ? `${!useModel ? `${stratName(SETTINGS.strategy)} arrows` : votes ? "⚠️ No model here — strategy-vote arrows (weak)" : `${modelMarkers.simple ? "🕯️ Simple model (S/R + candle patterns)" : modelMarkers.backup ? "⚠️ Backup model (close to a coin flip on this candle size)" : "Model"} arrows (next ${modelMarkers.short || modelMarkers.every ? modelMarkers.candles + " candles" : "~" + modelMarkers.horizon_hours + " h"})`}: ${sc.wins} right · ${sc.losses} wrong (${Math.round(100 * sc.wins / (sc.wins + sc.losses))}%)${useModel && modelMarkers.exam_sure ? ` · 2026 test: ${Math.round(modelMarkers.exam_sure * 100)}% right when sure` : ""}`
       : useModel && modelMarkers.simple ? "🕯️ Simple model (S/R + candle patterns): no confident arrow on this chart yet" : "";
     ts.title = votes ? "No prediction model for this market & candle size yet, so these arrows are the 71 strategies' combined vote. "
-      + "That is not a probability and has tested close to a coin flip. Train the model: python train_models.py" : "";
+      + "That is not a probability and has tested close to a coin flip. Train the model: python -m research.simple_model --train" : "";
   }
   const scoreEl = $("#arrow-score");
   if (scoreEl) scoreEl.textContent = sc && sc.wins + sc.losses

@@ -22,12 +22,19 @@ RESULTS = ROOT / "research" / "results"
 TAGS = ["_h6", "_h2", ""]                     # preferred model variants per market/timeframe
 HORIZON_HOURS = {("15m", ""): 2, ("1h", "_h6"): 6}
 _cache: dict = {}
+# The up / down model is the SIMPLE one (support / resistance + candle patterns). The old 123-input model and the
+# earlier separate models are kept as a backup (docs/OLD_MODEL_BACKUP.md) and are used only when TradyMe is started
+# with  TRADYME_OLD_MODEL=1 .
+import os
+OLD_MODEL = os.environ.get("TRADYME_OLD_MODEL", "") == "1"
 
 
 def _universal_path():
     """ONE model for every market. A copy trained on this computer (research/models/universal/, it can include
     gold and forex) is preferred; otherwise the one that comes with the project."""
-    for p in (MODELS / "universal" / "UNIVERSAL.joblib", MODELS / "UNIVERSAL.joblib"):
+    if not OLD_MODEL:                                       # the old 123-input model is a backup only
+        return None
+    for p in (MODELS / "universal" / "UNIVERSAL.joblib", MODELS / "UNIVERSAL.joblib", MODELS / "backup" / "UNIVERSAL.joblib"):
         if p.exists():
             return p
     return None
@@ -104,6 +111,8 @@ def _load_model(code: str, timeframe: str, tags: tuple = tuple(TAGS)):
     u = _universal_bundle(code, timeframe, tags)
     if u is not None:
         return u
+    if not OLD_MODEL:
+        return None
     for tag in tags:
         p = MODELS / f"{code}_{timeframe}{tag}.joblib"
         if p.exists():
@@ -349,8 +358,7 @@ def model_markers(market: Market, timeframe: str, bars: int = 300, threshold: fl
         what = f"next-{horizon[1:]}-candle model" if short else "prediction model"
         return {"available": False, "markers": [],
                 "reason": f"No {what} for {market.name} on {timeframe} candles yet (looked in {MODELS}). "
-                          + ("10-minute candles use no model of their own — try 5 or 15 min. " if timeframe == "10m" else "")
-                          + (f"Train it with:  python train_models.py --markets {market.code}" if timeframe != "10m" else "")}
+                                                    + ("Train it with:  python -m research.simple_model --train")}
     df = get_candles(market, timeframe, bars=900)
     V = build_votes(df)
     A = agreement(V)
