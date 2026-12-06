@@ -853,7 +853,41 @@ $("#analog-toggle").addEventListener("click", () => {
   $("#analog-toggle").classList.toggle("on", showAnalog); loadAnalog();
 });
 
+// ⚡ "Big move likely" markers: the question the model answers well (how MUCH price will move, not which way)
+let sizeMarkers = null;
+let showSize = (() => { try { return localStorage.getItem("showSize") !== "0"; } catch { return true; } })();
+function paintSizeBtn() { const b = $("#size-btn"); if (b) b.classList.toggle("on", showSize); }
+async function loadSizeMarkers() {
+  const m = SETTINGS.market, tf = SETTINGS.timeframe;
+  try {
+    const r = await api(`/api/size-markers?market=${m}&timeframe=${tf}`);
+    if (m !== SETTINGS.market || tf !== SETTINGS.timeframe) return;
+    sizeMarkers = r;
+  } catch { sizeMarkers = null; }
+  applyMarkers();
+}
+document.addEventListener("click", (e) => {
+  if (e.target?.id !== "size-btn") return;
+  showSize = !showSize; try { localStorage.setItem("showSize", showSize ? "1" : "0"); } catch {}
+  paintSizeBtn(); applyMarkers();
+});
+function sizeLine() {                      // one honest sentence for the line above the chart
+  const s = sizeMarkers;
+  if (!showSize) return "";
+  if (!s) return "";
+  if (!s.available) return "⚡ " + (s.reason || "Big-move model not available");
+  const n = s.now, sc = s.score, ex = s.exam;
+  const now = n.state === "big" ? `⚡ BIG move likely in the next ${s.horizon} candles (${n.pct}% sure) — it does not say which way`
+    : n.state === "quiet" ? `😴 Quiet stretch likely for the next ${s.horizon} candles (${100 - n.pct}% sure)`
+    : `⚡ No strong view on the size of the next ${s.horizon} candles (${n.pct}% big)`;
+  const here = sc.wins + sc.losses ? ` · ⚡ on this chart: ${sc.wins} right · ${sc.losses} wrong` : "";
+  const exam = ex && ex.big_right != null ? ` · 2026 test: ${Math.round(ex.big_right * 100)}% of its ⚡ were right`
+    : s.trained_on_this_market ? "" : " · not yet tested on this market";
+  return now + here + exam;
+}
+
 async function loadModelMarkers() {
+  loadSizeMarkers();
   const m = SETTINGS.market, tf = SETTINGS.timeframe;
   try {
     const r = await api(arrowSure === "every2" ? `/api/model-markers?market=${m}&timeframe=${tf}&every=2`
@@ -889,7 +923,7 @@ function paintArrowsBtn() {
   b.classList.toggle("on", showArrows);
   b.title = showArrows ? "Hide the model's up / down arrows" : "Show the model's up / down arrows and how often they were right (off by default: on short candles they are close to a coin flip)";
 }
-paintArrowsBtn();
+paintArrowsBtn(); paintSizeBtn();
 document.addEventListener("click", (e) => {
   if (e.target?.id !== "arrows-btn") return;
   showArrows = !showArrows;
@@ -942,7 +976,12 @@ function applyMarkers() {
     if (scoreEl) scoreEl.textContent = w + l ? `On this chart: ${w} ✓ · ${l} ✗` : "";
   }
   const marks = showArrows ? [...past] : [];
-  if (!showArrows && ts) ts.textContent = "▲▼ Model arrows are hidden. Click “▲▼ Arrows” to check them.";
+  if (!showArrows && ts) { ts.textContent = sizeLine() || "▲▼ Up / down arrows are hidden. Click “▲▼ Arrows” to check them."; ts.title = "The ▲▼ up / down arrows are hidden because on short candles they are close to a coin flip. Click “▲▼ Arrows” to see them."; }
+  if (showSize && sizeMarkers?.available) {
+    for (const g of sizeMarkers.markers) marks.push({ time: g.time, position: "aboveBar", shape: "circle", size: 0.9,
+      color: g.result === false ? "#9ca3af" : "#f59e0b", text: `⚡${g.result === true ? "✓" : g.result === false ? "✗" : ""}` });
+    marks.sort((a, b) => a.time - b.time);
+  }
   if (showArrows && useModel && modelMarkers.now) {                     // ALWAYS an arrow on the newest closed candle: the model's lean right now
     const n = modelMarkers.now, up = n.action === "BUY";
     if (!marks.some((m) => m.time === n.time)) marks.push({ time: n.time, position: up ? "belowBar" : "aboveBar",

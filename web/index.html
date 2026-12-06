@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=41">
+  <link rel="stylesheet" href="/static/style.css?v=42">
   <script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
 </head>
 <body data-tab="trade">
@@ -99,6 +99,7 @@
           <span class="tv-sep"></span>
           <div class="ind-wrap"><button id="ind-btn" class="tv-btn" title="Indicators">📈 Indicators</button>
             <div id="ind-menu" class="ind-menu hidden"></div></div>
+          <button id="size-btn" class="tv-btn" title="⚡ marks where the model says a BIG move is likely in the next 4 candles. It does not say which way. This is what the model is good at: about 70% right on unseen 2026 data. ✓ = a big move followed, ✗ = it did not.">⚡ Big moves</button>
           <button id="arrows-btn" class="tv-btn" title="Show the model's up / down arrows">▲▼ Arrows</button>
           <div class="ind-wrap"><button id="strat-btn" class="tv-btn" title="Your strategies">🕯️ Strategies</button>
             <div id="strat-menu" class="ind-menu hidden"></div></div>
@@ -344,7 +345,7 @@
 
   <div id="tip" class="tip hidden"></div>
   <div id="toast" class="toast hidden"></div>
-  <script src="/static/app.js?v=66"></script>
+  <script src="/static/app.js?v=67"></script>
   <script src="/static/draw.js?v=23"></script>
   <script src="/static/indicators.js?v=5"></script>
 </body>

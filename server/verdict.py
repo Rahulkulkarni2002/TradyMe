@@ -156,6 +156,54 @@ def _pooled(bundle, market: Market, timeframe: str, df, M):
     return btc_lead.pooled_inputs(M, market.code, df, timeframe, bundle["columns"], btc=btc)
 
 
+@lru_cache(maxsize=2)
+def _size_file(path: str, mtime: float) -> dict:
+    return joblib.load(path)
+
+
+def size_markers(market: Market, timeframe: str, bars: int = 300, threshold: float = 0.70) -> dict:
+    """⚡ The BIG-MOVE model: will the next 4 candles move more than usual? (not which way)
+    A marker where it BECOMES ≥ threshold sure, its lean on the newest candle, and how its markers on this chart
+    turned out. This is the question the model answers well: about 70% right on unseen 2026 data."""
+    path = MODELS / "SIZE.joblib"
+    if not path.exists():
+        return {"available": False, "markers": [], "reason": "No big-move model yet. Train it:  python -m research.size_model"}
+    b = _size_file(str(path), path.stat().st_mtime)
+    from engine.data.base import tf_seconds
+    from research import mtf_features
+    from research.size_model import inputs
+    from research.vol_test import size_label
+    df = get_candles(market, timeframe, bars=900)
+    X = features.build(df, timeframe)
+    try:
+        long_df = get_candles(market, timeframe, bars=3000)
+    except Exception:
+        long_df = df
+    X = pd.concat([X, mtf_features.build(long_df, tf_seconds(timeframe)).reindex(df.index)], axis=1)
+    M = inputs(X, timeframe, market.kind).reindex(columns=b["columns"])
+    p = b["model"].predict_proba(M)[:, 1]
+    H = int(b.get("horizon", 4))
+    truth = size_label(df)[0].to_numpy()                     # NaN where the next H candles are not finished yet
+    big = p >= threshold
+    start = big & ~np.concatenate([[False], big[:-1]])       # only where a "big move likely" stretch BEGINS
+    ts = [int(t.timestamp()) for t in df.index]
+    out, wins, losses = [], 0, 0
+    for i in np.flatnonzero(start):
+        if i < len(df) - bars:
+            continue
+        res = None if np.isnan(truth[i]) else bool(truth[i] == 1)
+        wins += res is True
+        losses += res is False
+        out.append({"time": ts[i], "pct": round(100 * float(p[i])), "result": res})
+    last = float(p[-1])
+    state = "big" if last >= threshold else "quiet" if last <= 1 - threshold else "normal"
+    exam = (b.get("scores") or {}).get(f"{market.code}_{timeframe}")
+    return {"available": True, "markers": out, "horizon": H, "threshold": threshold,
+            "now": {"time": ts[-1], "pct": round(100 * last), "state": state},
+            "score": {"wins": int(wins), "losses": int(losses)}, "exam": exam,
+            "trained_on_this_market": market.code in (b.get("markets") or [])}
+
+
 def available_models() -> list[str]:
     out = sorted(p.stem for p in MODELS.glob("*.joblib") if "_" in p.stem)
     p = _universal_path()

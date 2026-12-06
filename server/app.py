@@ -430,6 +430,18 @@ def model_markers(market: str, timeframe: str, sure: int = 62, horizon: str = "l
         return {"available": False, "markers": [], "reason": "Price source slow — try again shortly."}
 
 
+@app.get("/api/size-markers")
+def size_markers(market: str, timeframe: str, sure: int = 70):
+    """⚡ Where the model says a BIG move is likely in the next 4 candles (it does not say which way)."""
+    try:
+        return verdict_mod.size_markers(get_market(market), timeframe, threshold=min(max(sure, 55), 90) / 100)
+    except requests.RequestException:
+        return {"available": False, "markers": [], "reason": "Price source slow — try again shortly."}
+    except Exception as e:
+        log.exception("size markers failed")
+        return {"available": False, "markers": [], "reason": f"{type(e).__name__}: {e}"}
+
+
 @app.get("/api/preview")
 def preview(market: str, timeframe: str, strategy: str):
     """What the focus strategy WOULD say if the forming candle closed right now (not final)."""
