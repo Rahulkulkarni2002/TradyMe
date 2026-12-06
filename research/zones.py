@@ -100,7 +100,7 @@ def swing_points(h: np.ndarray, l: np.ndarray, K: int) -> tuple[np.ndarray, np.n
             (ls.rolling(win, center=True).min() == ls).fillna(False).to_numpy())
 
 
-def find_zones(df: pd.DataFrame, atr: np.ndarray, K: int, keep: bool = False):
+def find_zones(df: pd.DataFrame, atr: np.ndarray, K: int, keep: bool = False, feat: dict | None = None):
     """Walk through the candles once. Returns for every candle: touched a zone as resistance / as support, and how
     many turning points that zone has. With keep=True also every zone as (from, to, low, high, touches) for a picture."""
     o, h, l, c = (df[k].to_numpy(float) for k in ("open", "high", "low", "close"))
@@ -110,6 +110,8 @@ def find_zones(df: pd.DataFrame, atr: np.ndarray, K: int, keep: bool = False):
     res, sup = np.zeros(n, np.int16), np.zeros(n, np.int16)
     zones: list[list] = []                    # [low, high, touches, crossings, side of the last close, last used, born]
     done = []
+    if feat is not None:                      # for a model: how far the nearest zone above / below is, and how strong
+        feat.update(up=np.full(n, 20.0), down=np.full(n, 20.0), str_up=np.zeros(n), str_down=np.zeros(n), inside=np.zeros(n))
     for i in range(2 * K, n):
         a = atr[i]
         if not np.isfinite(a) or a <= 0:
@@ -146,6 +148,17 @@ def find_zones(df: pd.DataFrame, atr: np.ndarray, K: int, keep: bool = False):
                     done.append((z[6], i, z[0], z[1], z[2]))
                 continue
             alive.append(z)
+            if feat is not None:
+                if z[0] > c[i]:
+                    d = (z[0] - c[i]) / a
+                    if d < feat["up"][i]:
+                        feat["up"][i], feat["str_up"][i] = d, z[2]
+                elif z[1] < c[i]:
+                    d = (c[i] - z[1]) / a
+                    if d < feat["down"][i]:
+                        feat["down"][i], feat["str_down"][i] = d, z[2]
+                else:
+                    feat["inside"][i] = max(feat["inside"][i], z[2])
             if z[6] == i:
                 continue                                       # born on this candle: usable from the next one
             before = c[i - APPROACH]                           # where price was a few candles ago
