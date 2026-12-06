@@ -7,6 +7,7 @@
                                                        one for 1-hour and 3-hour candles, one for 5 to 30 minutes
                                                        (every market downloaded here; the same inputs in both)
     python -m research.simple_model --train --only long        (or: short)
+    python -m research.simple_model --spread 6       ← how STEADY is the result? trains 6 times on different samples
   One model per KIND of market (crypto, gold, forex), because they behave differently.
 
 1. SUPPORT AND RESISTANCE (9 inputs). The zones are the ones the code already draws on the chart: a thin band on every
@@ -149,6 +150,52 @@ def train(codes: list[str], rows: int, group: str = "long", kind: str | None = N
     print(f"💾 saved {out / filename}  ({(out / filename).stat().st_size / 1e6:.1f} MB) — restart TradyMe to use it")
 
 
+def spread(codes: list[str], rows: int, group: str = "long", runs: int = 6) -> None:
+    """How STEADY is the result? The same model is trained several times, each time on a different random sample of
+    the learning examples (and once on ALL of them), and each one is scored on 2026. If the score moves by several
+    points between runs, a single good number cannot be trusted; the average and the range are the honest answer."""
+    tfs = GROUPS[group][0]
+    data = []                                              # (tf, kind, H, barrier, M, y)
+    for tf in tfs:
+        for code in codes:
+            df, X, V, _ = prepare(code, tf, *MAIN[tf][:2], mtf=True)
+            M = simple_inputs(df, V)
+            for tag, (Hn, barrier) in targets(tf).items():
+                y = labels.triple_barrier(df, Hn, barrier)["label"].reindex(M.index)
+                data.append((tf, MARKETS[code].kind, Hn, barrier, M, y))
+        print(f"   {tf}: inputs ready", flush=True)
+    test = []
+    for tf, kind, Hn, barrier, M, y in data:
+        m26 = y.notna().to_numpy() & (M.index >= HOLDOUT_START)
+        test.append((tf, with_extra(M[m26], tf, kind, Hn, barrier), y[m26].astype(int).to_numpy()))
+    print(f"\n🎲 {', '.join(codes)} · {', '.join(tfs)} · 2026 only · right when ≥ 55% sure, for each training run")
+    print(f"   {'run':<34}{'all':<22}" + "".join(f"{tf:<22}" for tf in tfs))
+    got = []
+    for run_ in range(runs + 1):
+        rng = np.random.default_rng(100 + run_)
+        trX, trY = [], []
+        for tf, kind, Hn, barrier, M, y in data:
+            ok = np.flatnonzero(y.notna().to_numpy() & (M.index < HOLDOUT_START - GAP))
+            pick = ok if run_ == runs else np.sort(rng.choice(ok, min(rows, len(ok)), replace=False))
+            trX.append(with_extra(M.iloc[pick], tf, kind, Hn, barrier)); trY.append(y.iloc[pick].astype(int).to_numpy())
+        Xtr = pd.concat(trX, ignore_index=True)
+        model = new_model().fit(Xtr, np.concatenate(trY))
+        tot = {"all": [0, 0], **{tf: [0, 0] for tf in tfs}}
+        for tf, Xte, yte in test:
+            pr = model.predict_proba(Xte[Xtr.columns])[:, 1]
+            sure = np.abs(pr - 0.5) >= 0.05
+            w = int((((pr >= 0.5) == (yte == 1)) & sure).sum())
+            for k in ("all", tf):
+                tot[k][0] += w; tot[k][1] += int(sure.sum())
+        cell = lambda k: (f"{tot[k][0] / tot[k][1] * 100:.1f}% of {tot[k][1]:,}" if tot[k][1] else "never sure").ljust(22)
+        name = "ALL learning examples" if run_ == runs else f"random sample {run_ + 1}"
+        print(f"   {name:<34}{cell('all')}" + "".join(cell(tf) for tf in tfs), flush=True)
+        if tot["all"][1]:
+            got.append(tot["all"][0] / tot["all"][1] * 100)
+    if got:
+        print(f"   → average {np.mean(got):.1f}% · lowest {min(got):.1f}% · highest {max(got):.1f}%   (a coin flip is 50%)")
+
+
 def build(code: str, tf: str):
     df, X, V, _ = prepare(code, tf, *MAIN[tf][:2], mtf=True)
     SPC = simple_inputs(df, V)
@@ -222,11 +269,19 @@ if __name__ == "__main__":
     ap.add_argument("--timeframes", nargs="+", default=["1h", "15m"])
     ap.add_argument("--rows", type=int, default=30000, help="learning examples per market × look-ahead")
     ap.add_argument("--train", action="store_true", help="build the models the app uses for its up / down arrows")
+    ap.add_argument("--spread", type=int, default=0, metavar="N",
+                    help="train N times on different random samples and show how much the 2026 score moves")
     ap.add_argument("--only", choices=list(GROUPS), help="with --train: only the bigger candles (long) or the shorter ones (short)")
     a = ap.parse_args()
     mk = [m.upper() for m in (a.markets or MARKETS) if (store.PRICES / f"{m.upper()}_5m.parquet").exists()]
     if not mk:
         raise SystemExit("No price history here. Run  python download_history.py  first.")
+    if a.spread:
+        for kind in sorted({MARKETS[c].kind for c in mk}):
+            part = [c for c in mk if MARKETS[c].kind == kind]
+            print(f"\n🎲 How steady is the simple model? · {kind.upper()} · {a.spread} random samples + all examples", flush=True)
+            spread(part, max(a.rows, 60000), a.only or "long", a.spread)
+        raise SystemExit(0)
     if a.train:
         kinds = sorted({MARKETS[c].kind for c in mk})
         for g in ([a.only] if a.only else list(GROUPS)):
