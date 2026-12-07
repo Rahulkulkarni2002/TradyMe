@@ -185,7 +185,17 @@ def compare_chart(codes: list[str], rows: int, group: str = "long", runs: int = 
     exams = {"2025": (T25, HOLDOUT_START), "2026": (HOLDOUT_START, None)}
     res = {v: {e: [] for e in exams} for v in versions}
     print(f"\n📐 {', '.join(codes)} · {', '.join(tfs)} · right when ≥ 55% sure · {runs} random training samples, the same for every version")
+    from .league import RESULTS
+    prog = RESULTS / "progress" / f"chart_{'-'.join(codes)}_{group}_{rows}.json"
+    prog.parent.mkdir(parents=True, exist_ok=True)
+    done = json.loads(prog.read_text()) if prog.exists() else {}          # finished runs, so a stopped test can go on
     for run_ in range(runs):
+        if str(run_) in done:
+            for v in versions:
+                for e in exams:
+                    res[v][e].append(tuple(done[str(run_)][v][e]))
+            print(f"   … run {run_ + 1} of {runs} already done", flush=True)
+            continue
         rng = np.random.default_rng(500 + run_)
         for exam, (a, b) in exams.items():
             trX, trY, te = [], [], []
@@ -206,6 +216,8 @@ def compare_chart(codes: list[str], rows: int, group: str = "long", runs: int = 
                     sure = np.abs(pr - 0.5) >= 0.05
                     w += int((((pr >= 0.5) == (yte == 1)) & sure).sum()); n_ += int(sure.sum())
                 res[vname][exam].append((w / n_ * 100 if n_ else np.nan, n_))
+        done[str(run_)] = {v: {e: list(res[v][e][-1]) for e in exams} for v in versions}
+        prog.write_text(json.dumps(done, default=float))
         print(f"   … run {run_ + 1} of {runs} done", flush=True)
     print(f"\n   {'inputs':<34}{'count':<7}{'2025: average (lowest – highest)':<38}{'2026: average (lowest – highest)':<38}confident calls a year")
     base = {e: np.array([x[0] for x in res["S/R + candle patterns (now)"][e]]) for e in exams}
@@ -220,8 +232,6 @@ def compare_chart(codes: list[str], rows: int, group: str = "long", runs: int = 
         d = {e: np.array([x[0] for x in res[vname][e]]) - base[e] for e in exams}
         print(f"   {vname}: better than now in {int((d['2025'] > 0).sum())} of {runs} runs on 2025 (average {np.nanmean(d['2025']):+.2f} points) · "
               f"{int((d['2026'] > 0).sum())} of {runs} runs on 2026 (average {np.nanmean(d['2026']):+.2f} points)")
-    from .league import RESULTS
-    RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / f"simple_chart_{'-'.join(codes)}_{group}.json").write_text(json.dumps(res, indent=1, default=float))
 
 
@@ -246,23 +256,33 @@ def spread(codes: list[str], rows: int, group: str = "long", runs: int = 6) -> N
     print(f"\n🎲 {', '.join(codes)} · {', '.join(tfs)} · 2026 only · right when ≥ 55% sure, for each training run")
     print(f"   {'run':<34}{'all':<22}" + "".join(f"{tf:<22}" for tf in tfs))
     got, per_tf = [], {}
+    from .league import RESULTS
+    prog = RESULTS / "progress" / f"spread_{'-'.join(codes)}_{group}_{rows}.json"
+    prog.parent.mkdir(parents=True, exist_ok=True)
+    done = json.loads(prog.read_text()) if prog.exists() else {}          # finished runs, so a stopped test can go on
     for run_ in range(runs + 1):
-        rng = np.random.default_rng(100 + run_)
-        trX, trY = [], []
-        for tf, kind, Hn, barrier, M, y in data:
-            ok = np.flatnonzero(y.notna().to_numpy() & (M.index < HOLDOUT_START - GAP))
-            # each run: a different random 70% of this market's history (never more than `rows`), so runs really differ
-            pick = ok if run_ == runs else np.sort(rng.choice(ok, min(rows, int(0.7 * len(ok))), replace=False))
-            trX.append(with_extra(M.iloc[pick], tf, kind, Hn, barrier)); trY.append(y.iloc[pick].astype(int).to_numpy())
-        Xtr = pd.concat(trX, ignore_index=True)
-        model = new_model().fit(Xtr, np.concatenate(trY))
-        tot = {"all": [0, 0], **{tf: [0, 0] for tf in tfs}}
-        for tf, Xte, yte in test:
-            pr = model.predict_proba(Xte[Xtr.columns])[:, 1]
-            sure = np.abs(pr - 0.5) >= 0.05
-            w = int((((pr >= 0.5) == (yte == 1)) & sure).sum())
-            for k in ("all", tf):
-                tot[k][0] += w; tot[k][1] += int(sure.sum())
+        key = "all" if run_ == runs else str(run_)
+        if key in done:
+            tot = done[key]
+        else:
+            rng = np.random.default_rng(100 + run_)
+            trX, trY = [], []
+            for tf, kind, Hn, barrier, M, y in data:
+                ok = np.flatnonzero(y.notna().to_numpy() & (M.index < HOLDOUT_START - GAP))
+                # each run: a different random 70% of this market's history (never more than `rows`), so runs really differ
+                pick = ok if run_ == runs else np.sort(rng.choice(ok, min(rows, int(0.7 * len(ok))), replace=False))
+                trX.append(with_extra(M.iloc[pick], tf, kind, Hn, barrier)); trY.append(y.iloc[pick].astype(int).to_numpy())
+            Xtr = pd.concat(trX, ignore_index=True)
+            model = new_model().fit(Xtr, np.concatenate(trY))
+            tot = {"all": [0, 0], **{tf: [0, 0] for tf in tfs}}
+            for tf, Xte, yte in test:
+                pr = model.predict_proba(Xte[Xtr.columns])[:, 1]
+                sure = np.abs(pr - 0.5) >= 0.05
+                w = int((((pr >= 0.5) == (yte == 1)) & sure).sum())
+                for k in ("all", tf):
+                    tot[k][0] += w; tot[k][1] += int(sure.sum())
+            done[key] = tot
+            prog.write_text(json.dumps(done))
         cell = lambda k: (f"{tot[k][0] / tot[k][1] * 100:.1f}% of {tot[k][1]:,}" if tot[k][1] else "never sure").ljust(22)
         name = "ALL learning examples" if run_ == runs else f"random sample {run_ + 1}"
         if runs <= 12 or run_ == runs or (run_ + 1) % 10 == 0:          # with 100 runs: a line every 10th run
@@ -282,8 +302,6 @@ def spread(codes: list[str], rows: int, group: str = "long", runs: int = 6) -> N
         for tf, v in per_tf.items():
             v = np.array(v)
             print(f"      {tf:<4} average {v.mean():.1f}% · lowest {v.min():.1f}% · highest {v.max():.1f}% · above 50% in {int((v > 50).sum())} of {len(v)} runs")
-        from .league import RESULTS
-        RESULTS.mkdir(parents=True, exist_ok=True)
         (RESULTS / f"simple_spread_{'-'.join(codes)}_{group}.json").write_text(json.dumps({"markets": codes, "timeframes": list(tfs), "runs": got, "per_timeframe": per_tf}, indent=1))
 
 

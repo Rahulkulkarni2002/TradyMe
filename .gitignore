@@ -21,3 +21,5 @@ research/models/per_market/
 research/results/universal_summary.json
 research/results/per_market_summary.json
 research/results/universal_trade_2026.json
+# half-finished test runs (so a stopped test can go on)
+research/results/progress/
