@@ -199,7 +199,7 @@ def board(group: str = "long", rows: int = 60000) -> None:
         table = []
         for name in IDEAS:
             r = done.get("ideas", {}).get(name, {})
-            runs = [k for k in sorted(r, key=int) if all(e in r[k] and f"{k}|{e}" in done.get("base", {}) for e in EXAMS)]
+            runs = [k for k in sorted((k for k in r if k.isdigit()), key=int) if all(e in r[k] and f"{k}|{e}" in done.get("base", {}) for e in EXAMS)]
             if not runs:
                 continue
             d = {e: np.array([r[k][e][0] - done["base"][f"{k}|{e}"][0] for k in runs]) for e in EXAMS}
