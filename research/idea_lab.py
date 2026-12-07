@@ -166,6 +166,11 @@ def _chart8(df, V):
     return more_patterns.inputs(df)
 
 
+@idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
+def _winners5(df, V):
+    return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
+
+
 # ───────────────────────────── the tester ─────────────────────────────
 
 def _file(kind: str, group: str, rows: int = 60000):
