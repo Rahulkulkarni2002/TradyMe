@@ -13,7 +13,18 @@ How to run on the Mac (tests only what is new, gold + forex + crypto):
 ## Already tried (do not test again)
 
 session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, candle_streak, candle_shape, price_gap,
-breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5
+breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range
+
+## Day 2 · 2026-12-07 · four ideas found online · crypto, 1h and 3h, 6 runs (cloud)
+
+| Idea | Where from | Crypto 2025 | Crypto 2026 | Result |
+|---|---|---|---|---|
+| vwap_distance | arXiv 2412.03167 (Numin), arXiv 2509.16137 | +0.74 (4 of 6) | +0.43 (5 of 6) | no real difference (closest) |
+| macd | arXiv 2412.03167 (Numin) | −0.06 (4 of 6) | +0.38 (4 of 6) | no real difference |
+| liquidity_sweep | TradingView "Sweep & Reverse", forexhustler.com | +0.14 (4 of 6) | −0.19 (2 of 6) | no real difference |
+| narrow_range (NR7 / NR4 / inside bar) | LuxAlgo, therighttrader.com (Crabel) | +0.70 (5 of 6) | −1.42 (0 of 6) | no real difference (good 2025, bad 2026) |
+
+None passed on crypto. Gold and forex: to be run on the Mac.
 
 ## Day 1 · first 13 ideas · 1h and 3h candles · run on the Mac, 6 runs each
 
