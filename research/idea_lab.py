@@ -191,21 +191,21 @@ def board(group: str = "long", rows: int = 60000) -> None:
         if not p.exists():
             continue
         done = json.loads(p.read_text())
-        rows = []
+        table = []
         for name in IDEAS:
             r = done.get("ideas", {}).get(name, {})
             runs = [k for k in sorted(r, key=int) if all(e in r[k] and f"{k}|{e}" in done.get("base", {}) for e in EXAMS)]
             if not runs:
                 continue
             d = {e: np.array([r[k][e][0] - done["base"][f"{k}|{e}"][0] for k in runs]) for e in EXAMS}
-            rows.append((d["2025"].mean() + d["2026"].mean(), name, d, len(runs)))
-        if not rows:
+            table.append((d["2025"].mean() + d["2026"].mean(), name, d, len(runs)))
+        if not table:
             continue
         found = True
         b = {e: np.mean([v[0] for k, v in done["base"].items() if k.endswith("|" + e)]) for e in EXAMS}
         print(f"\n🏆 SCOREBOARD · {kind.upper()} · {', '.join(GROUPS[group][0])} · the model now: {b['2025']:.1f}% on 2025, {b['2026']:.1f}% on 2026")
         print(f"   {'idea':<18}{'result':<24}{'2025 (points, runs better)':<30}{'2026 (points, runs better)':<30}")
-        for _, name, d, n in sorted(rows, key=lambda x: -x[0]):
+        for _, name, d, n in sorted(table, key=lambda x: -x[0]):
             cell = lambda e: f"{d[e].mean():+.2f}   {int((d[e] > 0).sum())} of {n}".ljust(30)
             print(f"   {name:<18}{_verdict(d['2025'], d['2026']):<24}{cell('2025')}{cell('2026')}")
     if not found:
