@@ -1,0 +1,328 @@
+"""THE IDEA LAB: an automatic tester that keeps trying new ideas for the up / down model.
+
+    python -m research.idea_lab                 test every idea that has not been tested yet, on every kind of market
+    python -m research.idea_lab --board         only show the scoreboard
+    python -m research.idea_lab --only gold     one kind of market (crypto / gold / forex)
+    python -m research.idea_lab --ideas rsi session        only these ideas
+    python -m research.idea_lab --group short   the 5 to 30 minute candles instead of 1 hour and 3 hours
+
+What it does for each idea, for each kind of market:
+  * trains the model the app uses now (support / resistance + candle patterns) and the same model PLUS the idea,
+    on the SAME random sample of history, several times;
+  * two unseen years: learn up to 2024 → test on 2025, learn up to 2025 → test on 2026;
+  * counts how often the confident calls (≥ 55% sure) were right.
+
+An idea only "HELPS" if it beats the current model in most runs on BOTH years. With many ideas tested, a few will look
+good by luck in one year, so one good year is not enough. The lab never changes the app's model: it only reports.
+
+It saves after every run. If it stops, start the same command again and it goes on from where it stopped.
+
+TO ADD AN IDEA: write a function below that takes the candles and returns a table of new inputs (one row per candle,
+using only that candle and earlier ones), and put  @idea("name", "what it is")  above it.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import time
+
+import numpy as np
+import pandas as pd
+
+from engine.markets import MARKETS
+from . import labels, store
+from .league import RESULTS
+from .pooled import MAIN
+from .simple_model import CHART, GROUPS, simple_inputs
+from .strategy_league import HOLDOUT_START, new_model, prepare
+from .universal import GAP, T25, targets, with_extra
+
+IDEAS: dict = {}                                           # name → (what it is, function)
+EXAMS = {"2025": (T25, HOLDOUT_START), "2026": (HOLDOUT_START, None)}
+
+
+def idea(name: str, what: str):
+    def add(fn):
+        IDEAS[name] = (what, fn)
+        return fn
+    return add
+
+
+def _atr(df: pd.DataFrame, n: int = 14) -> pd.Series:
+    pc = df["close"].shift(1)
+    tr = pd.concat([df["high"] - df["low"], (df["high"] - pc).abs(), (df["low"] - pc).abs()], axis=1).max(axis=1)
+    return tr.rolling(n).mean().replace(0, np.nan)
+
+
+# ───────────────────────────── the ideas ─────────────────────────────
+
+@idea("session", "time of day and day of week (London / New York hours behave differently)")
+def _session(df, V):
+    h, d = df.index.hour + df.index.minute / 60, df.index.dayofweek
+    return pd.DataFrame({"hour_sin": np.sin(2 * np.pi * h / 24), "hour_cos": np.cos(2 * np.pi * h / 24),
+                         "day_sin": np.sin(2 * np.pi * d / 7), "day_cos": np.cos(2 * np.pi * d / 7)}, index=df.index)
+
+
+@idea("round_numbers", "how close price is to a round number (like 2,000 or 1.1000)")
+def _round(df, V):
+    c, a = df["close"], _atr(df)
+    step = 10.0 ** np.floor(np.log10(c.clip(lower=1e-9)))            # 67,340 → 10,000 ; 1.0852 → 1
+    out = {}
+    for name, s in (("big", step / 2), ("small", step / 20)):
+        near = (c / s).round() * s
+        out[f"round_{name}"] = ((c - near) / a).clip(-20, 20)
+    return pd.DataFrame(out, index=df.index)
+
+
+@idea("yesterday_levels", "distance to yesterday's high, low and close")
+def _yesterday(df, V):
+    day = df.index.normalize()
+    a, c = _atr(df), df["close"]
+    g = df.groupby(day).agg(high=("high", "max"), low=("low", "min"), close=("close", "last")).shift(1)
+    out = {f"yday_{k}": ((c - pd.Series(day, index=df.index).map(g[k])) / a).clip(-30, 30) for k in g}
+    return pd.DataFrame(out, index=df.index)
+
+
+@idea("trend_averages", "price against its 50 and 200 candle averages (the trend)")
+def _trend(df, V):
+    c, a = df["close"], _atr(df)
+    e50, e200 = c.ewm(span=50).mean(), c.ewm(span=200).mean()
+    return pd.DataFrame({"vs_avg50": ((c - e50) / a).clip(-30, 30), "vs_avg200": ((c - e200) / a).clip(-60, 60),
+                         "avg50_over_200": (e50 > e200).astype(float), "avg50_slope": (e50.diff(10) / a).clip(-20, 20)}, index=df.index)
+
+
+@idea("rsi", "RSI: overbought / oversold")
+def _rsi(df, V):
+    d = df["close"].diff()
+    up, dn = d.clip(lower=0).ewm(alpha=1 / 14).mean(), (-d.clip(upper=0)).ewm(alpha=1 / 14).mean()
+    r = 100 - 100 / (1 + up / dn.replace(0, np.nan))
+    return pd.DataFrame({"rsi": r, "rsi_high": (r > 70).astype(float), "rsi_low": (r < 30).astype(float), "rsi_turn": r.diff(3)}, index=df.index)
+
+
+@idea("volume_spike", "unusually big volume, and which way the candle went on it")
+def _volume(df, V):
+    if "volume" not in df or not (df["volume"] > 0).any():
+        return pd.DataFrame(index=df.index)
+    rel = (df["volume"] / df["volume"].rolling(20).mean().replace(0, np.nan)).clip(0, 20)
+    way = np.sign(df["close"] - df["open"])
+    return pd.DataFrame({"vol_rel": rel, "vol_spike_way": (rel > 2) * way, "vol_trend": rel.rolling(5).mean()}, index=df.index)
+
+
+@idea("candle_streak", "how many candles in a row closed the same colour, and how far price ran")
+def _streak(df, V):
+    way = np.sign(df["close"] - df["open"])
+    run = way.groupby((way != way.shift()).cumsum()).cumcount() + 1
+    a = _atr(df)
+    return pd.DataFrame({"streak": (run * way).clip(-12, 12), "run_3": (df["close"].diff(3) / a).clip(-15, 15),
+                         "run_10": (df["close"].diff(10) / a).clip(-30, 30)}, index=df.index)
+
+
+@idea("candle_shape", "the raw shape of the last candles: body and wicks (instead of named patterns)")
+def _shape(df, V):
+    o, h, l, c = (df[k] for k in ("open", "high", "low", "close"))
+    rng, a = (h - l).replace(0, np.nan), _atr(df)
+    out = {}
+    for lag in (0, 1, 2):
+        out[f"body_{lag}"] = ((c - o) / rng).shift(lag)
+        out[f"wick_up_{lag}"] = ((h - np.maximum(o, c)) / rng).shift(lag)
+        out[f"wick_down_{lag}"] = ((np.minimum(o, c) - l) / rng).shift(lag)
+        out[f"size_{lag}"] = (rng / a).clip(0, 10).shift(lag)
+    return pd.DataFrame(out, index=df.index)
+
+
+@idea("price_gap", "fair value gap: a 3-candle jump that left an empty space")
+def _gap(df, V):
+    a = _atr(df)
+    up = ((df["low"] - df["high"].shift(2)) / a).clip(lower=0, upper=10)
+    dn = ((df["low"].shift(2) - df["high"]) / a).clip(lower=0, upper=10)
+    return pd.DataFrame({"gap_up": up, "gap_down": dn, "gap_up_recent": up.rolling(6).max(), "gap_down_recent": dn.rolling(6).max()}, index=df.index)
+
+
+@idea("breakout_20", "price closing above the highest high / below the lowest low of the last 20 candles")
+def _breakout(df, V):
+    hi, lo, c, a = df["high"].rolling(20).max().shift(1), df["low"].rolling(20).min().shift(1), df["close"], _atr(df)
+    return pd.DataFrame({"brk_up": (c > hi).astype(float), "brk_down": (c < lo).astype(float),
+                         "place_in_20": ((c - lo) / (hi - lo).replace(0, np.nan)).clip(-1, 2), "width_20": ((hi - lo) / a).clip(0, 40)}, index=df.index)
+
+
+@idea("bollinger", "Bollinger bands: where price sits in the band, and how tight the band is (squeeze)")
+def _boll(df, V):
+    c = df["close"]
+    m, s = c.rolling(20).mean(), c.rolling(20).std().replace(0, np.nan)
+    width = 4 * s / m
+    return pd.DataFrame({"bb_place": ((c - m) / (2 * s)).clip(-3, 3), "bb_width": width / width.rolling(100).mean(),
+                         "bb_squeeze": (width < width.rolling(100).quantile(0.2)).astype(float)}, index=df.index)
+
+
+@idea("chart_12", "the 12 older chart patterns (head and shoulders, double top / bottom, wedges, triangles, flags)")
+def _chart12(df, V):
+    return V[[c for c in CHART if c in V]].astype("float32")
+
+
+@idea("chart_new_8", "the 8 newer chart patterns (triple top / bottom, triangle, rectangle, cup, rounding, channel, broadening)")
+def _chart8(df, V):
+    from . import more_patterns
+    return more_patterns.inputs(df)
+
+
+# ───────────────────────────── the tester ─────────────────────────────
+
+def _file(kind: str, group: str, rows: int = 60000):
+    p = RESULTS / "progress" / f"ideas_{kind}_{group}_{rows}.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def _verdict(d25: np.ndarray, d26: np.ndarray) -> str:
+    n, need = len(d25), math.ceil(0.75 * len(d25))
+    w25, w26 = int((d25 > 0).sum()), int((d26 > 0).sum())
+    if n >= 4 and w25 >= need and w26 >= need and d25.mean() > 0 and d26.mean() > 0:
+        return "✅ HELPS"
+    if w25 <= n - need and w26 <= n - need and d25.mean() < 0 and d26.mean() < 0:
+        return "❌ worse"
+    return "➖ no real difference"
+
+
+def board(group: str = "long", rows: int = 60000) -> None:
+    found = False
+    for kind in ("crypto", "gold", "forex"):
+        p = _file(kind, group, rows)
+        if not p.exists():
+            continue
+        done = json.loads(p.read_text())
+        rows = []
+        for name in IDEAS:
+            r = done.get("ideas", {}).get(name, {})
+            runs = [k for k in sorted(r, key=int) if all(e in r[k] and f"{k}|{e}" in done.get("base", {}) for e in EXAMS)]
+            if not runs:
+                continue
+            d = {e: np.array([r[k][e][0] - done["base"][f"{k}|{e}"][0] for k in runs]) for e in EXAMS}
+            rows.append((d["2025"].mean() + d["2026"].mean(), name, d, len(runs)))
+        if not rows:
+            continue
+        found = True
+        b = {e: np.mean([v[0] for k, v in done["base"].items() if k.endswith("|" + e)]) for e in EXAMS}
+        print(f"\n🏆 SCOREBOARD · {kind.upper()} · {', '.join(GROUPS[group][0])} · the model now: {b['2025']:.1f}% on 2025, {b['2026']:.1f}% on 2026")
+        print(f"   {'idea':<18}{'result':<24}{'2025 (points, runs better)':<30}{'2026 (points, runs better)':<30}")
+        for _, name, d, n in sorted(rows, key=lambda x: -x[0]):
+            cell = lambda e: f"{d[e].mean():+.2f}   {int((d[e] > 0).sum())} of {n}".ljust(30)
+            print(f"   {name:<18}{_verdict(d['2025'], d['2026']):<24}{cell('2025')}{cell('2026')}")
+    if not found:
+        print("Nothing tested yet. Start with:  python -m research.idea_lab")
+    else:
+        print("\n   points = how much better (+) or worse (−) than the model now, when ≥ 55% sure. ✅ needs both years.")
+
+
+def lab(codes: list[str], kind: str, group: str, names: list[str], runs: int, rows: int) -> None:
+    p = _file(kind, group, rows)
+    done = json.loads(p.read_text()) if p.exists() else {}
+    done.setdefault("base", {}); done.setdefault("ideas", {})
+    todo = [n for n in names if len(done["ideas"].get(n, {})) < runs and not done["ideas"].get(n, {}).get("stopped")]
+    todo = [n for n in todo if not _stopped(done, n)]
+    if not todo:
+        print(f"   {kind}: every idea is already tested", flush=True)
+        return
+    tfs = GROUPS[group][0]
+    data, cols_of = [], {}
+    for tf in tfs:
+        for code in codes:
+            df, X, V, _ = prepare(code, tf, *MAIN[tf][:2], mtf=True)
+            parts = [simple_inputs(df, V)]
+            for n in todo:
+                F = IDEAS[n][1](df, V).reindex(V.index).astype("float32").add_prefix(f"idea_{n}__")
+                cols_of[n] = list(F.columns)
+                parts.append(F)
+            M = pd.concat(parts, axis=1)
+            for tag, (Hn, barrier) in targets(tf).items():
+                y = labels.triple_barrier(df, Hn, barrier)["label"].reindex(M.index)
+                data.append((tf, MARKETS[code].kind, Hn, barrier, M, y))
+        print(f"   {tf}: inputs ready", flush=True)
+
+    def sample(run_: int, exam: str):
+        a, b = EXAMS[exam]
+        rng = np.random.default_rng(900 + 10 * run_ + (exam == "2026"))
+        trX, trY, te = [], [], []
+        for tf, k, Hn, barrier, M, y in data:
+            known = y.notna().to_numpy()
+            ok = np.flatnonzero(known & (M.index < a - GAP))
+            pick = np.sort(rng.choice(ok, min(rows, int(0.7 * len(ok))), replace=False))
+            trX.append(with_extra(M.iloc[pick], tf, k, Hn, barrier)); trY.append(y.iloc[pick].astype(int).to_numpy())
+            m = known & (M.index >= a) & ((M.index < b - GAP) if b is not None else True)
+            te.append((with_extra(M[m], tf, k, Hn, barrier), y[m].astype(int).to_numpy()))
+        return pd.concat(trX, ignore_index=True), np.concatenate(trY), te
+
+    def score(Xtr, ytr, te, cols):
+        model = new_model().fit(Xtr[cols], ytr)
+        w = n_ = 0
+        for Xte, yte in te:
+            pr = model.predict_proba(Xte[cols])[:, 1]
+            sure = np.abs(pr - 0.5) >= 0.05
+            w += int((((pr >= 0.5) == (yte == 1)) & sure).sum()); n_ += int(sure.sum())
+        return [w / n_ * 100 if n_ else 50.0, n_]
+
+    for n in todo:
+        if not cols_of[n]:
+            print(f"   {n}: not possible on {kind} (no data for it)", flush=True)
+            done["ideas"][n] = {"stopped": "no data"}; p.write_text(json.dumps(done)); continue
+        print(f"\n🔬 {kind.upper()} · testing: {n} — {IDEAS[n][0]}  ({len(cols_of[n])} new inputs)", flush=True)
+        got = done["ideas"].setdefault(n, {})
+        for run_ in range(runs):
+            if str(run_) in got and len(got[str(run_)]) == len(EXAMS):
+                continue
+            t0, got_run = time.time(), got.setdefault(str(run_), {})
+            for exam in EXAMS:
+                if exam in got_run and f"{run_}|{exam}" in done["base"]:
+                    continue
+                Xtr, ytr, te = sample(run_, exam)
+                plain = [c for c in Xtr.columns if not c.startswith("idea_")]
+                if f"{run_}|{exam}" not in done["base"]:          # the model now: trained once per sample, reused for every idea
+                    done["base"][f"{run_}|{exam}"] = score(Xtr, ytr, te, plain)
+                got_run[exam] = score(Xtr, ytr, te, plain + cols_of[n])
+                p.write_text(json.dumps(done))
+            d = {e: got_run[e][0] - done["base"][f"{run_}|{e}"][0] for e in EXAMS}
+            print(f"   run {run_ + 1} of {runs}: 2025 {d['2025']:+.2f} points · 2026 {d['2026']:+.2f} points   ({(time.time() - t0) / 60:.0f} min)", flush=True)
+            ks = [k for k in got if k.isdigit()]
+            if len(ks) >= 3 and len(ks) < runs and all(got[k][e][0] <= done["base"][f"{k}|{e}"][0] for k in ks for e in EXAMS):
+                got["stopped"] = "worse in every run so far"       # no point spending hours on it
+                p.write_text(json.dumps(done))
+                print("   stopped early: worse than the model now in every run on both years", flush=True)
+                break
+        ks = [k for k in got if k.isdigit()]
+        d25 = np.array([got[k]["2025"][0] - done["base"][f"{k}|2025"][0] for k in ks])
+        d26 = np.array([got[k]["2026"][0] - done["base"][f"{k}|2026"][0] for k in ks])
+        print(f"   → {n}: {_verdict(d25, d26)} · 2025 {d25.mean():+.2f} points · 2026 {d26.mean():+.2f} points", flush=True)
+
+
+def _stopped(done: dict, n: str) -> bool:
+    return bool(done.get("ideas", {}).get(n, {}).get("stopped"))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--board", action="store_true", help="only show the scoreboard")
+    ap.add_argument("--only", choices=["crypto", "gold", "forex"], help="one kind of market")
+    ap.add_argument("--ideas", nargs="*", help="only these ideas (default: all)")
+    ap.add_argument("--group", choices=list(GROUPS), default="long", help="long = 1h and 3h (default), short = 5m to 30m")
+    ap.add_argument("--runs", type=int, default=6, help="training runs per idea (default 6)")
+    ap.add_argument("--rows", type=int, default=60000, help="learning examples per market × look-ahead")
+    ap.add_argument("--list", action="store_true", help="show the ideas on the list")
+    a = ap.parse_args()
+    if a.list:
+        for n, (what, _) in IDEAS.items():
+            print(f"   {n:<18}{what}")
+        raise SystemExit(0)
+    if a.board:
+        board(a.group, a.rows)
+        raise SystemExit(0)
+    bad = [n for n in (a.ideas or []) if n not in IDEAS]
+    if bad:
+        raise SystemExit(f"Not on the list: {', '.join(bad)}. See  python -m research.idea_lab --list")
+    mk = [m for m in MARKETS if (store.PRICES / f"{m}_5m.parquet").exists()]
+    if not mk:
+        raise SystemExit("No price history here. Run  python download_history.py  first.")
+    kinds = [k for k in ("gold", "forex", "crypto") if any(MARKETS[c].kind == k for c in mk) and a.only in (None, k)]
+    print(f"🧪 IDEA LAB · {len(a.ideas or IDEAS)} ideas · {', '.join(kinds)} · candles {', '.join(GROUPS[a.group][0])} · {a.runs} runs each", flush=True)
+    for kind in kinds:
+        lab([c for c in mk if MARKETS[c].kind == kind], kind, a.group, a.ideas or list(IDEAS), a.runs, a.rows)
+    board(a.group, a.rows)
