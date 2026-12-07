@@ -1,0 +1,38 @@
+# Idea lab log
+
+Every idea tried for the up / down model, newest day first. An idea is tested against the model the app uses now
+(support / resistance + candle patterns) on two unseen years, 2025 and 2026, several training runs each.
+**✅ helps** = better in most runs on BOTH years. Nothing here changes the app's model: Rahul decides.
+
+How to run on the Mac (tests only what is new, gold + forex + crypto):
+
+    git pull
+    python -m research.idea_lab
+    python -m research.idea_lab --board
+
+## Already tried (do not test again)
+
+session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, candle_streak, candle_shape, price_gap,
+breakout_20, bollinger, chart_12, chart_new_8
+
+## Day 1 · first 13 ideas · 1h and 3h candles · run on the Mac, 6 runs each
+
+Points better (+) or worse (−) than the model now, when it is at least 55% sure.
+
+| Idea | Crypto 2025 / 2026 | Gold 2025 / 2026 | Forex 2025 / 2026 |
+|---|---|---|---|
+| bollinger | ✅ +0.52 / +2.59 | +1.56 / −2.78 | −0.11 / −2.18 |
+| yesterday_levels | ✅ +0.39 / +2.43 | ❌ −1.37 / −2.64 | +0.65 / +1.91 |
+| breakout_20 | ✅ +0.55 / +1.70 | −2.19 / −0.18 | −0.83 / −0.59 |
+| candle_streak | ✅ +0.27 / +1.60 | ❌ −2.57 / −1.55 | +0.39 / +0.69 |
+| candle_shape | ✅ +0.90 / +0.31 | +0.96 / −0.19 | +0.83 / +0.12 |
+| trend_averages | +0.10 / +1.80 | −0.73 / −1.33 | +3.42 / −0.76 |
+| rsi | +0.47 / +0.96 | ❌ −3.28 / −3.27 | +0.74 / +0.08 |
+| price_gap | +0.20 / +0.79 | ❌ −1.11 / −1.93 | −0.50 / −0.47 |
+| volume_spike | −0.22 / +0.21 | +2.39 / −0.46 | +0.40 / +2.42 |
+| chart_new_8 | −0.46 / +0.28 | −1.23 / +0.95 | +0.79 / −0.20 |
+| chart_12 | ❌ −0.33 / −0.62 | ❌ −0.60 / −0.71 | +0.44 / −0.41 |
+| session | −1.20 / −0.16 | +0.80 / +0.63 | +2.63 / +1.14 |
+| round_numbers | −0.90 / −0.55 | +1.34 / −2.46 | +0.64 / +0.17 |
+
+Passed: five on crypto, none on gold, none on forex. Not yet tested: the five crypto winners together.
