@@ -13,7 +13,7 @@ How to run on the Mac (tests only what is new, gold + forex + crypto):
 ## Already tried (do not test again)
 
 session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, candle_streak, candle_shape, price_gap,
-breakout_20, bollinger, chart_12, chart_new_8
+breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5
 
 ## Day 1 · first 13 ideas · 1h and 3h candles · run on the Mac, 6 runs each
 
@@ -35,4 +35,11 @@ Points better (+) or worse (−) than the model now, when it is at least 55% sur
 | session | −1.20 / −0.16 | +0.80 / +0.63 | +2.63 / +1.14 |
 | round_numbers | −0.90 / −0.55 | +1.34 / −2.46 | +0.64 / +0.17 |
 
-Passed: five on crypto, none on gold, none on forex. Not yet tested: the five crypto winners together.
+Passed: five on crypto, none on gold, none on forex.
+
+### The five crypto winners together · crypto · 12 runs (Mac)
+
+`crypto_winners_5` (bollinger + yesterday_levels + breakout_20 + candle_streak + candle_shape, 25 inputs):
+2025 **+0.42** points (better in 8 of 12 runs) · 2026 **+1.08** points (better in 10 of 12 runs) → ➖ just short of
+the rule (needs 9 of 12 on both years). Together they give much less than the single results suggested (+2.6 for
+bollinger alone on 2026), so part of the single gains was luck. Small gain, not put into the app's model.
