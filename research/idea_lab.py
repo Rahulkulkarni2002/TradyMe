@@ -166,6 +166,47 @@ def _chart8(df, V):
     return more_patterns.inputs(df)
 
 
+@idea("liquidity_sweep", "stop hunt: a wick pokes past the last 20 candles' high / low and the candle closes back inside")
+def _sweep(df, V):
+    a = _atr(df)
+    hi, lo = df["high"].rolling(20).max().shift(1), df["low"].rolling(20).min().shift(1)
+    up = ((df["high"] > hi) & (df["close"] < hi)).astype(float)          # swept the highs, closed back under → bearish
+    dn = ((df["low"] < lo) & (df["close"] > lo)).astype(float)           # swept the lows, closed back above → bullish
+    return pd.DataFrame({"sweep_high": up.rolling(3).max(), "sweep_low": dn.rolling(3).max(),
+                         "sweep_high_depth": (up * (df["high"] - hi) / a).clip(0, 10).rolling(3).max(),
+                         "sweep_low_depth": (dn * (lo - df["low"]) / a).clip(0, 10).rolling(3).max()}, index=df.index)
+
+
+@idea("macd", "MACD: fast average minus slow average, its signal line and histogram")
+def _macd(df, V):
+    c, a = df["close"], _atr(df)
+    line = c.ewm(span=12).mean() - c.ewm(span=26).mean()
+    hist = line - line.ewm(span=9).mean()
+    return pd.DataFrame({"macd_line": (line / a).clip(-20, 20), "macd_hist": (hist / a).clip(-10, 10), "macd_hist_turn": (hist.diff(3) / a).clip(-10, 10),
+                         "macd_cross": np.sign(hist) - np.sign(hist.shift(1))}, index=df.index)
+
+
+@idea("vwap_distance", "distance from VWAP (the average price paid today, weighted by volume)")
+def _vwap(df, V):
+    a = _atr(df)
+    vol = df["volume"] if "volume" in df and (df["volume"] > 0).any() else pd.Series(1.0, index=df.index)
+    tp, day = (df["high"] + df["low"] + df["close"]) / 3, df.index.normalize()
+    today = (tp * vol).groupby(day).cumsum() / vol.groupby(day).cumsum().replace(0, np.nan)
+    roll = (tp * vol).rolling(50).sum() / vol.rolling(50).sum().replace(0, np.nan)
+    return pd.DataFrame({"vwap_today": ((df["close"] - today) / a).clip(-20, 20), "vwap_50": ((df["close"] - roll) / a).clip(-20, 20),
+                         "vwap_cross": np.sign(df["close"] - today) - np.sign(df["close"].shift(1) - today.shift(1))}, index=df.index)
+
+
+@idea("narrow_range", "NR7 / NR4 (the smallest candle of the last 7 / 4) and inside bars: quiet before a move")
+def _narrow(df, V):
+    rng = df["high"] - df["low"]
+    nr7, nr4 = (rng <= rng.rolling(7).min()).astype(float), (rng <= rng.rolling(4).min()).astype(float)
+    inside = ((df["high"] <= df["high"].shift(1)) & (df["low"] >= df["low"].shift(1))).astype(float)
+    place = ((df["close"] - df["low"]) / rng.replace(0, np.nan) - 0.5) * 2          # −1 closed at the low … +1 at the high
+    return pd.DataFrame({"nr7": nr7, "nr4": nr4, "inside_bar": inside, "nr7_close_side": nr7 * place, "inside_close_side": inside * place,
+                         "quiet_5": nr7.rolling(5).sum()}, index=df.index)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
