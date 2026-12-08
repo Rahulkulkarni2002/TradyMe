@@ -46,7 +46,13 @@ Round 2 (the winners together, 12 runs, Mac):
 - **Forex:** only one input passed round 1, nothing to combine.
 
 Caution: the 24 were picked using 2025 and 2026, so round 2 on the same years flatters them a little. An
-independent check on the cloud's separate crypto data is running. Not in the app's model until Rahul decides.
+independent check on the cloud's separate crypto data was run:
+
+- **Cloud check, 23 of the 24 together (no fear & greed data there): ❌ −0.49 on 2025, −1.30 on 2026, worse in all
+  3 runs, stopped early.** On the cloud the two-input model already scores 53.4% / 53.7%; with the 23 inputs it
+  drops to about 52.9% / 52.4%, which is about where the Mac lands WITH them (54.0% / 52.7%). So the gain did not
+  repeat on different crypto data. The two computers hold different crypto history; that has to be understood first.
+  Not in the app's model.
 
 ## Day 2 · 2026-12-07 · four ideas found online · crypto, 1h and 3h, 6 runs (cloud)
 
