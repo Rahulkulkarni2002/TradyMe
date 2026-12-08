@@ -219,6 +219,54 @@ def _fg_yesterday(df, V):
     return pd.DataFrame({"fg_yday": daily.reindex(day).to_numpy(), "fg_yday_chg7": (daily - daily.shift(7)).reindex(day).to_numpy()}, index=df.index)
 
 
+def _per_day(df) -> int:
+    step = (df.index[1] - df.index[0]).total_seconds() if len(df) > 1 else 3600
+    return max(1, int(round(86400 / step)))
+
+
+@idea("multi_day_momentum", "the bigger trend: price change over the last 3, 7, 14 and 30 days, and distance from the 30-day high / low")
+def _days_momentum(df, V):
+    c, d = np.log(df["close"]), _per_day(df)
+    out = {f"mom_{n}d": (c - c.shift(n * d)).clip(-1, 1) for n in (3, 7, 14, 30)}
+    hi, lo = df["high"].rolling(30 * d).max(), df["low"].rolling(30 * d).min()
+    out["place_30d"] = ((df["close"] - lo) / (hi - lo).replace(0, np.nan)).clip(0, 1)
+    return pd.DataFrame(out, index=df.index)
+
+
+@idea("realized_variance", "how wild the last day / week was, split into up-moves and down-moves, and the biggest single jump")
+def _variance(df, V):
+    r, d = np.log(df["close"]).diff(), _per_day(df)
+    up, dn = (r.clip(lower=0) ** 2), (r.clip(upper=0) ** 2)
+    v1, v7 = (r ** 2).rolling(d).sum(), (r ** 2).rolling(7 * d).sum()
+    return pd.DataFrame({"var_1d_vs_7d": (v1 * 7 / v7.replace(0, np.nan)).clip(0, 20),
+                         "var_up_share_1d": (up.rolling(d).sum() / v1.replace(0, np.nan)), "var_up_share_7d": (up.rolling(7 * d).sum() / v7.replace(0, np.nan)),
+                         "jump_1d": (r.abs().rolling(d).max() / np.sqrt(v1.replace(0, np.nan) / d)).clip(0, 20),
+                         "var_7d_level": np.log(v7.replace(0, np.nan)) - np.log(v7.replace(0, np.nan)).rolling(30 * d).mean()}, index=df.index)
+
+
+@idea("futures_positions", "crypto futures: open interest, long / short ratios and the funding rate (what leveraged traders are doing)")
+def _futures(df, V):
+    from . import futures_features as ff
+    from .flow import tf_seconds
+    code, tf = CUR.get("code"), CUR.get("tf")
+    try:
+        f5 = ff.five_minute(code)
+    except Exception:
+        f5 = None
+    if f5 is None or not len(f5):
+        return pd.DataFrame(index=df.index)
+    return ff.for_candles(df.index, tf_seconds(tf), f5).set_axis(df.index).dropna(axis=1, how="all")
+
+
+@idea("buy_sell_pressure", "crypto: how much of the volume was aggressive buying against aggressive selling")
+def _pressure(df, V):
+    from . import flow
+    code, tf = CUR.get("code"), CUR.get("tf")
+    if not code or not (flow.FLOW / f"{code}_5m.parquet").exists():
+        return pd.DataFrame(index=df.index)
+    return flow.build(code, df, tf)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
@@ -326,7 +374,7 @@ def lab(codes: list[str], kind: str, group: str, names: list[str], runs: int, ro
     for tf in tfs:
         for code in codes:
             df, X, V, _ = prepare(code, tf, *MAIN[tf][:2], mtf=True)
-            CUR["X"] = X
+            CUR["X"], CUR["code"], CUR["tf"] = X, code, tf
             parts = [simple_inputs(df, V)]
             for n in todo:
                 F = IDEAS[n][1](df, V).reindex(V.index).astype("float32").add_prefix(f"idea_{n}__")
