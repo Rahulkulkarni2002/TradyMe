@@ -15,6 +15,19 @@ How to run on the Mac (tests only what is new, gold + forex + crypto):
 session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, candle_streak, candle_shape, price_gap,
 breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range
 
+## Rahul's plan, round 1 · every input of the old model, one at a time, on top of the two inputs · Mac, 6 runs
+
+About 110 inputs per market. By pure luck about 1 in 100 would pass, so one or two passes mean nothing.
+
+- **Crypto: 24 passed** (far more than luck). Best: fear_greed_chg7 (+1.13 / +3.88), heikin_ashi (+1.00 / +2.30),
+  bb_pos (+0.88 / +2.22), ret_16 (+0.84 / +2.04), slope_ema50, rsi_50, williams_r, regression_slope, roc_12, macd_hist,
+  rsi_6, ret_8, dist_day_high, slope_ema9, x4_ret4, ret_2, day_pos, macd_signal, dist_ema50, asian_range_london,
+  ema_21_50, prev_day_break, supertrend, x4_slope21. Mostly momentum / trend, plus the fear & greed change.
+- **Gold: 3 passed** (ret_16 +1.61 / +1.18, x4_ret4 +1.10 / +0.17, vol_regime +0.27 / +0.49): close to luck level.
+- **Forex: 1 passed** (dist_ema200 +1.57 / +1.05): luck level.
+
+Round 2 (the winners together, 12 runs): to be run with `python -m research.idea_lab --old-winners`.
+
 ## Day 2 · 2026-12-07 · four ideas found online · crypto, 1h and 3h, 6 runs (cloud)
 
 | Idea | Where from | Crypto 2025 | Crypto 2026 | Result |
