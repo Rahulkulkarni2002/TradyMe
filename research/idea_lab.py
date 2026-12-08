@@ -455,6 +455,8 @@ if __name__ == "__main__":
     ap.add_argument("--rows", type=int, default=60000, help="learning examples per market × look-ahead")
     ap.add_argument("--list", action="store_true", help="show the ideas on the list")
     ap.add_argument("--old", action="store_true", help="ROUND 1: every input of the old model, one by one, on top of the two inputs")
+    ap.add_argument("--combo", nargs="+", help="test these ideas TOGETHER as one (old inputs without the old_ prefix are fine)")
+    ap.add_argument("--combo-name", default="combo", help="name for the --combo on the scoreboard")
     ap.add_argument("--old-winners", action="store_true", help="ROUND 2: only the old inputs that passed round 1, all together")
     a = ap.parse_args()
     mk = [m for m in MARKETS if (store.PRICES / f"{m}_5m.parquet").exists()]
@@ -472,6 +474,18 @@ if __name__ == "__main__":
     if not mk:
         raise SystemExit("No price history here. Run  python download_history.py  first.")
     kinds = [k for k in ("gold", "forex", "crypto") if any(MARKETS[c].kind == k for c in mk) and a.only in (None, k)]
+    if a.combo:
+        old = old or register_old(mk[0])
+        parts = [n if n in IDEAS else f"old_{n}" for n in a.combo]
+        missing = [n for n in parts if n not in IDEAS]
+        if missing:
+            print(f"   not available on this computer, left out: {', '.join(missing)}", flush=True)
+        parts = [n for n in parts if n in IDEAS]
+        name = f"old_combo_{a.combo_name}"
+        IDEAS[name] = (f"{len(parts)} inputs together: {', '.join(parts)}", lambda df, V, parts=tuple(parts): pd.concat([IDEAS[w][1](df, V) for w in parts], axis=1))
+        for kind in kinds:
+            lab([c for c in mk if MARKETS[c].kind == kind], kind, a.group, [name], max(a.runs, 12), a.rows)
+        raise SystemExit(0)
     if a.old_winners:                                       # round 2: the winners of round 1 together, per kind of market
         for kind in kinds:
             win = winners(kind, a.group, a.rows)
