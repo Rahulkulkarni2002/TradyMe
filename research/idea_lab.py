@@ -212,6 +212,46 @@ def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
 
 
+# ───────────── the OLD model's inputs, one by one (python -m research.idea_lab --old) ─────────────
+
+CUR: dict = {}                                             # the full input table of the market being prepared
+
+
+def register_old(code: str) -> list[str]:
+    """Every input the OLD 123-input model had that the simple model does not use becomes its own idea: old_<name>."""
+    df, X, V, _ = prepare(code, "3h", *MAIN["3h"][:2], mtf=True)
+    have = set(simple_inputs(df, V).columns)
+    names = []
+    for c in [c for c in list(X.columns) + list(V.columns) if c not in have]:
+        if f"old_{c}" in IDEAS:
+            continue
+
+        def one(df, V, c=c):
+            X = CUR.get("X")
+            return X[[c]] if X is not None and c in X else V[[c]] if c in V else pd.DataFrame(index=df.index)
+        IDEAS[f"old_{c}"] = (f"old model input: {c}", one)
+        names.append(f"old_{c}")
+    return names
+
+
+def winners(kind: str, group: str, rows: int) -> list[str]:
+    """The old inputs that passed (better in most runs on both years) for this kind of market."""
+    p = _file(kind, group, rows)
+    done = json.loads(p.read_text()) if p.exists() else {}
+    out = []
+    for n in IDEAS:
+        d = _diffs(done, n) if n.startswith("old_") and not n.startswith("old_winners") else None
+        if d and _verdict(d["2025"], d["2026"]).startswith("✅"):
+            out.append(n)
+    return out
+
+
+def _diffs(done: dict, name: str):
+    r = done.get("ideas", {}).get(name, {})
+    runs = [k for k in sorted((k for k in r if k.isdigit()), key=int) if all(e in r[k] and f"{k}|{e}" in done.get("base", {}) for e in EXAMS)]
+    return {e: np.array([r[k][e][0] - done["base"][f"{k}|{e}"][0] for k in runs]) for e in EXAMS} if runs else None
+
+
 # ───────────────────────────── the tester ─────────────────────────────
 
 def _file(kind: str, group: str, rows: int = 60000):
@@ -230,7 +270,7 @@ def _verdict(d25: np.ndarray, d26: np.ndarray) -> str:
     return "➖ no real difference"
 
 
-def board(group: str = "long", rows: int = 60000) -> None:
+def board(group: str = "long", rows: int = 60000, prefix: str = "") -> None:
     found = False
     for kind in ("crypto", "gold", "forex"):
         p = _file(kind, group, rows)
@@ -239,21 +279,21 @@ def board(group: str = "long", rows: int = 60000) -> None:
         done = json.loads(p.read_text())
         table = []
         for name in IDEAS:
-            r = done.get("ideas", {}).get(name, {})
-            runs = [k for k in sorted((k for k in r if k.isdigit()), key=int) if all(e in r[k] and f"{k}|{e}" in done.get("base", {}) for e in EXAMS)]
-            if not runs:
+            if name.startswith("old_") != bool(prefix):          # the old inputs have their own scoreboard (--old)
                 continue
-            d = {e: np.array([r[k][e][0] - done["base"][f"{k}|{e}"][0] for k in runs]) for e in EXAMS}
-            table.append((d["2025"].mean() + d["2026"].mean(), name, d, len(runs)))
+            d = _diffs(done, name)
+            if d is None:
+                continue
+            table.append((d["2025"].mean() + d["2026"].mean(), name, d, len(d["2025"])))
         if not table:
             continue
         found = True
         b = {e: np.mean([v[0] for k, v in done["base"].items() if k.endswith("|" + e)]) for e in EXAMS}
         print(f"\n🏆 SCOREBOARD · {kind.upper()} · {', '.join(GROUPS[group][0])} · the model now: {b['2025']:.1f}% on 2025, {b['2026']:.1f}% on 2026")
-        print(f"   {'idea':<18}{'result':<24}{'2025 (points, runs better)':<30}{'2026 (points, runs better)':<30}")
+        print(f"   {'idea':<28}{'result':<24}{'2025 (points, runs better)':<30}{'2026 (points, runs better)':<30}")
         for _, name, d, n in sorted(table, key=lambda x: -x[0]):
             cell = lambda e: f"{d[e].mean():+.2f}   {int((d[e] > 0).sum())} of {n}".ljust(30)
-            print(f"   {name:<18}{_verdict(d['2025'], d['2026']):<24}{cell('2025')}{cell('2026')}")
+            print(f"   {name:<28}{_verdict(d['2025'], d['2026']):<24}{cell('2025')}{cell('2026')}")
     if not found:
         print("Nothing tested yet. Start with:  python -m research.idea_lab")
     else:
@@ -274,6 +314,7 @@ def lab(codes: list[str], kind: str, group: str, names: list[str], runs: int, ro
     for tf in tfs:
         for code in codes:
             df, X, V, _ = prepare(code, tf, *MAIN[tf][:2], mtf=True)
+            CUR["X"] = X
             parts = [simple_inputs(df, V)]
             for n in todo:
                 F = IDEAS[n][1](df, V).reindex(V.index).astype("float32").add_prefix(f"idea_{n}__")
@@ -353,22 +394,39 @@ if __name__ == "__main__":
     ap.add_argument("--runs", type=int, default=6, help="training runs per idea (default 6)")
     ap.add_argument("--rows", type=int, default=60000, help="learning examples per market × look-ahead")
     ap.add_argument("--list", action="store_true", help="show the ideas on the list")
+    ap.add_argument("--old", action="store_true", help="ROUND 1: every input of the old model, one by one, on top of the two inputs")
+    ap.add_argument("--old-winners", action="store_true", help="ROUND 2: only the old inputs that passed round 1, all together")
     a = ap.parse_args()
+    mk = [m for m in MARKETS if (store.PRICES / f"{m}_5m.parquet").exists()]
+    old = register_old(mk[0]) if (a.old or a.old_winners) and mk else []
     if a.list:
         for n, (what, _) in IDEAS.items():
-            print(f"   {n:<18}{what}")
+            print(f"   {n:<28}{what}")
         raise SystemExit(0)
     if a.board:
-        board(a.group, a.rows)
+        board(a.group, a.rows, "old_" if old else "")
         raise SystemExit(0)
     bad = [n for n in (a.ideas or []) if n not in IDEAS]
     if bad:
         raise SystemExit(f"Not on the list: {', '.join(bad)}. See  python -m research.idea_lab --list")
-    mk = [m for m in MARKETS if (store.PRICES / f"{m}_5m.parquet").exists()]
     if not mk:
         raise SystemExit("No price history here. Run  python download_history.py  first.")
     kinds = [k for k in ("gold", "forex", "crypto") if any(MARKETS[c].kind == k for c in mk) and a.only in (None, k)]
-    print(f"🧪 IDEA LAB · {len(a.ideas or IDEAS)} ideas · {', '.join(kinds)} · candles {', '.join(GROUPS[a.group][0])} · {a.runs} runs each", flush=True)
+    if a.old_winners:                                       # round 2: the winners of round 1 together, per kind of market
+        for kind in kinds:
+            win = winners(kind, a.group, a.rows)
+            print(f"\n🥇 ROUND 2 · {kind.upper()} · {len(win)} old inputs passed round 1: {', '.join(w[4:] for w in win) or 'none'}", flush=True)
+            if len(win) < 2:
+                print("   fewer than two passed, so there is nothing to combine", flush=True)
+                continue
+            name = f"old_winners_{kind}"
+            IDEAS[name] = (f"the {len(win)} old inputs that passed round 1 on {kind}, together",
+                           lambda df, V, win=tuple(win): pd.concat([IDEAS[w][1](df, V) for w in win], axis=1))
+            lab([c for c in mk if MARKETS[c].kind == kind], kind, a.group, [name], max(a.runs, 12), a.rows)
+        board(a.group, a.rows, "old_")
+        raise SystemExit(0)
+    names = a.ideas or (old if a.old else [n for n in IDEAS if not n.startswith("old_")])
+    print(f"🧪 IDEA LAB · {len(names)} ideas · {', '.join(kinds)} · candles {', '.join(GROUPS[a.group][0])} · {a.runs} runs each", flush=True)
     for kind in kinds:
-        lab([c for c in mk if MARKETS[c].kind == kind], kind, a.group, a.ideas or list(IDEAS), a.runs, a.rows)
-    board(a.group, a.rows)
+        lab([c for c in mk if MARKETS[c].kind == kind], kind, a.group, names, a.runs, a.rows)
+    board(a.group, a.rows, "old_" if a.old else "")
