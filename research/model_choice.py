@@ -1,0 +1,142 @@
+"""Is the KIND of model wrong? Is sharing one model wrong?   (only a test: changes nothing in the app)
+
+    python -m research.model_choice                 both tests, every kind of market that has history here
+    python -m research.model_choice --only gold     one kind of market (crypto / gold / forex)
+    python -m research.model_choice --test kinds    only test A        --test split   only test B
+
+Same inputs every time (support / resistance + candle patterns), same learning examples, two unseen years
+(learn up to 2024 → test 2025, learn up to 2025 → test 2026), several runs.
+
+  A · KIND OF MODEL: gradient boosting (now) against logistic regression, random forest, extra trees, neural network.
+  B · HOW MUCH IS SHARED: one model per kind of market (now) against one per market, one per candle size, and one
+      per market AND candle size (the most separate).
+
+It saves after every step; if it stops, run the same command again.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+from engine.markets import MARKETS
+from . import labels, store
+from .league import RESULTS
+from .pooled import MAIN
+from .simple_model import GROUPS, simple_inputs
+from .strategy_league import HOLDOUT_START, new_model, prepare
+from .universal import GAP, T25, targets, with_extra
+
+EXAMS = {"2025": (T25, HOLDOUT_START), "2026": (HOLDOUT_START, None)}
+NOW = "gradient boosting (now)"
+KINDS = {
+    NOW: new_model,
+    "logistic regression": lambda: make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(C=0.1, max_iter=300)),
+    "random forest": lambda: make_pipeline(SimpleImputer(strategy="median"), RandomForestClassifier(200, min_samples_leaf=50, max_samples=0.3, n_jobs=-1, random_state=0)),
+    "extra trees": lambda: make_pipeline(SimpleImputer(strategy="median"), ExtraTreesClassifier(200, min_samples_leaf=50, max_samples=0.3, bootstrap=True, n_jobs=-1, random_state=0)),
+    "neural network": lambda: make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
+                                            MLPClassifier((64, 32), alpha=1e-3, early_stopping=True, max_iter=60, random_state=0)),
+}
+SHARED = "one per kind of market (now)"
+SPLITS = {SHARED: lambda tf, code: "all", "one per market": lambda tf, code: code, "one per candle size": lambda tf, code: tf,
+          "one per market and candle size": lambda tf, code: f"{code}_{tf}"}
+
+
+def _count(pr, y):
+    sure = np.abs(pr - 0.5) >= 0.05
+    return [int((((pr >= 0.5) == (y == 1)) & sure).sum()), int(sure.sum()), int(((pr >= 0.5) == (y == 1)).sum()), len(y)]
+
+
+def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: int) -> None:
+    tfs = GROUPS[group][0]
+    prog = RESULTS / "progress" / f"model_choice_{kind}_{group}_{rows}.json"
+    prog.parent.mkdir(parents=True, exist_ok=True)
+    done = json.loads(prog.read_text()) if prog.exists() else {}
+    tests = [(t, names) for t, names in (("kinds", list(KINDS)), ("split", list(SPLITS))) if which in ("both", t)]
+    need = [f"{t}|{n}|{r}|{e}" for t, names in tests for n in names for r in range(runs) for e in EXAMS]
+    if any(k not in done for k in need):
+        data = []
+        for tf in tfs:
+            for code in codes:
+                df, X, V, _ = prepare(code, tf, *MAIN[tf][:2], mtf=True)
+                M = simple_inputs(df, V)
+                for tag, (Hn, barrier) in targets(tf).items():
+                    y = labels.triple_barrier(df, Hn, barrier)["label"].reindex(M.index)
+                    data.append((tf, code, Hn, barrier, M, y))
+            print(f"   {tf}: inputs ready", flush=True)
+        for r in range(runs):
+            for exam, (a, b) in EXAMS.items():
+                if all(f"{t}|{n}|{r}|{exam}" in done for t, names in tests for n in names):
+                    continue
+                rng = np.random.default_rng(700 + 10 * r + (exam == "2026"))
+                parts = []                                   # (tf, code, Xtr, ytr, Xte, yte)
+                for tf, code, Hn, barrier, M, y in data:
+                    known = y.notna().to_numpy()
+                    ok = np.flatnonzero(known & (M.index < a - GAP))
+                    pick = np.sort(rng.choice(ok, min(rows, int(0.7 * len(ok))), replace=False))
+                    m = known & (M.index >= a) & ((M.index < b - GAP) if b is not None else True)
+                    parts.append((tf, code, with_extra(M.iloc[pick], tf, kind, Hn, barrier), y.iloc[pick].astype(int).to_numpy(),
+                                  with_extra(M[m], tf, kind, Hn, barrier), y[m].astype(int).to_numpy()))
+
+                def score(make, key_of):
+                    tot = np.zeros(4, dtype=int)
+                    for g in sorted({key_of(p[0], p[1]) for p in parts}):
+                        mine = [p for p in parts if key_of(p[0], p[1]) == g]
+                        Xtr = pd.concat([p[2] for p in mine], ignore_index=True).astype("float32")
+                        model = make().fit(Xtr, np.concatenate([p[3] for p in mine]))
+                        for p in mine:
+                            if len(p[5]):
+                                tot += _count(model.predict_proba(p[4][Xtr.columns].astype("float32"))[:, 1], p[5])
+                    return [int(v) for v in tot]
+
+                for t, names in tests:
+                    for n in names:
+                        k = f"{t}|{n}|{r}|{exam}"
+                        if k in done:
+                            continue
+                        if t == "split" and n == SHARED and f"kinds|{NOW}|{r}|{exam}" in done:
+                            done[k] = done[f"kinds|{NOW}|{r}|{exam}"]          # the very same model: no need to train it twice
+                        else:
+                            done[k] = score(KINDS[n] if t == "kinds" else new_model, SPLITS[SHARED] if t == "kinds" else SPLITS[n])
+                        prog.write_text(json.dumps(done))
+                print(f"   … run {r + 1} of {runs}, exam {exam} done", flush=True)
+    for t, names in tests:
+        base = NOW if t == "kinds" else SHARED
+        title = "A · WHICH KIND OF MODEL" if t == "kinds" else "B · HOW MUCH IS SHARED"
+        print(f"\n🧠 {title} · {kind.upper()} · {', '.join(codes)} · {', '.join(tfs)} · right when ≥ 55% sure · {runs} runs")
+        print(f"   {'':<34}{'2025':<26}{'2026':<26}{'better than now (runs)':<34}confident calls in 2026")
+        acc = lambda n, r, e: (lambda v: v[0] / v[1] * 100 if v[1] else 50.0)(done[f"{t}|{n}|{r}|{e}"])
+        for n in names:
+            cells, wins = "", []
+            for e in EXAMS:
+                g = np.array([acc(n, r, e) for r in range(runs)])
+                cells += f"{g.mean():.1f}%  ({g.min():.1f} – {g.max():.1f})".ljust(26)
+                wins.append(int(sum(acc(n, r, e) > acc(base, r, e) for r in range(runs))))
+            n26 = int(np.mean([done[f"{t}|{n}|{r}|2026"][1] for r in range(runs)]))
+            w = "—" if n == base else f"2025: {wins[0]} of {runs} · 2026: {wins[1]} of {runs}"
+            print(f"   {n:<34}{cells}{w:<34}{n26:,}")
+    print("\n   average (lowest – highest). A change is only real if it is better in most runs on BOTH years.", flush=True)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--only", choices=["crypto", "gold", "forex"], help="one kind of market")
+    ap.add_argument("--test", choices=["both", "kinds", "split"], default="both")
+    ap.add_argument("--group", choices=list(GROUPS), default="long", help="long = 1h and 3h (default), short = 5m to 30m")
+    ap.add_argument("--runs", type=int, default=4)
+    ap.add_argument("--rows", type=int, default=20000, help="learning examples per market × candle size × look-ahead")
+    a = ap.parse_args()
+    mk = [m for m in MARKETS if (store.PRICES / f"{m}_5m.parquet").exists()]
+    if not mk:
+        raise SystemExit("No price history here. Run  python download_history.py  first.")
+    for kind in [k for k in ("gold", "forex", "crypto") if any(MARKETS[c].kind == k for c in mk) and a.only in (None, k)]:
+        print(f"\n🧠 MODEL CHOICE · {kind.upper()}", flush=True)
+        run([c for c in mk if MARKETS[c].kind == kind], kind, a.group, a.test, a.runs, a.rows)
