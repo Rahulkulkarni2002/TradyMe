@@ -13,7 +13,19 @@ How to run on the Mac (tests only what is new, gold + forex + crypto):
 ## Already tried (do not test again)
 
 session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, candle_streak, candle_shape, price_gap,
-breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range
+breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range, multi_day_momentum, realized_variance, futures_positions,
+buy_sell_pressure, and every input of the old model (see round 1)
+
+## Day 3 · 2026-12-08 · four ideas · crypto, 1h and 3h, 6 runs (cloud)
+
+| Idea | Where from | Crypto 2025 | Crypto 2026 | Result |
+|---|---|---|---|---|
+| buy_sell_pressure | taker-buy share of volume (arXiv 2411.06327 on flows) | +1.52 (5 of 6) | −0.45 (2 of 6) | no real difference (good 2025 only) |
+| realized_variance | Lee and Wang, JFQA 2024 | −0.27 (2 of 6) | −0.43 (2 of 6) | no real difference |
+| multi_day_momentum | crypto trend factor literature | −0.26 (0 of 3) | −0.59 (0 of 3) | worse, stopped early |
+| futures_positions | open interest, long/short ratios, funding | −1.15 (0 of 3) | −0.63 (0 of 3) | worse, stopped early |
+
+None passed on crypto on the cloud data (where the two-input model already scores 53.7% on 2026).
 
 ## Rahul's plan, round 1 · every input of the old model, one at a time, on top of the two inputs · Mac, 6 runs
 
