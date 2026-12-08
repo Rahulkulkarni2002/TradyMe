@@ -38,7 +38,15 @@ About 110 inputs per market. By pure luck about 1 in 100 would pass, so one or t
 - **Gold: 3 passed** (ret_16 +1.61 / +1.18, x4_ret4 +1.10 / +0.17, vol_regime +0.27 / +0.49): close to luck level.
 - **Forex: 1 passed** (dist_ema200 +1.57 / +1.05): luck level.
 
-Round 2 (the winners together, 12 runs): to be run with `python -m research.idea_lab --old-winners`.
+Round 2 (the winners together, 12 runs, Mac):
+
+- **Crypto, 24 winners together: ✅ +1.15 on 2025, +2.20 on 2026, better in 12 of 12 runs on both years.**
+  Model 52.8% → about 54.0% on 2025, 50.5% → about 52.7% on 2026.
+- **Gold, 3 winners together:** +1.15 on 2025 (9 of 12), −0.61 on 2026 (4 of 12) → no real difference.
+- **Forex:** only one input passed round 1, nothing to combine.
+
+Caution: the 24 were picked using 2025 and 2026, so round 2 on the same years flatters them a little. An
+independent check on the cloud's separate crypto data is running. Not in the app's model until Rahul decides.
 
 ## Day 2 · 2026-12-07 · four ideas found online · crypto, 1h and 3h, 6 runs (cloud)
 
