@@ -207,6 +207,18 @@ def _narrow(df, V):
                          "quiet_5": nr7.rolling(5).sum()}, index=df.index)
 
 
+@idea("fear_greed_yesterday", "crypto fear & greed index, but only YESTERDAY's value and its 7-day change (a safe check that nothing leaks)")
+def _fg_yesterday(df, V):
+    f = store.NEWS / "fear_greed_daily.parquet"
+    if not f.exists():
+        return pd.DataFrame(index=df.index)
+    daily = pd.read_parquet(f)["fear_greed"]
+    daily.index = pd.to_datetime(daily.index, utc=True).normalize()
+    daily = daily[~daily.index.duplicated()].sort_index().shift(1)          # yesterday's number: certainly known all of today
+    day = df.index.normalize()
+    return pd.DataFrame({"fg_yday": daily.reindex(day).to_numpy(), "fg_yday_chg7": (daily - daily.shift(7)).reindex(day).to_numpy()}, index=df.index)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
