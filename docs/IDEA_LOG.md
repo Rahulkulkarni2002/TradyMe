@@ -14,7 +14,25 @@ How to run on the Mac (tests only what is new, gold + forex + crypto):
 
 session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, candle_streak, candle_shape, price_gap,
 breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range, multi_day_momentum, realized_variance, futures_positions,
-buy_sell_pressure, and every input of the old model (see round 1)
+buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, and every input of the old model (see round 1)
+
+## Day 4 · 2026-12-09 · four ideas · crypto, 1h and 3h, 6 runs (cloud)
+
+| Idea | Where from | Crypto 2025 | Crypto 2026 | Result |
+|---|---|---|---|---|
+| trend_or_chop | Kaufman efficiency ratio (LuxAlgo), choppiness index | +0.82 (5 of 6) | −0.60 (2 of 6) | no real difference (good 2025 only) |
+| pivot_points | classic floor pivots | −0.24 (2 of 6) | −0.72 (1 of 6) | no real difference |
+| market_structure | swing highs / lows, break of structure | −0.35 (2 of 6) | −1.23 (1 of 6) | no real difference |
+| order_block | "smart money" order blocks | −1.05 (0 of 6) | −0.61 (1 of 6) | worse |
+
+None passed on crypto.
+
+### History test (cloud, crypto, two-input model, 4 runs, 2026 exam to 9 Nov)
+
+Learning from everything (back to 2015): 53.2% / 52.4% · only since Sep 2017: **55.0% / 53.9%** · only since Jan 2020:
+53.9% / 51.4%. Dropping the pre-2017 candles helped on both years here. The Mac holds two extra early years of ETH
+and XRP (from 2015), which may be why its two-input crypto model is weaker; to be confirmed with
+`python -m research.history_test` on the Mac.
 
 ## Day 3 · 2026-12-08 · four ideas · crypto, 1h and 3h, 6 runs (cloud)
 
