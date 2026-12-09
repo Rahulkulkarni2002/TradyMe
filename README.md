@@ -18,7 +18,7 @@ went after similar past patterns, and lets you practise trades with paper money 
 
 | Feature | What you see |
 |---|---|
-| 🧠 **One prediction model** | A single machine-learning model (gradient boosting) for every market, candle size and look-ahead. It learns from about 10 years of candles (less for newer markets) and gives "up X% / down Y%" for the next few candles or hours. |
+| 🧠 **Prediction model** | A gradient-boosting model per kind of market (crypto, gold, forex). It looks at two things, support / resistance zones and well-known candle patterns, learns from about 10 years of candles (less for newer markets) and gives "up X% / down Y%" for the next few candles or hours. |
 | ▲▼ **Chart arrows** | Up/down arrows on the chart for every market and candle size. Big arrows with a % mean the model is sure. A live right/wrong score is shown on the chart. |
 | 🔮 **Look-alike forecast** | Finds the most similar moments in history and draws the range price moved in afterwards (likely band, wide band, middle path), compared against a random-walk baseline. |
 | 🎯 **Trade plan** | Stop-loss and 3 targets as prices, each with "how often this was reached before". |
@@ -44,17 +44,24 @@ went after similar past patterns, and lets you practise trades with paper money 
 Prediction accuracy is **not** trading profit: a model can be right more often than wrong and still lose money
 after costs.
 
-**Latest result (November 2026, crypto, unseen 2026 data):** most short-candle predictions are right 50–53% of
-the time; the model's confident longer-range predictions reach up to 56% on 1-hour candles and 57–60% on 3-hour
-candles. With fees and slippage included, these predictions have **not** made money
-as trades yet.
+**Latest result (December 2026, unseen 2026 data, 1-hour and 3-hour candles):** when the model is at least 55%
+sure, its up / down call is right about **52.5% of the time on crypto, 52% on gold and 53% on forex**. These are
+averages over 100 separate training runs per market, not one lucky run: single runs ranged from 48% to 58%, and
+crypto beat a coin flip in 99 of 100 runs. On 5 to 30 minute candles it is close to a coin flip. With fees and
+slippage included, these predictions have **not** made money as trades yet.
 
-**What the same model predicts well (December 2026):** asked "will the next 4 candles move more than usual?"
-instead of "up or down?", it is right about 70% of the time on unseen 2026 data (gold and crypto, 5-minute to
-1-hour candles), and 75–83% when it is very sure. So the pipeline is sound; direction is the hard part.
-Other findings: 82 of the 123 inputs (the strategy votes) could be removed with no loss, and futures data gave a
-small, repeatable gain in direction on 5 to 30 minute candles in two separate unseen years
-(`research/vol_test.py`, `research/vote_search.py`, `research/improve.py`).
+**What has been tried to improve it:** an automatic tester (`research/idea_lab.py`) adds one new input at a time
+to the model and scores it on two unseen years (2025 and 2026), several training runs each. More than 130 inputs
+have been through it so far: chart patterns, RSI, MACD, Bollinger bands, VWAP, futures positions, buy / sell
+pressure and every input of an earlier 123-input model. Most make no real difference. A group of 24 momentum
+inputs improved crypto on one copy of the price history and not on another, so it was not adopted. Five different
+kinds of model (gradient boosting, random forest, extra trees, logistic regression, a neural network) all land in
+the same 50–54% range. Every result is logged in [`docs/IDEA_LOG.md`](docs/IDEA_LOG.md).
+
+**What the same pipeline predicts well:** asked "will the next 4 candles move more than usual?" instead of
+"up or down?", a model is right about 70% of the time on unseen 2026 data, and about 80% when it is very sure
+(`research/size_model.py`). So the pipeline is sound; direction is the hard part.
+
 Numbers change as testing continues; run the scripts in `research/` to measure them yourself.
 
 ---
@@ -133,11 +140,11 @@ If a key leaks, delete it in the Alpaca dashboard and generate a new one.
 
 ## 🧠 How a prediction is made
 
-1. **Features:** for each candle, a set of numbers: trend, momentum, volatility, volume, candle shapes, what the
-   built-in strategies are saying, and bigger-candle context. Only data available *at that moment* is used.
-   Tests check that nothing peeks into the future.
+1. **Inputs:** for each candle, two kinds of numbers: where the nearest support and resistance zones are (found
+   automatically from past swings) and which well-known candle patterns just appeared. Only data available
+   *at that moment* is used.
 2. **Labels:** did price move up or down by a set size (based on normal volatility) within the next N candles?
-3. **Training:** one model for every market, candle size and look-ahead.
+3. **Training:** one model per kind of market (crypto, gold, forex), shared across its candle sizes and look-aheads.
 4. **Fair testing:** the most recent period is held out completely and used only for the final score.
 5. **On the chart:** the model scores every closed candle, so arrows and their right/wrong score are shown live.
 
@@ -170,7 +177,7 @@ tests/                  ← automated tests:  python -m pytest -q
 ## 🚧 Status
 
 Working version done: prediction model, charts, paper trading, auto-trader, backtests, safety settings.
-Now improving: accuracy, and testing strategies year by year.
+Now improving: prediction accuracy first (new inputs are tested every day), strategies after that.
 
 ---
 
