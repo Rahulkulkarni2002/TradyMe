@@ -267,6 +267,56 @@ def _pressure(df, V):
     return flow.build(code, df, tf)
 
 
+@idea("trend_or_chop", "Kaufman efficiency ratio and choppiness index: is price moving in a clean line or just chopping around")
+def _chop(df, V):
+    c, out = df["close"], {}
+    pc = c.shift(1)
+    tr = pd.concat([df["high"] - df["low"], (df["high"] - pc).abs(), (df["low"] - pc).abs()], axis=1).max(axis=1)
+    for n in (10, 30):
+        net, path = c - c.shift(n), c.diff().abs().rolling(n).sum().replace(0, np.nan)
+        out[f"er_{n}"] = net / path                                             # −1 clean fall … +1 clean rise, near 0 = chop
+        span = (df["high"].rolling(n).max() - df["low"].rolling(n).min()).replace(0, np.nan)
+        out[f"chop_{n}"] = 100 * np.log10(tr.rolling(n).sum() / span) / np.log10(n)
+    return pd.DataFrame(out, index=df.index)
+
+
+@idea("market_structure", "higher highs / higher lows, and a break of structure (price closing past the last swing high or low)")
+def _structure(df, V, k: int = 5):
+    h, l, c, a = df["high"], df["low"], df["close"], _atr(df)
+    # a swing is only known k candles after it happened, so everything is shifted by k
+    sh = h.where(h == h.rolling(2 * k + 1, center=True).max()).shift(k).ffill()
+    sl = l.where(l == l.rolling(2 * k + 1, center=True).min()).shift(k).ffill()
+    prev_sh, prev_sl = sh.where(sh != sh.shift()).ffill().shift().where(sh != sh.shift()).ffill(), sl.where(sl != sl.shift()).ffill().shift().where(sl != sl.shift()).ffill()
+    up, dn = ((c > sh) & (c.shift(1) <= sh)).astype(float), ((c < sl) & (c.shift(1) >= sl)).astype(float)
+    return pd.DataFrame({"hh": (sh > prev_sh).astype(float) - (sh < prev_sh).astype(float), "hl": (sl > prev_sl).astype(float) - (sl < prev_sl).astype(float),
+                         "break_up": up.rolling(4).max(), "break_down": dn.rolling(4).max(),
+                         "to_swing_high": ((sh - c) / a).clip(-15, 15), "to_swing_low": ((c - sl) / a).clip(-15, 15)}, index=df.index)
+
+
+@idea("pivot_points", "classic daily pivot points (pivot, R1, S1, R2, S2 from yesterday's high, low, close)")
+def _pivots(df, V):
+    day, a, c = df.index.normalize(), _atr(df), df["close"]
+    g = df.groupby(day).agg(h=("high", "max"), l=("low", "min"), c=("close", "last")).shift(1)
+    P = (g["h"] + g["l"] + g["c"]) / 3
+    lv = {"p": P, "r1": 2 * P - g["l"], "s1": 2 * P - g["h"], "r2": P + g["h"] - g["l"], "s2": P - g["h"] + g["l"]}
+    D = pd.DataFrame({k: ((c - pd.Series(day, index=df.index).map(v)) / a).clip(-30, 30) for k, v in lv.items()}, index=df.index).add_prefix("pivot_")
+    D["pivot_nearest"] = D.abs().min(axis=1)
+    return D
+
+
+@idea("order_block", "order block: the last opposite candle before a strong move, and price coming back to it")
+def _order_block(df, V):
+    o, h, l, c, a = df["open"], df["high"], df["low"], df["close"], _atr(df)
+    strong_up = (c - o > 1.5 * a) & (c.shift(1) < o.shift(1))            # big up candle right after a down candle
+    strong_dn = (o - c > 1.5 * a) & (c.shift(1) > o.shift(1))
+    bull_top, bull_bot = h.shift(1).where(strong_up).ffill(), l.shift(1).where(strong_up).ffill()
+    bear_top, bear_bot = h.shift(1).where(strong_dn).ffill(), l.shift(1).where(strong_dn).ffill()
+    age = lambda m: m.astype(int).groupby(m.cumsum()).cumcount().where(m.cumsum() > 0)
+    return pd.DataFrame({"in_bull_block": ((l <= bull_top) & (c >= bull_bot)).astype(float), "in_bear_block": ((h >= bear_bot) & (c <= bear_top)).astype(float),
+                         "to_bull_block": ((c - bull_top) / a).clip(-20, 20), "to_bear_block": ((bear_bot - c) / a).clip(-20, 20),
+                         "bull_block_age": age(strong_up).clip(0, 200), "bear_block_age": age(strong_dn).clip(0, 200)}, index=df.index)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
