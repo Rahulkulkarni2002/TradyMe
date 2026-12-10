@@ -122,11 +122,10 @@ def run(codes: list[str], kind: str, group: str, since: str | None, runs: int, r
     if only is not None:                                    # the winners of run 1, each alone (and every pair if asked)
         short = cands
         pairs = list(combinations(short, 2)) if pairs_too else []
-        print(f"\n🔎 STEP 1 · {kind.upper()} · the {len(short)} inputs that improved in run 1, each alone on top of the two inputs" + (f", and every pair ({len(pairs)})" if pairs else "") + f" · {first_runs} run(s)", flush=True)
-        evaluate([()] + [(c,) for c in short] + pairs, range(first_runs), say="step 1")
-        for c in sorted(short, key=lambda c: -worth(gain((c,), (), range(first_runs)))):
-            d = gain((c,), (), range(first_runs))
-            print(f"      {show((c,)):<28}" + " · ".join(f"{e} {d[e].mean():+.2f}" for e in PICK), flush=True)
+        print(f"\n🔎 {kind.upper()} · combining the {len(short)} inputs that improved in run 1: {', '.join(c.replace('old_', '') for c in short)}", flush=True)
+        if pairs:
+            print(f"   STEP 1 · every pair ({len(pairs)}) · {first_runs} run(s)", flush=True)
+            evaluate([()] + pairs, range(first_runs), say="step 1")
         if pairs:
             top = sorted(pairs, key=lambda S: -worth(gain(S, (), range(first_runs))))[:10]
             print("   best pairs:")
@@ -160,7 +159,7 @@ def run(codes: list[str], kind: str, group: str, since: str | None, runs: int, r
             print(f"   {tag}: added {best.replace('old_', '')} ({line}) → model now {now}", flush=True)
 
     # ── step 2: build the set up, from nothing and from each of the best pairs; keep the best result ──
-    print(f"\n🔎 STEP 2 · building the set one input at a time · {runs} runs", flush=True)
+    print(f"\n🔎 COMBINING · one input added at a time, keeping the best each round · {runs} run(s)", flush=True)
     results = []
     for i, seed in enumerate(seeds):
         if seed:
