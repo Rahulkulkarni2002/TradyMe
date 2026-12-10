@@ -133,3 +133,8 @@ bollinger alone on 2026), so part of the single gains was luck. Small gain, not 
 - New ideas made for gold, not yet tested (gold and forex history is only on the Mac):
   `dollar_strength` (the US dollar from EUR/USD, GBP/USD, USD/JPY) and `session_moves` (London / New York / Asia).
   Run: `python -m research.idea_lab --only gold --ideas dollar_strength session_moves`
+- Result (Mac, 6 runs, 10 Dec 2026), points on 2025 / 2026:
+  - GOLD: `dollar_strength` ❌ worse (−2.57 / −3.71, stopped after 3 runs). `session_moves` ➖ no real difference (+0.89 / −0.28).
+  - FOREX: `dollar_strength` ➖ (−0.49 / −0.16). `session_moves` ➖ (+1.05 / −1.56).
+  - CRYPTO: `session_moves` ✅ helps (+1.46, 6 of 6 / +1.32, 5 of 6). `dollar_strength` ➖ (+0.17 / +2.03: 2026 only).
+  - Already tried: dollar_strength, session_moves.
