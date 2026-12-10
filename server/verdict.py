@@ -84,12 +84,13 @@ def _universal_bundle(code: str, timeframe: str, tags: tuple):
                     H, barrier = tg[tag]
                     sc = s["scores"].get(f"{code}_{timeframe}{tag}", {})
                     return {"model": s["model"], "columns": s["columns"], "universal": True, "simple": True, "tag": tag,
-                            "kind": kind, "u_horizon": H, "barrier_atr": barrier,
+                            "kind": kind, "u_horizon": H, "barrier_atr": barrier, "extra_inputs": s.get("extra_inputs") or [],
                             "horizon_hours": round(H * tf_seconds(timeframe) / 3600, 1),
                             "exam_accuracy": sc.get("right_all"), "exam_sure": sc.get("right_55"), "exam_auc": sc.get("auc"),
                             "exam_period": "2026 (never seen in training)" if sc else None,
                             "trained_until": s.get("trained_until"), "hit_rates": {},
-                            "name": "Simple model: support / resistance + candle patterns"}
+                            "name": "Simple model: support / resistance + candle patterns"
+                                    + "".join(f" + {c}" for c in s.get("extra_inputs") or [])}
     p = _universal_path()
     if p is None:
         return None
@@ -179,7 +180,10 @@ def _pooled(bundle, market: Market, timeframe: str, df, M):
     if bundle and bundle.get("simple"):                    # the simple model builds its own few inputs from the candles
         from research.simple_model import simple_inputs
         from research.universal import with_extra
-        return with_extra(simple_inputs(df, M), timeframe, bundle["kind"], bundle["u_horizon"], bundle["barrier_atr"])
+        S = simple_inputs(df, M)
+        for c in bundle.get("extra_inputs") or []:          # extra inputs the model was trained with (e.g. roc_12)
+            S[c] = M[c].astype("float32")
+        return with_extra(S, timeframe, bundle["kind"], bundle["u_horizon"], bundle["barrier_atr"])
     if bundle and bundle.get("universal"):                 # ONE model: tell it the candle size, look-ahead, market kind
         from research.universal import with_extra
         return with_extra(M, timeframe, bundle["kind"], bundle["u_horizon"], bundle["barrier_atr"])

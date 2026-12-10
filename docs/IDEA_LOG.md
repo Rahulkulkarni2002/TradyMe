@@ -115,3 +115,13 @@ Passed: five on crypto, none on gold, none on forex.
 2025 **+0.42** points (better in 8 of 12 runs) · 2026 **+1.08** points (better in 10 of 12 runs) → ➖ just short of
 the rule (needs 9 of 12 on both years). Together they give much less than the single results suggested (+2.6 for
 bollinger alone on 2026), so part of the single gains was luck. Small gain, not put into the app's model.
+
+## Combination search (crypto, 1h and 3h, learning from Sep 2017 on)
+
+`python -m research.combine --pairs` on the Mac. The 24 inputs that passed round 1 were tried alone, in every pair
+(276), built up step by step from four starting points, and as interactions.
+
+- Only `roc_12` (price change over the last 12 candles) was kept. Nothing else helped on top of it on both years.
+- Best pair without it: `macd_signal + heikin_ashi` (+0.36 / +1.63), worse than `roc_12` alone (+1.03 / +1.06) on 2025.
+- Final check, 8 fresh runs: 2024 51.9% → 52.6% (5 of 8), 2025 54.5% → 56.1% (8 of 8), 2026 53.6% → 54.6% (7 of 8).
+- Train the app model with it: `python -m research.simple_model --train --only long --markets BTC ETH SOL XRP --since 2017-09-01 --extra roc_12`
