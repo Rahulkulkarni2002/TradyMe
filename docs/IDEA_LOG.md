@@ -34,6 +34,10 @@ Learning from everything (back to 2015): 53.2% / 52.4% · only since Sep 2017: *
 and XRP (from 2015), which may be why its two-input crypto model is weaker; to be confirmed with
 `python -m research.history_test` on the Mac.
 
+**Mac result (same test):** everything 52.8% / 49.9% · only since Sep 2017 **55.5% / 53.3%** · only since Jan 2020
+53.9% / 51.4%. Both computers agree: leaving out the pre-September-2017 candles lifts the crypto model by about
+2 to 3 points, and the two computers then give nearly the same numbers. Waiting for Rahul's decision to retrain.
+
 ## Day 3 · 2026-12-08 · four ideas · crypto, 1h and 3h, 6 runs (cloud)
 
 | Idea | Where from | Crypto 2025 | Crypto 2026 | Result |
