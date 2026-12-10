@@ -7,8 +7,9 @@
 
 One round:
   1. gets the newest ideas (git pull)
-  2. tests every idea that has not been tested yet, on ALL markets: gold first, then forex, then crypto
-     (python -m research.idea_lab; ideas already tested are skipped, so a round with nothing new takes a minute)
+  2. tests everything that has not been tested yet, on ALL markets: gold first, then forex, then crypto.
+     First every new KIND OF MODEL (python -m research.model_choice), then every new INPUT: chart patterns, candle
+     patterns, news and other ideas (python -m research.idea_lab). What is already tested is skipped.
   3. writes the scoreboard to docs/LAB_RESULTS.md and sends it back (git push)
 
 It only tests. It never changes the model the app uses.
@@ -59,12 +60,17 @@ def one_round(test: bool = True, push: bool = True) -> None:
         code, out = sh("git", "pull", "--ff-only", "-q")
         say("got the newest ideas" if code == 0 else f"could not get the newest ideas (testing what is here): {out[-300:]}")
         if test:
-            say("testing every idea that is not tested yet, on all markets (gold first)…")
+            say("1 of 2 · testing every new KIND OF MODEL on all markets (gold first)…")
+            code, out = sh(sys.executable, "-m", "research.model_choice", "--test", "kinds")
+            say("models finished" if code == 0 else f"models stopped with an error:\n{out[-1500:]}")
+            say("2 of 2 · testing every new INPUT (chart patterns, candle patterns, news, other ideas) on all markets (gold first)…")
             code, out = sh(sys.executable, "-m", "research.idea_lab")
-            say("testing finished" if code == 0 else f"testing stopped with an error:\n{out[-1500:]}")
+            say("inputs finished" if code == 0 else f"inputs stopped with an error:\n{out[-1500:]}")
+        _, models = sh(sys.executable, "-m", "research.model_choice", "--test", "kinds") if test else (0, "")
         _, board = sh(sys.executable, "-m", "research.idea_lab", "--board")
+        models = "\n".join(l for l in models.splitlines() if "… run" not in l and "inputs ready" not in l)
         old = OUT.read_text() if OUT.exists() else ""
-        body = "```\n" + board + "\n```\n"
+        body = ("## Kinds of model\n\n```\n" + models + "\n```\n\n" if models else "") + "## Inputs (patterns, candle patterns, news, other ideas)\n\n```\n" + board + "\n```\n"
         if body in old:
             say("nothing new on the scoreboard")
             return
