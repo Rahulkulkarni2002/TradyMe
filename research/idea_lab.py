@@ -363,6 +363,108 @@ def _session_moves(df, V):
     return pd.DataFrame(out, index=df.index)
 
 
+@idea("abcd_harmonic", "AB=CD harmonic pattern: two equal legs with a pull-back between them; price finishing the second leg often turns")
+def _abcd(df, V, k: int = 3):
+    h, l, c = df["high"].to_numpy(), df["low"].to_numpy(), df["close"].to_numpy()
+    hi = (df["high"] == df["high"].rolling(2 * k + 1, center=True).max()).to_numpy()
+    lo = (df["low"] == df["low"].rolling(2 * k + 1, center=True).min()).to_numpy()
+    n = len(df)
+    sig, done, pull = np.zeros(n), np.zeros(n), np.zeros(n)
+    piv: list[tuple[int, float]] = []                      # alternating swings (+1 high / −1 low, price), newest last
+    for i in range(n):
+        j = i - k                                           # a swing is only known k candles after it happened
+        if j >= k:
+            for kind, flag, px in ((1, hi[j], h[j]), (-1, lo[j], l[j])):
+                if flag:
+                    if piv and piv[-1][0] == kind:          # two highs (or lows) in a row: keep the more extreme one
+                        if (px - piv[-1][1]) * kind > 0:
+                            piv[-1] = (kind, px)
+                    else:
+                        piv.append((kind, px))
+            del piv[:-4]
+        if len(piv) >= 3:
+            (_, A), (_, B), (kc, C) = piv[-3:]
+            ab = abs(A - B)
+            if ab > 0:
+                pull[i] = min(abs(C - B) / ab, 3.0)
+                cd = (C - c[i]) * kc / ab                   # how much of the second leg is done (1 = equal legs)
+                done[i] = float(np.clip(cd, -1, 3)) * kc    # + while falling from a high (a bullish pattern is forming)
+                if 0.382 <= pull[i] <= 0.886 and 0.85 <= cd <= 1.3:
+                    sig[i] = kc                             # finishing a fall → expect up (+1); finishing a rise → expect down (−1)
+    return pd.DataFrame({"abcd_signal": pd.Series(sig, index=df.index).rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True),
+                         "abcd_leg_done": done, "abcd_pullback": pull}, index=df.index)
+
+
+@idea("candles_rare_5", "five candle patterns not in the model yet: three-line strike, abandoned baby, belt hold, tasuki gap, counterattack")
+def _rare_candles(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    body, rng = c - o, (h - l).replace(0, np.nan)
+    a = _atr(df)
+    up, dn = body > 0, body < 0
+    big = body.abs() > 0.6 * a
+    small = body.abs() < 0.25 * rng
+    trend = (c.shift(1) - c.shift(6)) / a                   # where price came from, before the pattern
+    P = {}
+    # three-line strike: three candles one way, then one big candle that wipes all three out (Bulkowski: reversal)
+    dn3 = dn.shift(1) & dn.shift(2) & dn.shift(3) & (c.shift(1) < c.shift(2)) & (c.shift(2) < c.shift(3))
+    up3 = up.shift(1) & up.shift(2) & up.shift(3) & (c.shift(1) > c.shift(2)) & (c.shift(2) > c.shift(3))
+    P["three_line_strike"] = (dn3 & up & (c > o.shift(3))).astype(float) - (up3 & dn & (c < o.shift(3))).astype(float)
+    # abandoned baby: a tiny candle that gaps away from both neighbours, then a strong candle back
+    P["abandoned_baby"] = ((dn.shift(2) & big.shift(2) & small.shift(1) & (h.shift(1) < l.shift(2)) & (h.shift(1) < l) & up).astype(float)
+                           - (up.shift(2) & big.shift(2) & small.shift(1) & (l.shift(1) > h.shift(2)) & (l.shift(1) > h) & dn).astype(float))
+    # belt hold: after a move, a big candle that opens at its extreme and runs the other way
+    P["belt_hold"] = ((up & big & ((o - l) < 0.05 * rng) & (trend < -1)).astype(float) - (dn & big & ((h - o) < 0.05 * rng) & (trend > 1)).astype(float))
+    # tasuki gap: a gap in the trend direction that the next candle fails to close (continuation)
+    P["tasuki_gap"] = ((up.shift(2) & up.shift(1) & (l.shift(1) > h.shift(2)) & dn & (o > o.shift(1)) & (c > h.shift(2))).astype(float)
+                       - (dn.shift(2) & dn.shift(1) & (h.shift(1) < l.shift(2)) & up & (o < o.shift(1)) & (c < l.shift(2))).astype(float))
+    # counterattack: two big opposite candles that close at the same price
+    same = (c - c.shift(1)).abs() < 0.1 * a
+    P["counterattack"] = ((dn.shift(1) & big.shift(1) & up & big & same & (trend < -1)).astype(float)
+                          - (up.shift(1) & big.shift(1) & dn & big & same & (trend > 1)).astype(float))
+    D = pd.DataFrame(P, index=df.index)
+    D = D.rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)      # held for 3 candles, like the other patterns
+    D["rare_sum"] = D.sum(axis=1)
+    return D.add_prefix("cdl2_")
+
+
+FOMC = """2015-01-28 2015-03-18 2015-04-29 2015-06-17 2015-07-29 2015-09-17 2015-10-28 2015-12-16 2016-01-27 2016-03-16 2016-04-27 2016-06-15
+2016-07-27 2016-09-21 2016-11-02 2016-12-14 2017-02-01 2017-03-15 2017-05-03 2017-06-14 2017-07-26 2017-09-20 2017-11-01 2017-12-13 2018-01-31
+2018-03-21 2018-05-02 2018-06-13 2018-08-01 2018-09-26 2018-11-08 2018-12-19 2019-01-30 2019-03-20 2019-05-01 2019-06-19 2019-07-31 2019-09-18
+2019-10-30 2019-12-11 2020-01-29 2020-04-29 2020-06-10 2020-07-29 2020-09-16 2020-11-05 2020-12-16 2021-01-27 2021-03-17 2021-04-28 2021-06-16
+2021-07-28 2021-09-22 2021-11-03 2021-12-15 2022-01-26 2022-03-16 2022-05-04 2022-06-15 2022-07-27 2022-09-21 2022-11-02 2022-12-14 2023-02-01
+2023-03-22 2023-05-03 2023-06-14 2023-07-26 2023-09-20 2023-11-01 2023-12-13 2024-01-31 2024-03-20 2024-05-01 2024-06-12 2024-07-31 2024-09-18
+2024-11-07 2024-12-18 2025-01-29 2025-03-19 2025-05-07 2025-06-18 2025-07-30 2025-09-17 2025-10-29 2025-12-10 2026-01-28 2026-03-18 2026-04-29
+2026-06-17 2026-07-29 2026-09-16 2026-10-28 2026-12-09 2027-01-27 2027-03-17""".split()   # scheduled US rate decisions, 2:00 pm New York (dates from memory: to be checked against the Fed's calendar)
+
+
+def _news_times() -> dict:
+    """SCHEDULED news only: the time is known weeks ahead, so 'hours until the next one' uses nothing from the future."""
+    fomc = pd.DatetimeIndex([pd.Timestamp(f"{d} 14:00", tz="America/New_York") for d in FOMC]).tz_convert("UTC")
+    months = pd.date_range("2014-12-01", "2027-03-01", freq="MS")
+    jobs = pd.DatetimeIndex([pd.Timestamp(f"{(m + pd.offsets.Week(weekday=4) if m.weekday() != 4 else m).date()} 08:30", tz="America/New_York")
+                             for m in months]).tz_convert("UTC")           # US jobs report: first Friday of the month, 8:30 am New York
+    return {"fed": fomc, "jobs": jobs}
+
+
+@idea("news_times", "scheduled US news (rate decision, jobs report): hours until the next one, hours since the last one, and the move since it")
+def _news(df, V):
+    t, c, a = df.index, df["close"], _atr(df).replace(0, np.nan)
+    step = (t[1] - t[0]) if len(t) > 1 else pd.Timedelta(hours=1)
+    end = t + step                                          # a candle is known at its close
+    out = {}
+    for name, ev in _news_times().items():
+        ev = ev.tz_convert(t.tz) if t.tz is not None else ev.tz_localize(None)
+        nxt = ev.searchsorted(end, side="left")             # first event at or after this candle's close
+        to = np.array([(ev[i] - e).total_seconds() / 3600 if i < len(ev) else 999 for i, e in zip(nxt, end)])
+        since = np.array([(e - ev[i - 1]).total_seconds() / 3600 if i > 0 else 999 for i, e in zip(nxt, end)])
+        out[f"news_{name}_in"] = np.clip(to, 0, 96)
+        out[f"news_{name}_ago"] = np.clip(since, 0, 96)
+        last = pd.Series(np.where(nxt > 0, ev.asi8[np.clip(nxt - 1, 0, len(ev) - 1)], -1), index=t)
+        ref = c.shift(1).where(last != last.shift(1)).groupby(last).transform("first")     # the price just before the news came out
+        out[f"news_{name}_move"] = ((c - ref) / a).where(since <= 24, 0.0).fillna(0.0).clip(-15, 15)
+    return pd.DataFrame(out, index=t)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)

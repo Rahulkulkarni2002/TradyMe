@@ -20,7 +20,7 @@ import json
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
+from sklearn.ensemble import BaggingClassifier, ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
@@ -44,6 +44,11 @@ KINDS = {
     "extra trees": lambda: make_pipeline(SimpleImputer(strategy="median"), ExtraTreesClassifier(200, min_samples_leaf=50, max_samples=0.3, bootstrap=True, n_jobs=-1, random_state=0)),
     "neural network": lambda: make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
                                             MLPClassifier((64, 32), alpha=1e-3, early_stopping=True, max_iter=60, random_state=0)),
+    # day 5: the same kind of model made much more careful, because prices are mostly noise (small trees, slow learning)
+    "careful gradient boosting": lambda: HistGradientBoostingClassifier(max_iter=400, max_depth=3, learning_rate=0.02, min_samples_leaf=200,
+                                                                        l2_regularization=5.0, early_stopping=False, random_state=7),
+    # day 5: five of the models now, each on a different 60% of the examples, averaged: less luck from one training run
+    "5 gradient boostings averaged": lambda: BaggingClassifier(new_model(), n_estimators=5, max_samples=0.6, bootstrap=False, random_state=0),
 }
 SHARED = "one per kind of market (now)"
 SPLITS = {SHARED: lambda tf, code: "all", "one per market": lambda tf, code: code, "one per candle size": lambda tf, code: tf,
