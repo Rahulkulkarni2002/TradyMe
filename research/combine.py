@@ -7,10 +7,13 @@
 Trying every possible combination is impossible (24 inputs alone make 16 million). So it builds the set one input
 at a time, always keeping what works best:
 
-  STEP 1   every input alone on top of the two inputs (support / resistance + candle patterns). The best ones go
-           on a shortlist.
-  STEP 2+  the best shortlist input is added to the model. Then every remaining one is tried on top of THAT, the
-           best is added again, and so on, until adding anything more stops helping on both 2025 and 2026.
+  STEP 1   every input alone AND every pair of inputs, on top of the two inputs (support / resistance + candle
+           patterns).
+  STEP 2   the set is built up one input at a time: the best one is added, then every remaining one is tried on
+           top of THAT, and so on, until adding more stops helping on both 2025 and 2026. This is done starting
+           from nothing and starting from each of the three best pairs. The best result is kept.
+  STEP 3   interactions: two inputs multiplied together (the chosen ones with each other, and with support /
+           resistance and candle patterns), added the same way while they help.
   FINAL    the chosen set against the two inputs, with fresh training runs, on 2025, 2026 AND 2024. The year 2024
            was never looked at while choosing, so it is the fair check.
 
@@ -21,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from itertools import combinations
 
 import numpy as np
 import pandas as pd
@@ -111,34 +115,76 @@ def run(codes: list[str], kind: str, group: str, since: str | None, runs: int, r
 
     worth = lambda d: min(v.mean() for v in d.values())     # an input is only as good as its WORSE year
 
-    if only is not None:                                    # the winners of run 1: all of them go straight to combining
+    show = lambda S: " + ".join(c.replace("old_", "") for c in S)
+    R = range(runs)
+    seeds: list[tuple] = [()]
+    if only is not None:                                    # the winners of run 1: every one alone AND every pair of them
         short = cands
-        print(f"\n🔎 {kind.upper()} · combining the {len(short)} inputs that improved in run 1: " + ", ".join(c.replace('old_', '') for c in short), flush=True)
+        pairs = list(combinations(short, 2))
+        print(f"\n🔎 STEP 1 · {kind.upper()} · the {len(short)} inputs that improved in run 1: each alone and EVERY pair ({len(pairs)} pairs) · {first_runs} runs", flush=True)
+        evaluate([()] + [(c,) for c in short] + pairs, range(first_runs), say="step 1")
+        top = sorted(pairs, key=lambda S: -worth(gain(S, (), range(first_runs))))[:10]
+        print("   best pairs so far:")
+        for S in top:
+            d = gain(S, (), range(first_runs))
+            print(f"      {show(S):<44}" + " · ".join(f"{e} {d[e].mean():+.2f}" for e in PICK), flush=True)
+        seeds += top[:3]                                    # the search also starts from the three best pairs
     else:                                                   # ── step 1: every input alone ──
         print(f"\n🔎 STEP 1 · {kind.upper()} · {len(cands)} inputs, each alone on top of the two inputs · {first_runs} runs", flush=True)
         evaluate([()] + [(c,) for c in cands], range(first_runs), say="step 1")
         rank = sorted(cands, key=lambda c: -worth(gain((c,), (), range(first_runs))))
         short = [c for c in rank if worth(gain((c,), (), range(first_runs))) > 0][:shortlist]
         print(f"   shortlist ({len(short)}): " + ", ".join(f"{c.replace('old_', '')} {worth(gain((c,), (), range(first_runs))):+.2f}" for c in short), flush=True)
-    R = range(runs)
-    chosen: tuple = ()
-    # ── step 2+: add the best one, again and again ──
-    step = 1
-    while True:
-        rest = [c for c in short if c not in chosen]
-        if not rest:
-            break
-        step += 1
-        evaluate([chosen] + [chosen + (c,) for c in rest], R, say=f"step {step}")
-        best = max(rest, key=lambda c: worth(gain(chosen + (c,), chosen, R)))
-        d = gain(chosen + (best,), chosen, R)
-        line = " · ".join(f"{e} {d[e].mean():+.2f} ({int((d[e] > 0).sum())} of {runs})" for e in PICK)
-        if not good(d):
-            print(f"   STEP {step}: the best addition would be {best.replace('old_', '')} ({line}): not enough, so the search stops here", flush=True)
-            break
-        chosen += (best,)
-        now = " / ".join(f"{np.mean([acc(chosen, r, e) for r in R]):.1f}%" for e in PICK)
-        print(f"   STEP {step}: added {best.replace('old_', '')} ({line}) → model now {now}", flush=True)
+
+    def grow(chosen: tuple, pool: list[str], tag: str) -> tuple:   # add the best one, again and again
+        step = 0
+        while True:
+            rest = [c for c in pool if c not in chosen]
+            if not rest:
+                return chosen
+            step += 1
+            evaluate([chosen] + [chosen + (c,) for c in rest], R, say=f"{tag}, round {step}")
+            best = max(rest, key=lambda c: worth(gain(chosen + (c,), chosen, R)))
+            d = gain(chosen + (best,), chosen, R)
+            line = " · ".join(f"{e} {d[e].mean():+.2f} ({int((d[e] > 0).sum())} of {runs})" for e in PICK)
+            if not good(d):
+                print(f"   {tag}: the best addition would be {best.replace('old_', '')} ({line}): not enough, stops here", flush=True)
+                return chosen
+            chosen += (best,)
+            now = " / ".join(f"{np.mean([acc(chosen, r, e) for r in R]):.1f}%" for e in PICK)
+            print(f"   {tag}: added {best.replace('old_', '')} ({line}) → model now {now}", flush=True)
+
+    # ── step 2: build the set up, from nothing and from each of the best pairs; keep the best result ──
+    print(f"\n🔎 STEP 2 · building the set one input at a time · {runs} runs", flush=True)
+    results = []
+    for i, seed in enumerate(seeds):
+        if seed:
+            evaluate([(), seed], R)
+            if not good(gain(seed, (), R)):
+                print(f"   start {i + 1} ({show(seed)}): this pair does not hold up with {runs} runs, skipped", flush=True)
+                continue
+        results.append(grow(seed, short, f"start {i + 1}" + (f" ({show(seed)})" if seed else " (nothing)")))
+    results = [S for S in results if S]
+    chosen = max(results, key=lambda S: worth(gain(S, (), R))) if results else ()
+    # ── step 3: interactions = two inputs multiplied together, so the model sees them as ONE signal ──
+    if chosen:
+        own = [c for n in chosen for c in cols_of[n]]
+        seen, inter = set(), []
+        for tf, Hn, barrier, M, y in data:
+            if id(M) in seen:
+                continue
+            seen.add(id(M))
+            extra = {}
+            for x, y_ in list(combinations(own, 2)) + [(x, b) for x in own for b in ("cdl_sum", "sr_at_sup", "sr_at_res")]:
+                n = f"x_{x.split('__')[-1]}*{y_.split('__')[-1]}"
+                extra[f"idea_{n}__v"] = (M[x] * M[y_]).astype("float32")
+                cols_of[n] = [f"idea_{n}__v"]
+                if n not in inter:
+                    inter.append(n)
+            for c, v in extra.items():
+                M[c] = v
+        print(f"\n🔎 STEP 3 · interactions · {len(inter)} of them (chosen inputs with each other, and with support / resistance and candle patterns)", flush=True)
+        chosen = grow(chosen, inter, "interactions")
     # ── final: fresh runs, and the year that was never used to choose ──
     print(f"\n🏁 FINAL · {kind.upper()} · {', '.join(codes)} · {', '.join(tfs)} · learning from {since or 'all history'} · right when ≥ 55% sure")
     if not chosen:
@@ -146,7 +192,7 @@ def run(codes: list[str], kind: str, group: str, since: str | None, runs: int, r
         return
     F = range(100, 108)
     evaluate([(), chosen], F, exams=tuple(EXAMS), say="final check")
-    print(f"   chosen inputs ({len(chosen)}): {', '.join(c.replace('old_', '') for c in chosen)}")
+    print(f"   chosen inputs ({len(chosen)}): {show(chosen)}")
     print(f"   {'':<28}{'2024 (never used to choose)':<32}{'2025':<26}{'2026':<26}")
     for name, S in (("two inputs only", ()), ("two inputs + chosen", chosen)):
         print(f"   {name:<28}" + "".join((lambda g: f"{g.mean():.1f}%  ({g.min():.1f} – {g.max():.1f})")(np.array([acc(S, r, e) for r in F])).ljust(32 if e == "2024" else 26) for e in EXAMS))
