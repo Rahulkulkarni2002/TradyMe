@@ -14,7 +14,39 @@ How to run on the Mac (tests only what is new, gold + forex + crypto):
 
 session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, candle_streak, candle_shape, price_gap,
 breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range, multi_day_momentum, realized_variance, futures_positions,
-buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, and every input of the old model (see round 1)
+buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, dollar_strength, session_moves, abcd_harmonic, candles_rare_5, news_times,
+and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
+careful gradient boosting, 5 gradient boostings averaged.
+
+## Day 5 · 2026-12-10 · Rahul's agenda: models, chart patterns, candle patterns, news
+
+Gold and forex: waiting for the automatic tester on the Mac (no docs/LAB_RESULTS.md had arrived yet).
+
+### 1. Models
+| Model | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
+|---|---|---|---|---|
+| careful gradient boosting (small trees, slow learning, strong smoothing) | papers on regularised boosting for noisy financial data (Agapitos 2018; LightGBM return-direction study, SBFC 2023) | DAY5_M1 | | waiting for the Mac |
+| 5 gradient boostings averaged (each on a different 60% of examples) | bagging, the standard way to cut luck between training runs | DAY5_M2 | | waiting for the Mac |
+
+### 2. Chart patterns
+| Pattern | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
+|---|---|---|---|---|
+| abcd_harmonic (AB=CD: two equal legs, pull-back 0.382 to 0.886) | harmonic-pattern scanners built on zigzag swings (TradingView open scripts; HKUST harmonic-pattern study) | DAY5_C1 | | waiting for the Mac |
+
+### 3. Candle patterns
+| Pattern | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
+|---|---|---|---|---|
+| candles_rare_5 (three-line strike, abandoned baby, belt hold, tasuki gap, counterattack) | Bulkowski's candle rankings (three-line strike is his top reversal) | DAY5_P1 | | waiting for the Mac |
+
+Abandoned baby and counterattack need price gaps, which crypto does not have, so on crypto they never fire. Gold and forex are the real test for them.
+
+### 4. News
+| Step | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
+|---|---|---|---|---|
+| news_times: hours until / since the next scheduled US rate decision and jobs report, and the move since it | studies of gold around Fed and jobs / inflation releases (Awartani, Hussain, Virk 2024; Christie-David et al.) | DAY5_N1 | | waiting for the Mac |
+
+Rate-decision dates were typed from memory and must be checked against the Fed's calendar. Inflation (CPI) dates are not in yet:
+their days change every month, so they need a real calendar file. That is the next news step.
 
 ## Day 4 · 2026-12-09 · four ideas · crypto, 1h and 3h, 6 runs (cloud)
 
