@@ -125,3 +125,11 @@ bollinger alone on 2026), so part of the single gains was luck. Small gain, not 
 - Best pair without it: `macd_signal + heikin_ashi` (+0.36 / +1.63), worse than `roc_12` alone (+1.03 / +1.06) on 2025.
 - Final check, 8 fresh runs: 2024 51.9% → 52.6% (5 of 8), 2025 54.5% → 56.1% (8 of 8), 2026 53.6% → 54.6% (7 of 8).
 - Train the app model with it: `python -m research.simple_model --train --only long --markets BTC ETH SOL XRP --since 2017-09-01 --extra roc_12`
+
+## Gold first (Rahul's priority)
+
+- History test on gold (Mac, 4 runs): everything 53.0% / 52.3%, since Sep 2017 51.0% / 49.5%, since 2020 51.9% / 47.1%.
+  Gold needs ALL its history. Leaving out old years hurts it (the opposite of crypto).
+- New ideas made for gold, not yet tested (gold and forex history is only on the Mac):
+  `dollar_strength` (the US dollar from EUR/USD, GBP/USD, USD/JPY) and `session_moves` (London / New York / Asia).
+  Run: `python -m research.idea_lab --only gold --ideas dollar_strength session_moves`

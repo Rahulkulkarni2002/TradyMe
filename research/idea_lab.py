@@ -317,6 +317,52 @@ def _order_block(df, V):
                          "bull_block_age": age(strong_up).clip(0, 200), "bear_block_age": age(strong_dn).clip(0, 200)}, index=df.index)
 
 
+DOLLAR = {"EURUSD": -1, "GBPUSD": -1, "USDJPY": 1}                  # which way each pair moves when the US dollar gets stronger
+_OTHER: dict = {}
+
+
+def _other_close(code: str, tf: str, index) -> pd.Series | None:
+    """Closing prices of ANOTHER market on the same candles (same candle times, so nothing from the future)."""
+    if (code, tf) not in _OTHER:
+        from . import features
+        p = store.PRICES / f"{code}_5m.parquet"
+        _OTHER[(code, tf)] = np.log(features.candles(store.load_prices(code), tf)["close"]) if p.exists() else None
+    c = _OTHER[(code, tf)]
+    return None if c is None else c.reindex(index, method="ffill", limit=_per_day(pd.DataFrame(index=index)))
+
+
+@idea("dollar_strength", "the US dollar (from EUR/USD, GBP/USD, USD/JPY): its move over the last 1, 4, 12, 48 candles, and this market's move against it")
+def _dollar(df, V):
+    me, tf = CUR.get("code"), CUR.get("tf")
+    parts = [sign * c for o, sign in DOLLAR.items() if o != me and tf and (c := _other_close(o, tf, df.index)) is not None]
+    if not parts:
+        return pd.DataFrame(index=df.index)
+    usd, own, a = pd.concat(parts, axis=1).mean(axis=1), np.log(df["close"]), (_atr(df) / df["close"]).replace(0, np.nan)
+    out = {}
+    for n in (1, 4, 12, 48):
+        u = (usd - usd.shift(n)) / (a * math.sqrt(n))
+        out[f"usd_{n}"] = u.clip(-5, 5)
+        out[f"vs_usd_{n}"] = ((own - own.shift(n)) / (a * math.sqrt(n)) + u * (DOLLAR.get(me, -1) * -1)).clip(-5, 5)
+    return pd.DataFrame(out, index=df.index)
+
+
+@idea("session_moves", "what price did in each session: move since the London open and since the New York open, place inside the Asian range, yesterday's New York move")
+def _session_moves(df, V):
+    c, a, h, day = df["close"], _atr(df).replace(0, np.nan), df.index.hour, df.index.normalize()
+    out = {}
+    for name, start in (("london", 7), ("newyork", 13)):
+        opened = df["open"].where(h >= start).groupby(day).transform("first")      # the first candle of that session, today
+        out[f"since_{name}"] = ((c - opened) / a).where(h >= start, 0.0).clip(-10, 10)
+    asia = h < 7
+    hi = df["high"].where(asia).groupby(day).transform("max")
+    lo = df["low"].where(asia).groupby(day).transform("min")
+    out["asia_place"] = ((c - lo) / (hi - lo).replace(0, np.nan)).where(~asia, 0.5).clip(-2, 3)
+    ny = (h >= 13) & (h < 21)
+    ny_move = (c.where(ny).groupby(day).last() - df["open"].where(ny).groupby(day).first()) / a.groupby(day).last()
+    out["ny_yesterday"] = pd.Series(day, index=df.index).map(ny_move.shift(1)).clip(-10, 10)
+    return pd.DataFrame(out, index=df.index)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
