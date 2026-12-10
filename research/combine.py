@@ -1,8 +1,9 @@
 """FIND THE BEST COMBINATION of inputs, step by step.   (only a test: changes nothing in the app)
 
-    python -m research.combine                       crypto: combine the inputs that improved in run 1 (learning from Sep 2017 on)
-    python -m research.combine --only gold           gold (all history)        --only forex   forex (all history)
-    python -m research.combine --pairs               also every pair in step 1     --runs 4   train each one 4 times
+    python -m research.combine                       ALL markets, gold first, then forex, then crypto: combine the inputs
+                                                     that improved in run 1 (crypto learns from Sep 2017 on)
+    python -m research.combine --only gold           one kind of market only
+    python -m research.combine --no-pairs            skip trying every pair        --runs 4   train each one 4 times
     python -m research.combine --all-inputs          search every input instead of only the run-1 winners
 
 Trying every possible combination is impossible (24 inputs alone make 16 million). So it builds the set one input
@@ -207,7 +208,7 @@ def run(codes: list[str], kind: str, group: str, since: str | None, runs: int, r
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", choices=["crypto", "gold", "forex"], default="crypto")
+    ap.add_argument("--only", choices=["gold", "forex", "crypto"], help="one kind of market (default: all three, gold first)")
     ap.add_argument("--since", help="learn only from candles on or after this date (default: 2017-09-01 for crypto, all history otherwise)")
     ap.add_argument("--group", choices=list(GROUPS), default="long")
     ap.add_argument("--runs", type=int, default=1, help="training runs per combination from step 2 on")
@@ -215,17 +216,21 @@ if __name__ == "__main__":
     ap.add_argument("--shortlist", type=int, default=12, help="how many of the best inputs go on to step 2")
     ap.add_argument("--rows", type=int, default=30000, help="learning examples per market × candle size × look-ahead")
     ap.add_argument("--all-inputs", action="store_true", help="search every input, not only the ones that improved in run 1")
-    ap.add_argument("--pairs", action="store_true", help="in step 1 also try every pair of inputs (much longer)")
+    ap.add_argument("--no-pairs", action="store_true", help="skip trying every pair (shorter)")
+    ap.add_argument("--pairs", action="store_true", help=argparse.SUPPRESS)      # pairs are on by default now
     a = ap.parse_args()
-    codes = [m for m in MARKETS if MARKETS[m].kind == a.only and (store.PRICES / f"{m}_5m.parquet").exists()]
-    if not codes:
-        raise SystemExit(f"No {a.only} price history on this computer.")
-    since = a.since or ("2017-09-01" if a.only == "crypto" else None)
-    print(f"🧩 BEST COMBINATION · {a.only.upper()} · learning from {since or 'all history'}", flush=True)
-    only = None
-    if not a.all_inputs:
-        L.register_old(codes[0])
-        only = L.winners(a.only, a.group, 60000)
-        if not only:
-            raise SystemExit(f"No run-1 winners found for {a.only} on this computer. Run  python -m research.idea_lab --old  first, or add --all-inputs.")
-    run(codes, a.only, a.group, since, a.runs, a.rows, a.shortlist, a.first_runs, only, a.pairs)
+    for kind in ([a.only] if a.only else ["gold", "forex", "crypto"]):          # every kind of market, gold first
+        codes = [m for m in MARKETS if MARKETS[m].kind == kind and (store.PRICES / f"{m}_5m.parquet").exists()]
+        if not codes:
+            print(f"\n🧩 {kind.upper()}: no price history on this computer, skipped", flush=True)
+            continue
+        since = a.since or ("2017-09-01" if kind == "crypto" else None)
+        print(f"\n🧩 BEST COMBINATION · {kind.upper()} · learning from {since or 'all history'}", flush=True)
+        only = None
+        if not a.all_inputs:
+            L.register_old(codes[0])
+            only = L.winners(kind, a.group, 60000)
+            if not only:
+                print(f"   No run-1 winners saved for {kind} on this computer. Run  python -m research.idea_lab --old  first, or add --all-inputs.", flush=True)
+                continue
+        run(codes, kind, a.group, since, a.runs, a.rows, a.shortlist, a.first_runs, only, not a.no_pairs)
