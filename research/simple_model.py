@@ -93,7 +93,7 @@ GROUPS = {"long": (("1h", "3h"), "SIMPLE.joblib"), "short": (("5m", "10m", "15m"
 SIMPLE_TFS = GROUPS["long"][0]
 
 
-def train(codes: list[str], rows: int, group: str = "long", kind: str | None = None) -> None:
+def train(codes: list[str], rows: int, group: str = "long", kind: str | None = None, since: str | None = None) -> None:
     """THE model for the app's up / down arrows: learns up to the end of 2025, scored on 2026 only.
     kind = "crypto" / "gold" / "forex": one model per KIND of market (they behave differently: a model that learned
     all eight markets together scored 50.6% on confident 1-hour and 3-hour calls, the crypto-only one 54.5%)."""
@@ -112,7 +112,10 @@ def train(codes: list[str], rows: int, group: str = "long", kind: str | None = N
             for tag, (Hn, barrier) in targets(tf).items():
                 y = labels.triple_barrier(df, Hn, barrier)["label"].reindex(M.index)
                 known = y.notna().to_numpy()
-                ok = np.flatnonzero(known & (M.index < HOLDOUT_START - GAP))
+                learn = known & (M.index < HOLDOUT_START - GAP)
+                if since:                                   # leave out the oldest history (it hurt crypto: research/history_test.py)
+                    learn &= M.index >= pd.Timestamp(since, tz=M.index.tz)
+                ok = np.flatnonzero(learn)
                 pick = np.sort(rng.choice(ok, min(rows, len(ok)), replace=False))
                 Xi = with_extra(M.iloc[pick], tf, kind, Hn, barrier)
                 cols = cols or list(Xi.columns)
@@ -148,7 +151,7 @@ def train(codes: list[str], rows: int, group: str = "long", kind: str | None = N
     out = MODELS / "universal"
     out.mkdir(parents=True, exist_ok=True)
     joblib.dump({"model": model, "columns": cols, "universal": True, "simple": True, "timeframes": list(SIMPLE_TFS),
-                 "markets": codes, "trained_until": str(HOLDOUT_START.date()), "scores": scores}, out / filename, compress=3)
+                 "markets": codes, "trained_since": since, "trained_until": str(HOLDOUT_START.date()), "scores": scores}, out / filename, compress=3)
     print(f"💾 saved {out / filename}  ({(out / filename).stat().st_size / 1e6:.1f} MB) — restart TradyMe to use it")
 
 
@@ -382,6 +385,7 @@ if __name__ == "__main__":
                     help="do the 20 chart patterns help? N paired training runs, with and without them, on 2025 and 2026")
     ap.add_argument("--spread", type=int, default=0, metavar="N",
                     help="train N times on different random samples and show how much the 2026 score moves")
+    ap.add_argument("--since", help="with --train: learn only from candles on or after this date, e.g. 2017-09-01")
     ap.add_argument("--only", choices=list(GROUPS), help="with --train: only the bigger candles (long) or the shorter ones (short)")
     a = ap.parse_args()
     mk = [m.upper() for m in (a.markets or MARKETS) if (store.PRICES / f"{m.upper()}_5m.parquet").exists()]
@@ -405,7 +409,7 @@ if __name__ == "__main__":
             for kind in kinds:                              # one model per kind of market
                 part = [c for c in mk if MARKETS[c].kind == kind]
                 print(f"\n🕯️  SIMPLE model · {kind.upper()}: {', '.join(part)} · candles {', '.join(GROUPS[g][0])} · 5 look-aheads each", flush=True)
-                train(part, max(a.rows, 60000) if g == "long" else a.rows, g, kind)
+                train(part, max(a.rows, 60000) if g == "long" else a.rows, g, kind, a.since)
         raise SystemExit(0)
     res = []
     for tf in a.timeframes:
