@@ -2,16 +2,17 @@
 
     python -m research.combine                       crypto: combine the inputs that improved in run 1 (learning from Sep 2017 on)
     python -m research.combine --only gold           gold (all history)        --only forex   forex (all history)
+    python -m research.combine --pairs               also every pair in step 1     --runs 4   train each one 4 times
     python -m research.combine --all-inputs          search every input instead of only the run-1 winners
 
 Trying every possible combination is impossible (24 inputs alone make 16 million). So it builds the set one input
 at a time, always keeping what works best:
 
-  STEP 1   every input alone AND every pair of inputs, on top of the two inputs (support / resistance + candle
-           patterns).
+  STEP 1   every input alone on top of the two inputs (support / resistance + candle patterns). With --pairs
+           every pair of inputs is tried too.
   STEP 2   the set is built up one input at a time: the best one is added, then every remaining one is tried on
            top of THAT, and so on, until adding more stops helping on both 2025 and 2026. This is done starting
-           from nothing and starting from each of the three best pairs. The best result is kept.
+           from nothing (and, with --pairs, from each of the three best pairs). The best result is kept.
   STEP 3   interactions: two inputs multiplied together (the chosen ones with each other, and with support /
            resistance and candle patterns), added the same way while they help.
   FINAL    the chosen set against the two inputs, with fresh training runs, on 2025, 2026 AND 2024. The year 2024
@@ -44,7 +45,7 @@ PICK = ("2025", "2026")                                    # the years used to c
 SKIP = ("crypto_winners_5", "old_winners", "old_combo", "fear_greed_yesterday")
 
 
-def run(codes: list[str], kind: str, group: str, since: str | None, runs: int, rows: int, shortlist: int, first_runs: int, only: list[str] | None = None) -> None:
+def run(codes: list[str], kind: str, group: str, since: str | None, runs: int, rows: int, shortlist: int, first_runs: int, only: list[str] | None = None, pairs_too: bool = False) -> None:
     prog = RESULTS / "progress" / f"combine_{kind}_{group}_{rows}_{since or 'all'}.json"
     prog.parent.mkdir(parents=True, exist_ok=True)
     done = json.loads(prog.read_text()) if prog.exists() else {}
@@ -118,17 +119,21 @@ def run(codes: list[str], kind: str, group: str, since: str | None, runs: int, r
     show = lambda S: " + ".join(c.replace("old_", "") for c in S)
     R = range(runs)
     seeds: list[tuple] = [()]
-    if only is not None:                                    # the winners of run 1: every one alone AND every pair of them
+    if only is not None:                                    # the winners of run 1, each alone (and every pair if asked)
         short = cands
-        pairs = list(combinations(short, 2))
-        print(f"\n🔎 STEP 1 · {kind.upper()} · the {len(short)} inputs that improved in run 1: each alone and EVERY pair ({len(pairs)} pairs) · {first_runs} runs", flush=True)
+        pairs = list(combinations(short, 2)) if pairs_too else []
+        print(f"\n🔎 STEP 1 · {kind.upper()} · the {len(short)} inputs that improved in run 1, each alone on top of the two inputs" + (f", and every pair ({len(pairs)})" if pairs else "") + f" · {first_runs} run(s)", flush=True)
         evaluate([()] + [(c,) for c in short] + pairs, range(first_runs), say="step 1")
-        top = sorted(pairs, key=lambda S: -worth(gain(S, (), range(first_runs))))[:10]
-        print("   best pairs so far:")
-        for S in top:
-            d = gain(S, (), range(first_runs))
-            print(f"      {show(S):<44}" + " · ".join(f"{e} {d[e].mean():+.2f}" for e in PICK), flush=True)
-        seeds += top[:3]                                    # the search also starts from the three best pairs
+        for c in sorted(short, key=lambda c: -worth(gain((c,), (), range(first_runs)))):
+            d = gain((c,), (), range(first_runs))
+            print(f"      {show((c,)):<28}" + " · ".join(f"{e} {d[e].mean():+.2f}" for e in PICK), flush=True)
+        if pairs:
+            top = sorted(pairs, key=lambda S: -worth(gain(S, (), range(first_runs))))[:10]
+            print("   best pairs:")
+            for S in top:
+                d = gain(S, (), range(first_runs))
+                print(f"      {show(S):<44}" + " · ".join(f"{e} {d[e].mean():+.2f}" for e in PICK), flush=True)
+            seeds += top[:3]                                # the search also starts from the three best pairs
     else:                                                   # ── step 1: every input alone ──
         print(f"\n🔎 STEP 1 · {kind.upper()} · {len(cands)} inputs, each alone on top of the two inputs · {first_runs} runs", flush=True)
         evaluate([()] + [(c,) for c in cands], range(first_runs), say="step 1")
@@ -206,11 +211,12 @@ if __name__ == "__main__":
     ap.add_argument("--only", choices=["crypto", "gold", "forex"], default="crypto")
     ap.add_argument("--since", help="learn only from candles on or after this date (default: 2017-09-01 for crypto, all history otherwise)")
     ap.add_argument("--group", choices=list(GROUPS), default="long")
-    ap.add_argument("--runs", type=int, default=4, help="training runs per combination from step 2 on")
-    ap.add_argument("--first-runs", type=int, default=2, help="training runs per input in step 1")
+    ap.add_argument("--runs", type=int, default=1, help="training runs per combination from step 2 on")
+    ap.add_argument("--first-runs", type=int, default=1, help="training runs per input in step 1")
     ap.add_argument("--shortlist", type=int, default=12, help="how many of the best inputs go on to step 2")
     ap.add_argument("--rows", type=int, default=30000, help="learning examples per market × candle size × look-ahead")
     ap.add_argument("--all-inputs", action="store_true", help="search every input, not only the ones that improved in run 1")
+    ap.add_argument("--pairs", action="store_true", help="in step 1 also try every pair of inputs (much longer)")
     a = ap.parse_args()
     codes = [m for m in MARKETS if MARKETS[m].kind == a.only and (store.PRICES / f"{m}_5m.parquet").exists()]
     if not codes:
@@ -223,4 +229,4 @@ if __name__ == "__main__":
         only = L.winners(a.only, a.group, 60000)
         if not only:
             raise SystemExit(f"No run-1 winners found for {a.only} on this computer. Run  python -m research.idea_lab --old  first, or add --all-inputs.")
-    run(codes, a.only, a.group, since, a.runs, a.rows, a.shortlist, a.first_runs, only)
+    run(codes, a.only, a.group, since, a.runs, a.rows, a.shortlist, a.first_runs, only, a.pairs)
