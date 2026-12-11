@@ -18,6 +18,25 @@ buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, d
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged.
 
+## Mac scoreboard · 2026-12-10 15:39 PST (automatic tester, first round)
+
+Kinds of model, 4 runs, right when ≥ 55% sure (2025 / 2026):
+- GOLD: **random forest 56.3% / 55.4% against 53.3% / 52.1% now: better in 4 of 4 runs on BOTH years** (1,101 confident calls in 2026
+  against 2,717). Extra trees 53.8% / 60.0% but only 286 calls and 2 of 4 on 2025. Logistic regression and neural network worse.
+  First thing that has improved gold. Needs more runs before it is trusted.
+- FOREX: nothing beats the model now (logistic regression and extra trees make almost no confident calls).
+- CRYPTO (Mac): random forest 53.1% / 51.3% against 52.7% / 50.5% (3 of 4, 4 of 4). On the cloud copy it was worse, so not settled.
+
+Inputs newly tested on the Mac (points on 2025 / 2026):
+- CRYPTO: trend_or_chop ✅ (+1.04, 6 of 6 / +1.77, 6 of 6), pivot_points ✅ (+0.28, 5 of 6 / +2.04, 6 of 6). On the cloud copy both
+  were "no real difference", so they help only on the Mac's longer history. multi_day_momentum, market_structure, realized_variance,
+  order_block: no real difference.
+- GOLD: realized_variance +2.10 / −0.21, pivot_points +0.67 / −0.33, trend_or_chop +0.76 / −0.75, market_structure, order_block:
+  no real difference. multi_day_momentum worse.
+- FOREX: nothing new helps.
+- Day 5 items (careful boosting, averaged boosting, abcd_harmonic, candles_rare_5, news_times) were pushed after this round started:
+  the Mac tests them in its next round.
+
 ## Day 5 · 2026-12-10 · Rahul's agenda: models, chart patterns, candle patterns, news
 
 Gold and forex: waiting for the automatic tester on the Mac (no docs/LAB_RESULTS.md had arrived yet).
