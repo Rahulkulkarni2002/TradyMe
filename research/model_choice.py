@@ -2,7 +2,7 @@
 
     python -m research.model_choice                 both tests, every kind of market that has history here
     python -m research.model_choice --only gold     one kind of market (crypto / gold / forex)
-    python -m research.model_choice --test kinds    only test A        --test split   only test B
+    python -m research.model_choice --test kinds    only test A        --test split   only test B     --test fair   only test C
 
 Same inputs every time (support / resistance + candle patterns), same learning examples, two unseen years
 (learn up to 2024 → test 2025, learn up to 2025 → test 2026), several runs.
@@ -10,6 +10,10 @@ Same inputs every time (support / resistance + candle patterns), same learning e
   A · KIND OF MODEL: gradient boosting (now) against logistic regression, random forest, extra trees, neural network.
   B · HOW MUCH IS SHARED: one model per kind of market (now) against one per market, one per candle size, and one
       per market AND candle size (the most separate).
+
+  C · THE FAIR COMPARISON: test A counts calls the model is "≥ 55% sure" of. A shy model is sure less often, so its
+      sure calls are a pickier set and look better. Test C gives every model the SAME number of calls: its own most-sure
+      10% and most-sure 25%. A model is really better only if it wins here too.
 
 It saves after every step; if it stops, run the same command again.
 """
@@ -20,7 +24,7 @@ import json
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import BaggingClassifier, ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.ensemble import VotingClassifier, BaggingClassifier, ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
@@ -49,7 +53,13 @@ KINDS = {
                                                                         l2_regularization=5.0, early_stopping=False, random_state=7),
     # day 5: five of the models now, each on a different 60% of the examples, averaged: less luck from one training run
     "5 gradient boostings averaged": lambda: BaggingClassifier(new_model(), n_estimators=5, max_samples=0.6, bootstrap=False, random_state=0),
+    # day 6: the two that did best on gold, blended (their probabilities averaged)
+    "forest + careful boosting blend": lambda: VotingClassifier([("rf", KINDS["random forest"]()), ("gb", KINDS["careful gradient boosting"]())], voting="soft"),
 }
+# TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
+# pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend"]
+SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
 SPLITS = {SHARED: lambda tf, code: "all", "one per market": lambda tf, code: code, "one per candle size": lambda tf, code: tf,
           "one per market and candle size": lambda tf, code: f"{code}_{tf}"}
@@ -65,7 +75,7 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
     prog = RESULTS / "progress" / f"model_choice_{kind}_{group}_{rows}.json"
     prog.parent.mkdir(parents=True, exist_ok=True)
     done = json.loads(prog.read_text()) if prog.exists() else {}
-    tests = [(t, names) for t, names in (("kinds", list(KINDS)), ("split", list(SPLITS))) if which in ("both", t)]
+    tests = [(t, names) for t, names in (("kinds", list(KINDS)), ("split", list(SPLITS)), ("fair", FAIR)) if which in ("both", t)]
     need = [f"{t}|{n}|{r}|{e}" for t, names in tests for n in names for r in range(runs) for e in EXAMS]
     if any(k not in done for k in need):
         data = []
@@ -91,6 +101,18 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
                     parts.append((tf, code, with_extra(M.iloc[pick], tf, kind, Hn, barrier), y.iloc[pick].astype(int).to_numpy(),
                                   with_extra(M[m], tf, kind, Hn, barrier), y[m].astype(int).to_numpy()))
 
+                def fair(make):                              # right on the most-sure 10% / 25% of calls, same count for every model
+                    Xtr = pd.concat([p[2] for p in parts], ignore_index=True).astype("float32")
+                    model = make().fit(Xtr, np.concatenate([p[3] for p in parts]))
+                    pr = np.concatenate([model.predict_proba(p[4][Xtr.columns].astype("float32"))[:, 1] for p in parts if len(p[5])])
+                    y = np.concatenate([p[5] for p in parts if len(p[5])])
+                    order = np.argsort(-np.abs(pr - 0.5), kind="stable")
+                    out = []
+                    for share in SHARES:
+                        top = order[:max(1, int(share * len(y)))]
+                        out += [int(((pr[top] >= 0.5) == (y[top] == 1)).sum()), int(len(top))]
+                    return out
+
                 def score(make, key_of):
                     tot = np.zeros(4, dtype=int)
                     for g in sorted({key_of(p[0], p[1]) for p in parts}):
@@ -107,13 +129,25 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
                         k = f"{t}|{n}|{r}|{exam}"
                         if k in done:
                             continue
-                        if t == "split" and n == SHARED and f"kinds|{NOW}|{r}|{exam}" in done:
+                        if t == "fair":
+                            done[k] = fair(KINDS[n])
+                        elif t == "split" and n == SHARED and f"kinds|{NOW}|{r}|{exam}" in done:
                             done[k] = done[f"kinds|{NOW}|{r}|{exam}"]          # the very same model: no need to train it twice
                         else:
                             done[k] = score(KINDS[n] if t == "kinds" else new_model, SPLITS[SHARED] if t == "kinds" else SPLITS[n])
                         prog.write_text(json.dumps(done))
                 print(f"   … run {r + 1} of {runs}, exam {exam} done", flush=True)
     for t, names in tests:
+        if t == "fair":
+            print(f"\n🧠 C · THE FAIR COMPARISON · {kind.upper()} · {', '.join(codes)} · {', '.join(tfs)} · every model scored on the SAME number of calls · {runs} runs")
+            print(f"   {'':<34}{'most-sure 10% · 2025':<24}{'most-sure 10% · 2026':<24}{'most-sure 25% · 2025':<24}{'most-sure 25% · 2026':<24}better than now at 10% (runs)")
+            fa = lambda n, r, e, i: (lambda v: v[2 * i] / v[2 * i + 1] * 100)(done[f"fair|{n}|{r}|{e}"])
+            for n in names:
+                cells = "".join((lambda g: f"{g.mean():.1f}%  ({g.min():.1f} – {g.max():.1f})")(np.array([fa(n, r, e, i) for r in range(runs)])).ljust(24)
+                                for i in range(len(SHARES)) for e in EXAMS)
+                wins = [int(sum(fa(n, r, e, 0) > fa(NOW, r, e, 0) for r in range(runs))) for e in EXAMS]
+                print(f"   {n:<34}{cells}" + ("—" if n == NOW else f"2025: {wins[0]} of {runs} · 2026: {wins[1]} of {runs}"))
+            continue
         base = NOW if t == "kinds" else SHARED
         title = "A · WHICH KIND OF MODEL" if t == "kinds" else "B · HOW MUCH IS SHARED"
         print(f"\n🧠 {title} · {kind.upper()} · {', '.join(codes)} · {', '.join(tfs)} · right when ≥ 55% sure · {runs} runs")
@@ -134,7 +168,7 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", choices=["crypto", "gold", "forex"], help="one kind of market")
-    ap.add_argument("--test", choices=["both", "kinds", "split"], default="both")
+    ap.add_argument("--test", choices=["both", "kinds", "split", "fair"], default="both", help="both = all tests")
     ap.add_argument("--group", choices=list(GROUPS), default="long", help="long = 1h and 3h (default), short = 5m to 30m")
     ap.add_argument("--runs", type=int, default=4)
     ap.add_argument("--rows", type=int, default=20000, help="learning examples per market × candle size × look-ahead")

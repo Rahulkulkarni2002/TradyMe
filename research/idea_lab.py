@@ -465,6 +465,57 @@ def _news(df, V):
     return pd.DataFrame(out, index=t)
 
 
+def _swings(df, k: int = 3) -> list[tuple[int, int, float]]:
+    """Alternating swing highs (+1) and lows (−1) as (candle where it became KNOWN, kind, price): k candles after it happened."""
+    h, l = df["high"].to_numpy(), df["low"].to_numpy()
+    hi = (df["high"] == df["high"].rolling(2 * k + 1, center=True).max()).to_numpy()
+    lo = (df["low"] == df["low"].rolling(2 * k + 1, center=True).min()).to_numpy()
+    out: list[tuple[int, int, float]] = []
+    for j in range(k, len(df) - k):
+        for kind, flag, px in ((1, hi[j], h[j]), (-1, lo[j], l[j])):
+            if flag:
+                if out and out[-1][1] == kind:
+                    if (px - out[-1][2]) * kind > 0:
+                        out[-1] = (j + k, kind, px)
+                else:
+                    out.append((j + k, kind, px))
+    return out
+
+
+@idea("quasimodo", "quasimodo (over and under): a higher high then a lower low breaks the trend; price coming back to the old high is a sell zone (mirror for buys)")
+def _quasimodo(df, V):
+    c, a = df["close"].to_numpy(), _atr(df).to_numpy()
+    n = len(df)
+    level, side = np.full(n, np.nan), np.zeros(n)
+    sw = _swings(df)
+    for i in range(3, len(sw)):
+        (_, k1, p1), (_, _, p2), (_, _, p3), (t4, _, p4) = sw[i - 3:i + 1]
+        end = sw[i + 2][0] if i + 2 < len(sw) else n        # the zone stays alive for two more swings
+        if k1 == 1 and p3 > p1 and p4 < p2:                 # high, low, HIGHER high, LOWER low → sell when price returns to the first high
+            level[t4:end], side[t4:end] = p1, -1
+        elif k1 == -1 and p3 < p1 and p4 > p2:              # low, high, LOWER low, HIGHER high → buy when price returns to the first low
+            level[t4:end], side[t4:end] = p1, 1
+    dist = np.where(side != 0, (c - level) / np.where(a > 0, a, np.nan), 0.0)
+    at = ((side != 0) & (np.abs(dist) < 0.5)).astype(float) * side
+    return pd.DataFrame({"qm_side": side, "qm_dist": np.clip(np.nan_to_num(dist), -15, 15), "qm_at_level": at}, index=df.index)
+
+
+@idea("candles_price_action_3", "three price-action candles: key reversal (new low then close above the last high), pin bar at a 10-candle extreme, railroad tracks (two big opposite candles)")
+def _price_action(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    a, rng, body = _atr(df), (h - l).replace(0, np.nan), c - o
+    P = {}
+    P["key_reversal"] = ((l < l.shift(1)) & (c > h.shift(1))).astype(float) - ((h > h.shift(1)) & (c < l.shift(1))).astype(float)
+    low_wick, up_wick = (np.minimum(o, c) - l) / rng, (h - np.maximum(o, c)) / rng
+    P["pin_bar_extreme"] = (((low_wick > 0.66) & (l <= l.rolling(10).min()) & (rng > 0.8 * a)).astype(float)
+                            - ((up_wick > 0.66) & (h >= h.rolling(10).max()) & (rng > 0.8 * a)).astype(float))
+    big, alike = body.abs() > 0.8 * a, (body.abs() / body.shift(1).abs()).between(0.7, 1.4)
+    P["railroad_tracks"] = ((body.shift(1) < 0) & big.shift(1) & (body > 0) & big & alike).astype(float) - ((body.shift(1) > 0) & big.shift(1) & (body < 0) & big & alike).astype(float)
+    D = pd.DataFrame(P, index=df.index).rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    D["pa_sum"] = D.sum(axis=1)
+    return D.add_prefix("cdl3_")
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
