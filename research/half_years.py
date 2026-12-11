@@ -44,7 +44,7 @@ def run(codes: list[str], kind: str, group: str, first_year: int) -> None:
     print(f"   {'year':<7}" + "".join(f"{n:<26}" for n in SETS) + "both, learning from EVERYTHING before July")
     rng, totals = np.random.default_rng(5), {}
     for year in range(first_year, last.year + 1):
-        mid, start, end = (pd.Timestamp(f"{year}-{m}", tz=tz) for m in ("07-01", "01-01")) + (pd.Timestamp(f"{year + 1}-01-01", tz=tz),)
+        start, mid, end = (pd.Timestamp(d, tz=tz) for d in (f"{year}-01-01", f"{year}-07-01", f"{year + 1}-01-01"))
         if last < mid + pd.Timedelta(days=30):
             break
         cells = []
