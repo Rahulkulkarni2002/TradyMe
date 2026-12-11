@@ -18,6 +18,13 @@ buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, d
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend.
 
+## App model changed · 2026-12-11 · crypto, 1h and 3h (Rahul trained it on the Mac)
+
+`python -m research.simple_model --train --only long --markets BTC ETH SOL XRP --since 2017-09-01 --extra roc_12`
+39 inputs (support / resistance + candle patterns + roc_12), learning from Sep 2017 on, 1,186,175 examples.
+On 2026: right when ≥ 55% sure 55.7% of 5,830 (1h 55.3% of 4,243, 3h 56.8% of 1,587). One training run, so expect the true level
+near the tested average of about 54.6%. Gold, forex and the short candles are unchanged.
+
 ## Day 6 · 2026-12-11 · models, chart patterns, candle patterns, news
 
 ### Mac scoreboard since yesterday (2026-12-11 11:41 PST): the day 5 items on all markets
