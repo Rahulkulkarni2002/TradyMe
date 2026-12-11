@@ -18,6 +18,31 @@ buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, d
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend.
 
+## Rahul's test · 2026-12-12 · learn from 6 months, predict the next 6 months, every year (`python -m research.half_years`)
+
+CRYPTO (cloud copy; 1h and 3h; right when ≥ 55% sure). Gold and forex: to be run on the Mac.
+
+| Year | Support / resistance | Candle patterns | Both | Both, learning from everything before July |
+|---|---|---|---|---|
+| 2015 | 52.9% | 54.1% | 54.6% | 54.6% |
+| 2016 | 55.1% | 55.5% | 57.0% | 57.0% |
+| 2017 | 52.4% | 53.8% | 54.4% | 54.2% |
+| 2018 | 52.2% | 54.4% | 53.2% | 53.7% |
+| 2019 | 50.9% | 51.5% | 50.5% | 53.5% |
+| 2020 | 49.1% | 50.0% | 48.6% | 50.1% |
+| 2021 | 49.8% | 49.5% | 51.3% | 52.0% |
+| 2022 | 51.4% | 50.4% | 51.2% | 51.2% |
+| 2023 | 50.2% | 50.2% | 49.7% | 54.1% |
+| 2024 | 51.7% | 50.9% | 51.0% | 50.5% |
+| 2025 | 50.3% | 52.1% | 50.6% | 53.9% |
+| 2026 | 52.4% | 51.0% | 51.2% | 50.4% |
+| ALL | 51.4% | 52.0% | 51.7% | 53.5% |
+| above 50% | 10 of 12 years | 11 of 12 | 10 of 12 | 12 of 12 |
+
+- Both inputs are real: above 50% in almost every year. But the edge was much bigger in 2015 to 2018 (53 to 57%) than since 2019 (about 50 to 51%).
+- 6 months is too little to learn from. Learning from everything before is better overall (53.5% against 51.7%) and never fell below 50%.
+- 2015 and 2016 are Bitcoin only on this copy (the other coins start later).
+
 ## App model changed · 2026-12-11 · crypto, 1h and 3h (Rahul trained it on the Mac)
 
 `python -m research.simple_model --train --only long --markets BTC ETH SOL XRP --since 2017-09-01 --extra roc_12`

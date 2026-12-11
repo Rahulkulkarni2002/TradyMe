@@ -79,7 +79,7 @@ def run(codes: list[str], kind: str, group: str, first_year: int) -> None:
         print(f"   {year:<7}" + "".join(f"{c:<26}" for c in cells[:3]) + cells[3], flush=True)
     names = list(SETS) + ["everything"]
     print(f"   {'ALL':<7}" + "".join((f"{totals[n][0] / max(totals[n][1], 1) * 100:.1f}%  ({totals[n][1]:,})" if n in totals else "—").ljust(26) for n in names))
-    print(f"   {'':<7}" + "".join((f"above 50% in {totals[n][2]} of {totals[n][3]} years" if n in totals else "—").ljust(26) for n in names))
+    print(f"   {'':<7}" + "".join((f"> 50% in {totals[n][2]} of {totals[n][3]} years" if n in totals else "—").ljust(26) for n in names))
     print("   In the last year the second half may not be finished yet, so it has fewer calls.", flush=True)
 
 
