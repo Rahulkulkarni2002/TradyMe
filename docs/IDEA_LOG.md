@@ -14,9 +14,45 @@ How to run on the Mac (tests only what is new, gold + forex + crypto):
 
 session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, candle_streak, candle_shape, price_gap,
 breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range, multi_day_momentum, realized_variance, futures_positions,
-buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, dollar_strength, session_moves, abcd_harmonic, candles_rare_5, news_times,
+buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, dollar_strength, session_moves, abcd_harmonic, candles_rare_5, news_times, quasimodo, candles_price_action_3,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
-careful gradient boosting, 5 gradient boostings averaged.
+careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend.
+
+## Day 6 · 2026-12-11 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard since yesterday (2026-12-11 11:41 PST): the day 5 items on all markets
+- Models, GOLD: **careful gradient boosting 56.2% / 54.5% against 53.3% / 52.1% now, 4 of 4 runs on both years** (834 confident
+  calls in 2026 against 2,717). 5 boostings averaged 53.9% / 52.3% (2 of 4, 2 of 4): no real difference.
+- Models, FOREX: careful boosting 52.5% / 58.8% (1 of 4 on 2025, 4 of 4 on 2026; 346 calls): 2026 only. Averaged 51.5% / 55.4%: no.
+- Models, CRYPTO (Mac): careful boosting 50.6% / 50.6% (worse on 2025). Averaged 53.1% / 50.0%: no real difference.
+- Inputs, GOLD: abcd_harmonic +1.02 / −0.43, news_times −0.17 / −0.22, candles_rare_5 −0.05 / −1.39: no real difference.
+- Inputs, FOREX: news_times +0.18 / +2.25 (2 of 6, 5 of 6), abcd_harmonic −1.20 / +1.93, candles_rare_5 −0.60 / −0.33: no real difference.
+- Inputs, CRYPTO (Mac): abcd_harmonic +0.01 / +1.55, candles_rare_5 −0.22 / −0.05, news_times −0.51 / +0.19: no real difference.
+
+Both models that beat gold's current one (random forest, careful boosting) make far fewer confident calls. "Right when ≥ 55% sure"
+flatters a shy model, because its sure calls are a pickier set. So today adds a fair test (test C in research/model_choice.py):
+every model is scored on the same number of calls, its own most-sure 10% and 25%.
+
+### 1. Models
+| Model | Where from | Crypto (cloud) | Gold / forex |
+|---|---|---|---|
+| forest + careful boosting blend (the two gold winners, probabilities averaged) | soft-voting ensembles, standard practice | DAY6_M1 | waiting for the Mac |
+| fair comparison, same number of calls (test C) | calibration / coverage: compare models at equal coverage, not at a fixed probability | DAY6_F1 | waiting for the Mac |
+
+### 2. Chart patterns
+| Pattern | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
+|---|---|---|---|---|
+| quasimodo (over and under: higher high then lower low, sell zone at the old high; mirror for buys) | price-action / harmonic pattern scanners (TradingView open scripts) | DAY6_C1 | | waiting for the Mac |
+
+### 3. Candle patterns
+| Pattern | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
+|---|---|---|---|---|
+| candles_price_action_3 (key reversal, pin bar at a 10-candle extreme, railroad tracks) | price-action trading literature; candlestick backtest rankings (Quantified Strategies) | DAY6_P1 | | waiting for the Mac |
+
+### 4. News
+Tried to fetch the official calendars (Fed rate decisions, US inflation release days) to check yesterday's dates and add inflation.
+Blocked: this cloud computer is not allowed to reach federalreserve.gov or bls.gov, and FRED's calendar page refuses automated
+readers. Asked Rahul to allow the two official sites. No new news input today.
 
 ## Mac scoreboard · 2026-12-10 15:39 PST (automatic tester, first round)
 
