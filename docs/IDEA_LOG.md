@@ -51,8 +51,9 @@ every model is scored on the same number of calls, its own most-sure 10% and 25%
 
 ### 4. News
 Tried to fetch the official calendars (Fed rate decisions, US inflation release days) to check yesterday's dates and add inflation.
-Blocked: this cloud computer is not allowed to reach federalreserve.gov or bls.gov, and FRED's calendar page refuses automated
-readers. Asked Rahul to allow the two official sites. No new news input today.
+Rahul allowed federalreserve.gov and bls.gov. All 95 rate-decision dates in `news_times` (2015 to 2026) now match the Fed's
+official calendar. bls.gov still refuses automated readers (error 403), so inflation (CPI) release days are not in yet: next news step
+is another source for them. No new news input today.
 
 ## Mac scoreboard · 2026-12-10 15:39 PST (automatic tester, first round)
 
