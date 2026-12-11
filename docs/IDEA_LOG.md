@@ -36,18 +36,18 @@ every model is scored on the same number of calls, its own most-sure 10% and 25%
 ### 1. Models
 | Model | Where from | Crypto (cloud) | Gold / forex |
 |---|---|---|---|
-| forest + careful boosting blend (the two gold winners, probabilities averaged) | soft-voting ensembles, standard practice | DAY6_M1 | waiting for the Mac |
-| fair comparison, same number of calls (test C) | calibration / coverage: compare models at equal coverage, not at a fixed probability | DAY6_F1 | waiting for the Mac |
+| forest + careful boosting blend (the two gold winners, probabilities averaged) | soft-voting ensembles, standard practice | when ≥ 55% sure: 54.4% / 54.6% against 53.9% / 53.9%, 4 of 4 both years, but on fewer calls (3,230 against 6,987). In the fair test it is NOT better: 53.3% / 52.1% against 53.0% / 52.7% on the most-sure 10% (2 of 4, 1 of 4) | waiting for the Mac |
+| fair comparison, same number of calls (test C) | calibration / coverage: compare models at equal coverage, not at a fixed probability | on the same number of calls every model is about equal: now 53.0% / 52.7%, random forest 53.3% / 52.2%, extra trees 53.6% / 52.8%, careful boosting 53.1% / 51.8%. So on crypto the wins in test A came from being pickier, not from being better | waiting for the Mac |
 
 ### 2. Chart patterns
 | Pattern | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
 |---|---|---|---|---|
-| quasimodo (over and under: higher high then lower low, sell zone at the old high; mirror for buys) | price-action / harmonic pattern scanners (TradingView open scripts) | DAY6_C1 | | waiting for the Mac |
+| quasimodo (over and under: higher high then lower low, sell zone at the old high; mirror for buys) | price-action / harmonic pattern scanners (TradingView open scripts) | +0.51 (5 runs) | −0.53: no real difference | waiting for the Mac |
 
 ### 3. Candle patterns
 | Pattern | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
 |---|---|---|---|---|
-| candles_price_action_3 (key reversal, pin bar at a 10-candle extreme, railroad tracks) | price-action trading literature; candlestick backtest rankings (Quantified Strategies) | DAY6_P1 | | waiting for the Mac |
+| candles_price_action_3 (key reversal, pin bar at a 10-candle extreme, railroad tracks) | price-action trading literature; candlestick backtest rankings (Quantified Strategies) | −0.62 | −1.41: worse | waiting for the Mac |
 
 ### 4. News
 Tried to fetch the official calendars (Fed rate decisions, US inflation release days) to check yesterday's dates and add inflation.
