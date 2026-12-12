@@ -32,22 +32,22 @@ careful gradient boosting, 5 gradient boostings averaged, forest + careful boost
 ### 1. Models
 | Model | Where from | Crypto (cloud) | Gold / forex |
 |---|---|---|---|
-| careful extra trees (400 trees, bigger leaves, half the inputs per split) | follow-up on extra trees, the only model with a sign in the fair test on gold and crypto | DAY7_M1 | waiting for the Mac |
+| careful extra trees (400 trees, bigger leaves, half the inputs per split) | follow-up on extra trees, the only model with a sign in the fair test on gold and crypto | when ≥ 55% sure 54.3% / 53.4% against 53.9% / 53.9% (3 of 4, 1 of 4). Fair test, most-sure 10%: 54.0% / 52.5% against 53.0% / 52.7%: better on 2025 only. No real difference | waiting for the Mac |
 
 ### 2. Chart patterns
 | Pattern | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
 |---|---|---|---|---|
-| three_drives (three pushes to new highs or lows, each weaker) | harmonic / price-action pattern catalogues | DAY7_C1 | | waiting for the Mac |
+| three_drives (three pushes to new highs or lows, each weaker) | harmonic / price-action pattern catalogues | +0.42 | −0.72: no real difference | waiting for the Mac |
 
 ### 3. Candle patterns
 | Pattern | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
 |---|---|---|---|---|
-| candles_trap_2 (hikkake, failed outside candle) | Dan Chesler's hikkake pattern; price-action trap set-ups | DAY7_P1 | | waiting for the Mac |
+| candles_trap_2 (hikkake, failed outside candle) | Dan Chesler's hikkake pattern; price-action trap set-ups | −0.40 | −1.27: worse | waiting for the Mac |
 
 ### 4. News / outside information
 | Step | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
 |---|---|---|---|---|
-| macro_daily: yesterday's US 10-year and 2-year rates, the real rate, the rate curve and the fear index (level, 1 / 5 / 20-day change). Free from FRED, no key (`python -m research.macro`) | gold's known drivers: real interest rates and risk mood | DAY7_N1 | | waiting for the Mac (also gets the 12-year check there) |
+| macro_daily: yesterday's US 10-year and 2-year rates, the real rate, the rate curve and the fear index (level, 1 / 5 / 20-day change). Free from FRED, no key (`python -m research.macro`) | gold's known drivers: real interest rates and risk mood | +0.14 | −1.86: no real difference (it was built for gold) | waiting for the Mac (also gets the 12-year check there) |
 
 The Mac's automatic tester now downloads these numbers by itself each round, and runs the 12-year check
 (`python -m research.half_years --idea macro_daily`) on gold and forex.
