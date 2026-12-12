@@ -14,9 +14,43 @@ How to run on the Mac (tests only what is new, gold + forex + crypto):
 
 session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, candle_streak, candle_shape, price_gap,
 breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range, multi_day_momentum, realized_variance, futures_positions,
-buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, dollar_strength, session_moves, abcd_harmonic, candles_rare_5, news_times, quasimodo, candles_price_action_3,
+buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, dollar_strength, session_moves, abcd_harmonic, candles_rare_5, news_times, quasimodo, candles_price_action_3, macro_daily, three_drives, candles_trap_2,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
-careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend.
+careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees.
+
+## Day 7 · 2026-12-12 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard since yesterday (2026-12-11 22:03 PST): the day 6 items on all markets
+- **The fair test on GOLD (same number of calls for every model): the gold "winners" are not better.** Most-sure 10% of calls,
+  2025 / 2026: now 54.3% / 53.0%; random forest 55.9% / 52.1% (2 of 4, 1 of 4); careful boosting 55.5% / 51.6% (3 of 4, 0 of 4);
+  blend 56.7% / 53.0% (4 of 4, 2 of 4). They looked better in test A only because they make fewer calls
+  (blend: 59.0% / 56.8% on 703 calls against 2,717). Extra trees 56.2% / 53.8% (3 of 4, 3 of 4): the only small sign.
+- Fair test, FOREX: careful boosting 51.6% / 52.1% against 51.0% / 51.1% (3 of 4, 4 of 4), about half a point. Extra trees 2026 only.
+- Fair test, CRYPTO (Mac): extra trees 53.8% / 51.7% against 53.1% / 51.0% (3 of 4, 4 of 4), about half a point. Others equal.
+- Inputs: quasimodo and candles_price_action_3: no real difference on gold, forex or crypto.
+
+### 1. Models
+| Model | Where from | Crypto (cloud) | Gold / forex |
+|---|---|---|---|
+| careful extra trees (400 trees, bigger leaves, half the inputs per split) | follow-up on extra trees, the only model with a sign in the fair test on gold and crypto | DAY7_M1 | waiting for the Mac |
+
+### 2. Chart patterns
+| Pattern | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
+|---|---|---|---|---|
+| three_drives (three pushes to new highs or lows, each weaker) | harmonic / price-action pattern catalogues | DAY7_C1 | | waiting for the Mac |
+
+### 3. Candle patterns
+| Pattern | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
+|---|---|---|---|---|
+| candles_trap_2 (hikkake, failed outside candle) | Dan Chesler's hikkake pattern; price-action trap set-ups | DAY7_P1 | | waiting for the Mac |
+
+### 4. News / outside information
+| Step | Where from | Crypto 2025 | Crypto 2026 | Gold / forex |
+|---|---|---|---|---|
+| macro_daily: yesterday's US 10-year and 2-year rates, the real rate, the rate curve and the fear index (level, 1 / 5 / 20-day change). Free from FRED, no key (`python -m research.macro`) | gold's known drivers: real interest rates and risk mood | DAY7_N1 | | waiting for the Mac (also gets the 12-year check there) |
+
+The Mac's automatic tester now downloads these numbers by itself each round, and runs the 12-year check
+(`python -m research.half_years --idea macro_daily`) on gold and forex.
 
 ## Rahul's test · 2026-12-12 · learn from 6 months, predict the next 6 months, every year (`python -m research.half_years`)
 
