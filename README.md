@@ -18,7 +18,7 @@ went after similar past patterns, and lets you practise trades with paper money 
 
 | Feature | What you see |
 |---|---|
-| 🧠 **Prediction model** | A gradient-boosting model per kind of market (crypto, gold, forex). It looks at two things, support / resistance zones and well-known candle patterns, learns from about 10 years of candles (less for newer markets) and gives "up X% / down Y%" for the next few candles or hours. |
+| 🧠 **Prediction model** | A gradient-boosting model per kind of market (crypto, gold, forex). It looks at support / resistance zones and well-known candle patterns (plus one momentum input for crypto), learns from about 10 years of candles (less for newer markets) and gives "up X% / down Y%" for the next few candles or hours. |
 | ▲▼ **Chart arrows** | Up/down arrows on the chart for every market and candle size. Big arrows with a % mean the model is sure. A live right/wrong score is shown on the chart. |
 | 🔮 **Look-alike forecast** | Finds the most similar moments in history and draws the range price moved in afterwards (likely band, wide band, middle path), compared against a random-walk baseline. |
 | 🎯 **Trade plan** | Stop-loss and 3 targets as prices, each with "how often this was reached before". |
@@ -44,19 +44,29 @@ went after similar past patterns, and lets you practise trades with paper money 
 Prediction accuracy is **not** trading profit: a model can be right more often than wrong and still lose money
 after costs.
 
-**Latest result (December 2026, unseen 2026 data, 1-hour and 3-hour candles):** when the model is at least 55%
-sure, its up / down call is right about **52.5% of the time on crypto, 52% on gold and 53% on forex**. These are
-averages over 100 separate training runs per market, not one lucky run: single runs ranged from 48% to 58%, and
-crypto beat a coin flip in 99 of 100 runs. On 5 to 30 minute candles it is close to a coin flip. With fees and
-slippage included, these predictions have **not** made money as trades yet.
+**Latest result (December 2026, 1-hour and 3-hour candles, calls the model is at least 55% sure of):**
 
-**What has been tried to improve it:** an automatic tester (`research/idea_lab.py`) adds one new input at a time
-to the model and scores it on two unseen years (2025 and 2026), several training runs each. More than 130 inputs
-have been through it so far: chart patterns, RSI, MACD, Bollinger bands, VWAP, futures positions, buy / sell
-pressure and every input of an earlier 123-input model. Most make no real difference. A group of 24 momentum
-inputs improved crypto on one copy of the price history and not on another, so it was not adopted. Five different
-kinds of model (gradient boosting, random forest, extra trees, logistic regression, a neural network) all land in
-the same 50–54% range. Every result is logged in [`docs/IDEA_LOG.md`](docs/IDEA_LOG.md).
+| Market | Unseen 2026 | Walk-forward over 12 years (2015 to 2026) |
+|---|---|---|
+| Crypto | about 54.6% (was 52.5% before the last change) | 54.5%, above a coin flip in 9 of 12 years; strong 2015 to 2018, weak since 2019 |
+| Gold | about 52% | 51.3%, above a coin flip in 8 of 12 years: not a steady edge |
+| Forex | about 53% | 50.0%: a coin flip |
+
+The 2026 numbers are averages over many separate training runs, not one lucky run. The walk-forward test
+(`research/half_years.py`) studies everything before July of each year and predicts July to December of that year.
+It showed that the gold and forex numbers on 2025 and 2026 came from a good stretch, so chart inputs alone are not
+enough for those two markets. On 5 to 30 minute candles every market is close to a coin flip. With fees and slippage
+included, these predictions have **not** made money as trades yet.
+
+**What has been tried to improve it:** an automatic tester (`research/idea_lab.py`, run daily by
+`research/auto_lab.py`) adds one new input at a time to the model and scores it on two unseen years (2025 and 2026),
+several training runs each. More than 140 inputs have been through it: chart patterns, candle patterns, RSI, MACD,
+Bollinger bands, VWAP, futures positions, the dollar's strength, scheduled news times and every input of an earlier
+123-input model. Most make no real difference. Two changes held up for crypto and are in the model: leaving out
+history before September 2017, and one momentum input (price change over 12 candles), found by a step-by-step search
+over every pair of the 24 best inputs (`research/combine.py`). Seven kinds of model (gradient boosting, random forest,
+extra trees, logistic regression, a neural network and two more careful boosting set-ups) come out about equal once
+each is scored on the same number of calls. Every result is logged in [`docs/IDEA_LOG.md`](docs/IDEA_LOG.md).
 
 **What the same pipeline predicts well:** asked "will the next 4 candles move more than usual?" instead of
 "up or down?", a model is right about 70% of the time on unseen 2026 data, and about 80% when it is very sure
