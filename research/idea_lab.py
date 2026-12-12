@@ -516,6 +516,46 @@ def _price_action(df, V):
     return D.add_prefix("cdl3_")
 
 
+@idea("macro_daily", "yesterday's US numbers: 10-year and 2-year interest rates, the REAL interest rate, the rate curve, the fear index (level and 1 / 5 / 20-day change)")
+def _macro(df, V):
+    from . import macro
+    return macro.inputs(df.index)
+
+
+@idea("three_drives", "three drives: three pushes to new highs (or lows), each smaller than the last: the move is running out of strength")
+def _three_drives(df, V):
+    c, a = df["close"].to_numpy(), _atr(df).to_numpy()
+    n = len(df)
+    sig, fade = np.zeros(n), np.zeros(n)
+    sw = _swings(df)
+    for i in range(4, len(sw)):
+        (_, k1, p1), (_, _, q1), (_, _, p2), (_, _, q2), (t3, k3, p3) = sw[i - 4:i + 1]
+        if k1 != k3:
+            continue
+        d1, d2 = (p2 - p1) * k3, (p3 - p2) * k3              # how far each new push went beyond the last one
+        end = sw[i + 1][0] if i + 1 < len(sw) else n
+        if d1 > 0 and d2 > 0 and (q2 - q1) * k3 > 0:         # three rising highs with rising lows between (mirror for lows)
+            fade[t3:end] = np.clip(d2 / d1, 0, 3)
+            if d2 < 0.8 * d1:
+                sig[t3:min(end, t3 + 6)] = -k3               # third push weaker → expect a turn the other way
+    return pd.DataFrame({"drives_signal": sig, "drives_fade": fade}, index=df.index)
+
+
+@idea("candles_trap_2", "two 'trap' candles: hikkake (an inside candle, a false break one way, then a close the other way) and a failed outside candle")
+def _traps(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    inside = (h.shift(2) < h.shift(3)) & (l.shift(2) > l.shift(3))                 # candle −2 sits inside candle −3
+    fake_dn = inside & (l.shift(1) < l.shift(2)) & (h.shift(1) < h.shift(2))       # candle −1 breaks down out of it…
+    fake_up = inside & (h.shift(1) > h.shift(2)) & (l.shift(1) > l.shift(2))
+    hik = (fake_dn & (c > h.shift(2))).astype(float) - (fake_up & (c < l.shift(2))).astype(float)   # …and this candle closes back through the other side
+    outside = (h.shift(1) > h.shift(2)) & (l.shift(1) < l.shift(2))
+    up1, dn1 = c.shift(1) > o.shift(1), c.shift(1) < o.shift(1)
+    fail = (outside & dn1 & (c > h.shift(1))).astype(float) - (outside & up1 & (c < l.shift(1))).astype(float)
+    D = pd.DataFrame({"hikkake": hik, "failed_outside": fail}, index=df.index).rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    D["trap_sum"] = D.sum(axis=1)
+    return D.add_prefix("cdl4_")
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)

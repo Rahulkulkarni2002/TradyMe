@@ -56,9 +56,11 @@ KINDS = {
     # day 6: the two that did best on gold, blended (their probabilities averaged)
     "forest + careful boosting blend": lambda: VotingClassifier([("rf", KINDS["random forest"]()), ("gb", KINDS["careful gradient boosting"]())], voting="soft"),
 }
+KINDS["careful extra trees"] = lambda: make_pipeline(SimpleImputer(strategy="median"), ExtraTreesClassifier(   # day 7: extra trees had the only fair-test sign on gold
+    400, min_samples_leaf=150, max_features=0.5, max_samples=0.5, bootstrap=True, n_jobs=-1, random_state=0))
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees"]
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
 SPLITS = {SHARED: lambda tf, code: "all", "one per market": lambda tf, code: code, "one per candle size": lambda tf, code: tf,

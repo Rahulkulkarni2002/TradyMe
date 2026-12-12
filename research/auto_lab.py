@@ -30,6 +30,7 @@ LOGS = ROOT / "research" / "results" / "progress"
 LOG, LOCK = LOGS / "auto_lab.log", LOGS / "auto_lab.lock"
 LABEL = "com.tradyme.autolab"
 PLIST = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
+WALK = ["macro_daily"]                                    # inputs that also get the 12-year check
 PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 
@@ -60,6 +61,8 @@ def one_round(test: bool = True, push: bool = True) -> None:
         code, out = sh("git", "pull", "--ff-only", "-q")
         say("got the newest ideas" if code == 0 else f"could not get the newest ideas (testing what is here): {out[-300:]}")
         if test:
+            code, out = sh(sys.executable, "-m", "research.macro")
+            say("downloaded the daily US rates and fear index" if code == 0 else f"could not download the daily US numbers (inputs that need them are skipped): {out[-300:]}")
             say("1 of 2 · testing every new KIND OF MODEL on all markets (gold first)…")
             code, out = sh(sys.executable, "-m", "research.model_choice", "--test", "kinds")
             code2, out2 = sh(sys.executable, "-m", "research.model_choice", "--test", "fair")
@@ -71,10 +74,21 @@ def one_round(test: bool = True, push: bool = True) -> None:
         _, models = sh(sys.executable, "-m", "research.model_choice", "--test", "kinds") if test else (0, "")
         if test:
             models += "\n" + sh(sys.executable, "-m", "research.model_choice", "--test", "fair")[1]
+        walk = ""
+        for name in (WALK if test else []):                  # the 12-year check (learn up to June, predict July to December) for chosen inputs
+            keep = LOGS / f"walk_{name}.txt"
+            if not keep.exists():
+                say(f"12-year check of {name} on gold and forex…")
+                parts = [sh(sys.executable, "-m", "research.half_years", "--idea", name, "--only", k) for k in ("gold", "forex")]
+                if all(c == 0 for c, _ in parts):
+                    keep.write_text("\n".join("\n".join(l for l in o.splitlines() if "inputs ready" not in l) for _, o in parts))
+            walk += (keep.read_text() + "\n") if keep.exists() else ""
         _, board = sh(sys.executable, "-m", "research.idea_lab", "--board")
         models = "\n".join(l for l in models.splitlines() if "… run" not in l and "inputs ready" not in l)
         old = OUT.read_text() if OUT.exists() else ""
         body = ("## Kinds of model\n\n```\n" + models + "\n```\n\n" if models else "") + "## Inputs (patterns, candle patterns, news, other ideas)\n\n```\n" + board + "\n```\n"
+        if walk:
+            body += "\n## 12-year check (learn up to June, predict July to December, every year)\n\n```\n" + walk + "```\n"
         if body in old:
             say("nothing new on the scoreboard")
             return
