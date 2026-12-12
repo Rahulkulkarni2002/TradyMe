@@ -43,6 +43,23 @@ CRYPTO (cloud copy; 1h and 3h; right when ≥ 55% sure). Gold and forex: to be r
 - 6 months is too little to learn from. Learning from everything before is better overall (53.5% against 51.7%) and never fell below 50%.
 - 2015 and 2016 are Bitcoin only on this copy (the other coins start later).
 
+### The same test on the Mac (2026-12-12): gold and forex
+
+Right when ≥ 55% sure, all 12 years together (years above 50%):
+
+| Market | Support / resistance | Candle patterns | Both | Both, learning from everything before July |
+|---|---|---|---|---|
+| GOLD | 50.1% (7 of 12) | 50.8% (7 of 12) | 50.8% (7 of 12) | 51.3% (8 of 12) |
+| FOREX | 50.1% (6 of 12) | 50.3% (7 of 12) | 50.0% (7 of 12) | 50.0% (8 of 12) |
+| CRYPTO (Mac) | 51.7% (10 of 12) | 52.9% (11 of 12) | 52.4% (10 of 12) | 54.5% (9 of 12) |
+
+- GOLD: over 12 years the two inputs are close to a coin flip. Good years (2023 to 2025: 52 to 57%) are balanced by bad ones
+  (2018, 2021, 2022: 48 to 49%). The 52 to 53% seen on 2025 and 2026 came in a good stretch, so it is not a steady edge.
+- FOREX: a coin flip in every column. Support / resistance and candle patterns do not predict forex on 1h and 3h candles.
+- CRYPTO: real edge, strong 2015 to 2018, weak since 2019.
+- Meaning: for gold and forex, chart inputs alone are not enough. The gain has to come from other information (news, rates, positioning)
+  or from only speaking on the few calls the model is very sure of.
+
 ## App model changed · 2026-12-11 · crypto, 1h and 3h (Rahul trained it on the Mac)
 
 `python -m research.simple_model --train --only long --markets BTC ETH SOL XRP --since 2017-09-01 --extra roc_12`
