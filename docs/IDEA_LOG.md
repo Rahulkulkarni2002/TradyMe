@@ -60,6 +60,18 @@ Right when ≥ 55% sure, all 12 years together (years above 50%):
 - Meaning: for gold and forex, chart inputs alone are not enough. The gain has to come from other information (news, rates, positioning)
   or from only speaking on the few calls the model is very sure of.
 
+### WHEN is it right? (Mac, 2026-12-12, `python -m research.half_years --sure`, 12 years, studies everything before July)
+
+- GOLD: no strong pocket. All calls 50.6%; ≥ 55% sure 51.3% (8 of 12 years); ≥ 60% 52.1% (9 of 12); ≥ 65% 51.8%; ≥ 70% 53.1% (6 of 12).
+  By look-ahead (≥ 55% sure): 1h n5 51.6% (10 of 12), 1h h6 52.6% (9 of 12), 3h h6 54.2% (664 calls, 9 of 12), the rest 50 to 52%.
+  A small lean toward the longer look-ahead, nothing more.
+- FOREX: 50% in every row and column. No pocket anywhere.
+- CRYPTO: all calls 51.7%, ≥ 55% sure 54.5%. More sure was better up to 2017 (58 to 70%) and is NOT better since 2018.
+  By look-ahead every row is 53 to 56%; 1h h6 is the steadiest (above 50% in 11 of 12 years).
+
+Conclusion: for gold and forex the chart-only model has nothing reliable to show, however the calls are sorted. Next for gold:
+information from outside the chart (US yields, real yields, the dollar index, market fear, inflation days).
+
 ## App model changed · 2026-12-11 · crypto, 1h and 3h (Rahul trained it on the Mac)
 
 `python -m research.simple_model --train --only long --markets BTC ETH SOL XRP --since 2017-09-01 --extra roc_12`
