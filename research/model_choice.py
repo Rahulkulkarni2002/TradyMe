@@ -58,9 +58,34 @@ KINDS = {
 }
 KINDS["careful extra trees"] = lambda: make_pipeline(SimpleImputer(strategy="median"), ExtraTreesClassifier(   # day 7: extra trees had the only fair-test sign on gold
     400, min_samples_leaf=150, max_features=0.5, max_samples=0.5, bootstrap=True, n_jobs=-1, random_state=0))
+class SecondOpinion:
+    """Day 8 · "meta-labeling" (López de Prado, Advances in Financial Machine Learning, ch. 3). Two models:
+    the first says UP or DOWN; the second has watched the first one's past calls (made on examples it had not learned
+    from) and says how likely THIS call is to be right. The answer is the first model's direction with the second's sureness."""
+
+    def fit(self, X, y):
+        from sklearn.model_selection import cross_val_predict
+        p = cross_val_predict(new_model(), X, y, cv=3, method="predict_proba")[:, 1]
+        self.first = new_model().fit(X, y)
+        self.second = HistGradientBoostingClassifier(max_iter=200, max_depth=3, learning_rate=0.03, min_samples_leaf=200, l2_regularization=5.0,
+                                                     early_stopping=False, random_state=7).fit(self._plus(X, p), ((p >= 0.5) == (y == 1)).astype(int))
+        return self
+
+    @staticmethod
+    def _plus(X, p):
+        return np.column_stack([np.asarray(X, dtype="float32"), p, np.abs(p - 0.5)])
+
+    def predict_proba(self, X):
+        p = self.first.predict_proba(X)[:, 1]
+        right = np.clip(self.second.predict_proba(self._plus(X, p))[:, 1], 0.5, 1.0)      # how likely this call is right
+        up = np.where(p >= 0.5, right, 1 - right)
+        return np.column_stack([1 - up, up])
+
+
+KINDS["second opinion (two models)"] = SecondOpinion
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)"]
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
 SPLITS = {SHARED: lambda tf, code: "all", "one per market": lambda tf, code: code, "one per candle size": lambda tf, code: tf,

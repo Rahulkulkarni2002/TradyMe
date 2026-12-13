@@ -14,9 +14,38 @@ How to run on the Mac (tests only what is new, gold + forex + crypto):
 
 session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, candle_streak, candle_shape, price_gap,
 breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range, multi_day_momentum, realized_variance, futures_positions,
-buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, dollar_strength, session_moves, abcd_harmonic, candles_rare_5, news_times, quasimodo, candles_price_action_3, macro_daily, three_drives, candles_trap_2,
+buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, dollar_strength, session_moves, abcd_harmonic, candles_rare_5, news_times, quasimodo, candles_price_action_3, macro_daily, three_drives, candles_trap_2, divergence, candles_with_volume, news_uncertainty,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
-careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees.
+careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models).
+
+## Day 8 · 2026-12-13 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard since yesterday
+- No new scoreboard. The last one is still 2026-12-11 22:03 PST, so the day 7 items (interest rates on gold with the
+  12-year check, careful extra trees, three drives, trap candles) have not come back from the Mac yet.
+
+### 1 · Models
+- `second opinion (two models)`: "meta-labeling" (López de Prado, *Advances in Financial Machine Learning*, 2018, ch. 3).
+  The first model says UP or DOWN. A second model has watched the first one's past calls and says how likely THIS call
+  is to be right. Crypto result: see below.
+
+### 2 · Chart patterns
+- `divergence`: price makes a new high but RSI / MACD does not (regular divergence), plus hidden divergence
+  (Murphy, *Technical Analysis of the Financial Markets*; Babypips divergence cheat sheet). Checked at swing points only.
+
+### 3 · Candle patterns
+- `candles_with_volume`: the same candle signals, counted stronger on a loud candle (much more trading than usual) and
+  weaker on a quiet one (Nison and Bulkowski both say volume confirms a candle pattern).
+
+### 4 · News
+- `news_uncertainty`: two free DAILY indexes built by counting newspaper stories about economic uncertainty
+  (Baker, Bloom and Davis, policyuncertainty.com; served by FRED as USEPUINDXD and WLEMUINDXD, back to 1985, no key).
+  This is the first input made from real news text. Yesterday's value only. Also added to the 12-year check on the Mac.
+- Still open: inflation (CPI) release dates (the official site refuses automatic readers), and GDELT news tone
+  (free, back to 2017, but it refused this cloud computer for too many requests; the Mac could fetch it).
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+(running, results to follow)
 
 ## Day 7 · 2026-12-12 · models, chart patterns, candle patterns, news
 

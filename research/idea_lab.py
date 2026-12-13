@@ -519,7 +519,7 @@ def _price_action(df, V):
 @idea("macro_daily", "yesterday's US numbers: 10-year and 2-year interest rates, the REAL interest rate, the rate curve, the fear index (level and 1 / 5 / 20-day change)")
 def _macro(df, V):
     from . import macro
-    return macro.inputs(df.index)
+    return macro.inputs(df.index, macro.SERIES)
 
 
 @idea("three_drives", "three drives: three pushes to new highs (or lows), each smaller than the last: the move is running out of strength")
@@ -554,6 +554,50 @@ def _traps(df, V):
     D = pd.DataFrame({"hikkake": hik, "failed_outside": fail}, index=df.index).rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
     D["trap_sum"] = D.sum(axis=1)
     return D.add_prefix("cdl4_")
+
+
+@idea("divergence", "divergence: price makes a new high but RSI / MACD does not (the push is weaker than it looks), and the mirror for lows; checked at swing points")
+def _divergence(df, V):
+    c = df["close"]
+    d = c.diff()
+    rsi = (100 - 100 / (1 + d.clip(lower=0).ewm(alpha=1 / 14).mean() / (-d.clip(upper=0)).ewm(alpha=1 / 14).mean().replace(0, np.nan))).to_numpy()
+    hist = ((c.ewm(span=12).mean() - c.ewm(span=26).mean()) / _atr(df)).to_numpy()
+    n = len(df)
+    out = {"div_rsi": np.zeros(n), "div_macd": np.zeros(n), "div_hidden": np.zeros(n)}
+    sw = _swings(df)                                         # (candle where the swing is KNOWN, +1 high / −1 low, price)
+    for i in range(2, len(sw)):
+        (t1, k1, p1), (t3, k3, p3) = sw[i - 2], sw[i]
+        if k1 != k3 or t3 - t1 > 60:
+            continue
+        a, b = max(t1 - 3, 0), max(t3 - 3, 0)                # the swing itself is 3 candles before it is known
+        end = min(n, t3 + 6)
+        newer = (p3 - p1) * k3 > 0                           # a higher high (or a lower low)
+        for name, x in (("div_rsi", rsi), ("div_macd", hist)):
+            if newer and (x[b] - x[a]) * k3 < 0:             # price went further, the indicator did not → expect a turn
+                out[name][t3:end] = -k3
+        if not newer and (rsi[b] - rsi[a]) * k3 > 0:         # hidden divergence: price held back, RSI went further → trend continues
+            out["div_hidden"][t3:end] = -k3
+    return pd.DataFrame(out, index=df.index)
+
+
+@idea("candles_with_volume", "candle patterns WITH volume: the same candle signals, but counted stronger when the candle traded much more than usual and weaker when it was quiet")
+def _candle_volume(df, V):
+    if "volume" not in df or not (df["volume"] > 0).any():
+        return pd.DataFrame(index=df.index)
+    from .simple_model import pattern_inputs
+    vol = df["volume"].astype(float)
+    rel = (vol / vol.rolling(50, min_periods=10).mean().replace(0, np.nan)).clip(0, 5).fillna(1.0)
+    body = (df["close"] - df["open"]) / _atr(df).replace(0, np.nan)
+    sig = pattern_inputs(df, V)["cdl_sum"].reindex(df.index).fillna(0)
+    D = pd.DataFrame({"sum_x_vol": sig * rel, "loud": sig * (rel >= 1.5), "quiet": sig * (rel <= 0.7), "body_x_vol": (body * rel).clip(-10, 10),
+                      "rel_vol": rel}, index=df.index)
+    return D.add_prefix("cdlv_").astype("float32")
+
+
+@idea("news_uncertainty", "news: two daily indexes that count how many newspaper stories talk about economic uncertainty (US policy, and the stock market), yesterday's value and its change")
+def _news_unc(df, V):
+    from . import macro
+    return macro.inputs(df.index, macro.NEWS)
 
 
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")

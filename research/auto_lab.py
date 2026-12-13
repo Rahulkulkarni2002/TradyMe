@@ -30,7 +30,7 @@ LOGS = ROOT / "research" / "results" / "progress"
 LOG, LOCK = LOGS / "auto_lab.log", LOGS / "auto_lab.lock"
 LABEL = "com.tradyme.autolab"
 PLIST = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
-WALK = ["macro_daily"]                                    # inputs that also get the 12-year check
+WALK = ["macro_daily", "news_uncertainty"]                                    # inputs that also get the 12-year check
 PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 

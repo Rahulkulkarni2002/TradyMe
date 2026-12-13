@@ -5,6 +5,7 @@
   DGS10    US 10-year interest rate            DGS2     US 2-year interest rate
   DFII10   US 10-year REAL interest rate (after inflation): the number gold follows most closely
   T10Y2Y   10-year minus 2-year rate           VIXCLS   the stock market's fear index
+  USEPUINDXD  news-based US economic policy uncertainty (Baker, Bloom, Davis)   WLEMUINDXD  news-based stock market uncertainty
 
 These are daily closing values. A candle on day T only ever sees values up to day T − 1 (yesterday's close), so
 nothing from the future is used. (Live, FRED publishes a day late; the app would need a faster source for these.)
@@ -19,6 +20,7 @@ import pandas as pd
 from . import store
 
 SERIES = ["DGS10", "DGS2", "DFII10", "T10Y2Y", "VIXCLS"]
+NEWS = ["USEPUINDXD", "WLEMUINDXD"]                      # day 8: daily NEWS-based uncertainty indexes (counts of newspaper stories)
 PATH = store.NEWS / "macro_daily.parquet"
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd=2013-01-01"
 
@@ -26,7 +28,7 @@ URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd=2013-01-01"
 def download() -> pd.DataFrame:
     import requests
     cols = {}
-    for sid in SERIES:
+    for sid in SERIES + NEWS:
         r = requests.get(URL.format(id=sid), timeout=60)
         r.raise_for_status()
         d = pd.read_csv(io.StringIO(r.text))
@@ -38,12 +40,15 @@ def download() -> pd.DataFrame:
     return D
 
 
-def inputs(index: pd.DatetimeIndex) -> pd.DataFrame:
+def inputs(index: pd.DatetimeIndex, series: list[str] | None = None) -> pd.DataFrame:
     """Inputs for candles at `index`: for each number, where it stands against the last 60 days, and its change over
     1, 5 and 20 days (in units of a normal day's change). Empty table when the file is not on this computer."""
     if not PATH.exists():
         return pd.DataFrame(index=index)
-    D = pd.read_parquet(PATH).ffill(limit=5)
+    D = pd.read_parquet(PATH)
+    D = D[[c for c in (series or SERIES) if c in D.columns]].ffill(limit=5)
+    if D.empty:
+        return pd.DataFrame(index=index)
     out = {}
     for sid in D.columns:
         s = D[sid]
