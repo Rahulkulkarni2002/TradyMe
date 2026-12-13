@@ -45,7 +45,11 @@ careful gradient boosting, 5 gradient boostings averaged, forest + careful boost
   (free, back to 2017, but it refused this cloud computer for too many requests; the Mac could fetch it).
 
 ### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
-(running, results to follow)
+- `second opinion (two models)` ➖: when ≥ 55% sure 55.9% / 53.6% against 53.9% / 53.9% now (better in 4 of 4, 1 of 4 runs),
+  on far fewer calls (2,159 against 6,987). Fair test (most-sure 10%): 53.4% / 53.1% against 53.0% / 52.7% (2 of 4, 2 of 4). Not a real gain.
+- `divergence` ➖ +0.32 / +0.20 (3 of 6, 4 of 6).
+- `candles_with_volume` ❌ −0.44 / −1.21 (stopped after 3 runs).
+- `news_uncertainty` ❌ −2.64 / −2.94 (stopped after 3 runs). Crypto does not follow this news index; gold and forex are tested on the Mac.
 
 ## Day 7 · 2026-12-12 · models, chart patterns, candle patterns, news
 
