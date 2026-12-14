@@ -20,9 +20,14 @@ careful gradient boosting, 5 gradient boostings averaged, forest + careful boost
 
 ## Day 8 · 2026-12-13 · models, chart patterns, candle patterns, news
 
-### Mac scoreboard since yesterday
-- No new scoreboard. The last one is still 2026-12-11 22:03 PST, so the day 7 items (interest rates on gold with the
-  12-year check, careful extra trees, three drives, trap candles) have not come back from the Mac yet.
+### Mac scoreboard (2026-12-13 23:46 PST): the day 7 items on all markets
+- GOLD: `three_drives` ➖ (+0.44 / +0.57, 4 of 6 both), `candles_trap_2` ➖ (−0.29 / +0.02). Careful extra trees, fair test
+  (most-sure 10%): 54.9% / 53.2% against 54.3% / 53.0% now (1 of 4, 3 of 4) ➖. Nothing new for gold.
+- GOLD `macro_daily` (interest rates) and the 12-year check: NOT run. This round started with the tester's older code
+  (it loads its code before it pulls), so the daily numbers were never downloaded. The next round runs it.
+- FOREX: `three_drives` ✅ small (+1.01 / +0.14, 5 of 6 both). Careful extra trees fair 50.3% / 53.0% against 51.0% / 51.1% (0 of 4, 4 of 4) ➖.
+- CRYPTO: careful extra trees fair 53.9% / 52.0% against 53.1% / 51.0% (4 of 4 both) on the Mac's sample; the cloud sample
+  said 54.0% / 52.5% against 53.0% / 52.7% (➖). Mixed, small. `three_drives` ➖ (+0.94 / +0.49), `candles_trap_2` ➖.
 
 ### 1 · Models
 - `second opinion (two models)`: "meta-labeling" (López de Prado, *Advances in Financial Machine Learning*, 2018, ch. 3).
