@@ -600,6 +600,73 @@ def _news_unc(df, V):
     return macro.inputs(df.index, macro.NEWS)
 
 
+@idea("regression_channel", "regression channel: the straight line that best fits the last 50 candles: how steep it is, how well price follows it, and where price sits inside the channel (top / bottom)")
+def _channel(df, V, n: int = 50):
+    c = df["close"]
+    x = np.arange(n) - (n - 1) / 2
+    sxx = (x ** 2).sum()
+    mean = c.rolling(n).mean()
+    slope = c.rolling(n).apply(lambda w: (w * x).sum() / sxx, raw=True)
+    fit_now = mean + slope * (n - 1) / 2                     # the line's value at the newest candle
+    sd = np.sqrt(((c.rolling(n).var(ddof=0)) - slope ** 2 * sxx / n).clip(lower=0)).replace(0, np.nan)
+    a = _atr(df).replace(0, np.nan)
+    pos = ((c - fit_now) / sd).clip(-4, 4)
+    r2 = (slope ** 2 * sxx / n / c.rolling(n).var(ddof=0).replace(0, np.nan)).clip(0, 1)
+    return pd.DataFrame({"ch_slope": (slope / a).clip(-2, 2), "ch_pos": pos, "ch_fit": r2, "ch_top": (pos > 2).astype(float) - (pos < -2).astype(float),
+                         "ch_trend_pos": pos * r2}, index=df.index)
+
+
+@idea("fib_retrace", "Fibonacci retracement: how far price has pulled back into the last swing move (38% / 50% / 62% are the classic turning zones)")
+def _fib(df, V):
+    c, a = df["close"].to_numpy(), _atr(df).to_numpy()
+    n = len(df)
+    ret, way, zone = np.full(n, np.nan), np.zeros(n), np.zeros(n)
+    sw = _swings(df)
+    for i in range(1, len(sw)):
+        (_, _, p0), (t1, k1, p1) = sw[i - 1], sw[i]          # the last finished leg: p0 → p1 (k1 = +1 leg ended in a high)
+        end = sw[i + 1][0] if i + 1 < len(sw) else n
+        leg = (p1 - p0) * k1
+        if leg <= 0 or not np.isfinite(a[t1]) or leg < 2 * a[t1]:
+            continue
+        r = (p1 - c[t1:end]) * k1 / leg                      # 0 = at the end of the leg, 1 = all of it given back
+        ret[t1:end], way[t1:end] = np.clip(r, -1, 2), k1
+        zone[t1:end] = k1 * ((r >= 0.382) & (r <= 0.618))    # in the classic zone → expect the leg's direction to resume
+    return pd.DataFrame({"fib_back": ret, "fib_leg_way": way, "fib_zone": zone}, index=df.index)
+
+
+@idea("candles_bigger", "the BIGGER candle: today's daily candle so far (body, where the close sits, wicks) and the shape of yesterday's daily candle (body, hammer / shooting star, engulfing)")
+def _bigger(df, V):
+    day = df.index.normalize()
+    g = df.groupby(day)
+    o, h, l, c = g["open"].transform("first"), g["high"].cummax(), g["low"].cummin(), df["close"]
+    rng = (h - l).replace(0, np.nan)
+    D = df.groupby(day).agg(open=("open", "first"), high=("high", "max"), low=("low", "min"), close=("close", "last"))
+    dr = (D["high"] - D["low"]).replace(0, np.nan)
+    body = (D["close"] - D["open"]) / dr
+    up_w, lo_w = (D["high"] - D[["open", "close"]].max(axis=1)) / dr, (D[["open", "close"]].min(axis=1) - D["low"]) / dr
+    eng = ((body > 0) & (D["close"] > D["open"].shift()) & (D["open"] < D["close"].shift()) & (body.shift() < 0)).astype(float) \
+        - ((body < 0) & (D["close"] < D["open"].shift()) & (D["open"] > D["close"].shift()) & (body.shift() > 0)).astype(float)
+    Y = pd.DataFrame({"y_body": body, "y_hammer": ((lo_w > 0.6) & (body.abs() < 0.3)).astype(float) - ((up_w > 0.6) & (body.abs() < 0.3)).astype(float),
+                      "y_engulf": eng, "y_size": dr / dr.rolling(20, min_periods=5).mean()}).shift(1)      # yesterday's finished candle only
+    out = pd.DataFrame({"d_body": (c - o) / rng, "d_close_pos": (c - l) / rng, "d_up_wick": (h - np.maximum(o, c)) / rng,
+                        "d_lo_wick": (np.minimum(o, c) - l) / rng}, index=df.index)
+    for k in Y:
+        out[k] = Y[k].reindex(day).to_numpy()
+    return out.add_prefix("big_").astype("float32")
+
+
+@idea("news_tone", "news tone: every day, how positive or negative the world's news stories are about gold, the US central bank, inflation, bitcoin and war (yesterday's value and its change)")
+def _news_tone(df, V):
+    from . import macro
+    return macro.tone_inputs(df.index)
+
+
+@idea("expectations_daily", "what the market expects after the news: expected inflation (5 and 10 years), the broad US dollar, the oil price (yesterday's value and its change)")
+def _expect(df, V):
+    from . import macro
+    return macro.inputs(df.index, macro.EXPECT)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)

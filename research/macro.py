@@ -20,6 +20,7 @@ import pandas as pd
 from . import store
 
 SERIES = ["DGS10", "DGS2", "DFII10", "T10Y2Y", "VIXCLS"]
+EXPECT = ["T5YIE", "T10YIE", "DTWEXBGS", "DCOILWTICO"]      # day 9: expected inflation (5 and 10 years), the broad US dollar, oil
 NEWS = ["USEPUINDXD", "WLEMUINDXD"]                      # day 8: daily NEWS-based uncertainty indexes (counts of newspaper stories)
 PATH = store.NEWS / "macro_daily.parquet"
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd=2013-01-01"
@@ -28,7 +29,7 @@ URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd=2013-01-01"
 def download() -> pd.DataFrame:
     import requests
     cols = {}
-    for sid in SERIES + NEWS:
+    for sid in SERIES + NEWS + EXPECT:
         r = requests.get(URL.format(id=sid), timeout=60)
         r.raise_for_status()
         d = pd.read_csv(io.StringIO(r.text))
@@ -40,12 +41,13 @@ def download() -> pd.DataFrame:
     return D
 
 
-def inputs(index: pd.DatetimeIndex, series: list[str] | None = None) -> pd.DataFrame:
+def inputs(index: pd.DatetimeIndex, series: list[str] | None = None, path=None) -> pd.DataFrame:
     """Inputs for candles at `index`: for each number, where it stands against the last 60 days, and its change over
     1, 5 and 20 days (in units of a normal day's change). Empty table when the file is not on this computer."""
-    if not PATH.exists():
+    path = path or PATH
+    if not path.exists():
         return pd.DataFrame(index=index)
-    D = pd.read_parquet(PATH)
+    D = pd.read_parquet(path)
     D = D[[c for c in (series or SERIES) if c in D.columns]].ffill(limit=5)
     if D.empty:
         return pd.DataFrame(index=index)
@@ -63,7 +65,49 @@ def inputs(index: pd.DatetimeIndex, series: list[str] | None = None) -> pd.DataF
     return F.reindex(idx.normalize().unique(), method="ffill", limit=6).reindex(idx.normalize()).set_axis(index).astype("float32")
 
 
+# Day 9 · NEWS TONE from GDELT (gdeltproject.org, free, no key): every day, the average tone (positive or negative
+# wording) of the world's online news stories that mention a topic. Goes back to 2017.
+TONE = {"gold": '"gold price"', "fed": '"federal reserve"', "inflation": "inflation", "bitcoin": "bitcoin", "war": "(war OR sanctions)"}
+TONE_PATH = store.NEWS / "news_tone.parquet"
+TONE_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
+
+
+def download_tone() -> pd.DataFrame:
+    """One request per topic, slowly (the service allows one every 5 seconds). Keeps what it already has if a topic fails."""
+    import time
+
+    import requests
+    old = pd.read_parquet(TONE_PATH) if TONE_PATH.exists() else pd.DataFrame()
+    cols = {c: old[c] for c in old.columns}
+    for name, q in TONE.items():
+        for attempt in range(3):
+            time.sleep(8 + 20 * attempt)
+            try:
+                r = requests.get(TONE_URL, params={"query": q, "mode": "timelinetone", "format": "json", "startdatetime": "20170101000000",
+                                                   "enddatetime": pd.Timestamp.now(tz="UTC").strftime("%Y%m%d%H%M%S")}, timeout=120)
+                rows = r.json()["timeline"][0]["data"]
+                s = pd.Series({pd.to_datetime(x["date"][:8]): float(x["value"]) for x in rows}).groupby(level=0).mean().sort_index()
+                if len(s) > 200:
+                    cols[f"tone_{name}"] = s
+                    print(f"   news tone · {name}: {len(s):,} days, up to {s.index.max().date()}", flush=True)
+                    break
+            except Exception as e:                           # refused, too many requests, or an unexpected answer
+                print(f"   news tone · {name}: try {attempt + 1} failed ({str(e)[:80]})", flush=True)
+    D = pd.DataFrame(cols).sort_index()
+    if len(D):
+        TONE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        D.to_parquet(TONE_PATH)
+    return D
+
+
+def tone_inputs(index: pd.DatetimeIndex) -> pd.DataFrame:
+    if not TONE_PATH.exists():
+        return pd.DataFrame(index=index)
+    return inputs(index, list(pd.read_parquet(TONE_PATH).columns), TONE_PATH)
+
 if __name__ == "__main__":
     print("⬇️  daily US rates and fear index from FRED", flush=True)
     D = download()
     print(f"💾 saved {PATH}  ({len(D):,} days)")
+    T = download_tone()
+    print(f"📰 news tone: {len(T):,} days" if len(T) else "📰 news tone: could not be downloaded here (inputs that need it are skipped)")

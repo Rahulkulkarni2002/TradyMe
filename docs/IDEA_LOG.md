@@ -15,8 +15,40 @@ How to run on the Mac (tests only what is new, gold + forex + crypto):
 session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, candle_streak, candle_shape, price_gap,
 breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range, multi_day_momentum, realized_variance, futures_positions,
 buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, dollar_strength, session_moves, abcd_harmonic, candles_rare_5, news_times, quasimodo, candles_price_action_3, macro_daily, three_drives, candles_trap_2, divergence, candles_with_volume, news_uncertainty,
+regression_channel, fib_retrace, candles_bigger, expectations_daily, news_tone,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
-careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models).
+careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting.
+
+## Day 9 · 2026-12-14 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard since yesterday
+- Nothing new yet (last update 2026-12-13 23:46 PST). The round with the gold interest-rate test and the day 8 items is still running.
+
+### 1 · Models
+- `calibrated gradient boosting`: the model now, with its sureness corrected so that "55% sure" really means right 55%
+  of the time (Niculescu-Mizil and Caruana 2005; scikit-learn CalibratedClassifierCV, isotonic).
+
+### 2 · Chart patterns
+- `regression_channel`: the best-fit straight line through the last 50 candles: steepness, how well price follows it,
+  where price sits in the channel (Raff regression channel; StockCharts ChartSchool).
+- `fib_retrace`: how far price has pulled back into the last swing move; 38% to 62% is the classic turning zone
+  (Murphy, *Technical Analysis of the Financial Markets*; Babypips).
+
+### 3 · Candle patterns
+- `candles_bigger`: the bigger candle: today's daily candle so far and the shape of yesterday's finished daily candle
+  (hammer / shooting star, engulfing, size). Multi-timeframe candle reading (Nison; Al Brooks).
+
+### 4 · News
+- `news_tone`: GDELT (gdeltproject.org, free, no key): each day, how positive or negative the world's news stories are
+  about gold, the US central bank, inflation, bitcoin and war, back to 2017. The download is in `research/macro.py`.
+  GDELT refuses this cloud computer (too many requests from its address), so it could not be tested here. The Mac tries
+  the download each round; the input is skipped where the data is missing.
+- `expectations_daily`: what the market expects after the news: expected inflation (5 and 10 years), the broad US dollar,
+  oil (FRED: T5YIE, T10YIE, DTWEXBGS, DCOILWTICO). Yesterday's value only. Also in the 12-year check on the Mac.
+- Inflation (CPI) release dates: still no source that lets an automatic reader in.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+(running, results to follow)
 
 ## Day 8 · 2026-12-13 · models, chart patterns, candle patterns, news
 

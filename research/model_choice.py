@@ -27,6 +27,7 @@ import pandas as pd
 from sklearn.ensemble import VotingClassifier, BaggingClassifier, ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -82,10 +83,13 @@ class SecondOpinion:
         return np.column_stack([1 - up, up])
 
 
-KINDS["second opinion (two models)"] = SecondOpinion
+KINDS["second opinion (two models)", "calibrated gradient boosting"] = SecondOpinion
+# day 9: the model now, with its sureness corrected ("calibrated": Niculescu-Mizil and Caruana 2005; scikit-learn's
+# CalibratedClassifierCV). After this, "55% sure" should really mean right 55% of the time, so fewer false-sure calls.
+KINDS["calibrated gradient boosting"] = lambda: CalibratedClassifierCV(new_model(), method="isotonic", cv=3)
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting"]
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
 SPLITS = {SHARED: lambda tf, code: "all", "one per market": lambda tf, code: code, "one per candle size": lambda tf, code: tf,
