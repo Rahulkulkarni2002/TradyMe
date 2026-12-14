@@ -48,7 +48,18 @@ careful gradient boosting, 5 gradient boostings averaged, forest + careful boost
 - Inflation (CPI) release dates: still no source that lets an automatic reader in.
 
 ### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
-(running, results to follow)
+- `calibrated gradient boosting` ➖: when ≥ 55% sure 54.7% / 57.8% against 53.9% / 53.9% now (3 of 4, 2 of 4), but on only
+  555 calls against 6,987. Fair test (most-sure 10%): 53.7% / 52.3% against 53.0% / 52.7% (2 of 4, 1 of 4). Not a real gain.
+- `regression_channel` ➖ +0.16 / −0.41.
+- `fib_pullback` ❌ −0.89 / −1.05 (stopped after 3 runs). **A mistake caught here:** the first version (`fib_retrace`) scored
+  +2.81 / +3.04, 6 of 6 on both years, far more than anything before. Check: its value at a candle changed when later
+  candles were hidden (4 of 28 test candles), so it was seeing the future (the swing list corrects old swings when a more
+  extreme one appears later). Rewritten to use swings only as they become known; the gain disappeared.
+  The same check: `three_drives` changes on 2 of 28 candles, so its small ✅ on forex is not reliable. `quasimodo`,
+  `abcd_harmonic`, `divergence`, `regression_channel`, `candles_bigger`: 0 of 28, clean.
+- `candles_bigger` ❌ −1.29 / −0.99 (stopped after 3 runs).
+- `expectations_daily` ➖ −0.33 / −3.38 on crypto (made for gold; waiting for the Mac).
+- `news_tone`: only one topic (war) could be downloaded here, not tested in the cloud.
 
 ## Day 8 · 2026-12-13 · models, chart patterns, candle patterns, news
 
