@@ -15,7 +15,7 @@ How to run on the Mac (tests only what is new, gold + forex + crypto):
 session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, candle_streak, candle_shape, price_gap,
 breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range, multi_day_momentum, realized_variance, futures_positions,
 buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, dollar_strength, session_moves, abcd_harmonic, candles_rare_5, news_times, quasimodo, candles_price_action_3, macro_daily, three_drives, candles_trap_2, divergence, candles_with_volume, news_uncertainty,
-regression_channel, fib_retrace, candles_bigger, expectations_daily, news_tone,
+regression_channel, fib_pullback, candles_bigger, expectations_daily, news_tone,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting.
 
@@ -31,7 +31,7 @@ careful gradient boosting, 5 gradient boostings averaged, forest + careful boost
 ### 2 · Chart patterns
 - `regression_channel`: the best-fit straight line through the last 50 candles: steepness, how well price follows it,
   where price sits in the channel (Raff regression channel; StockCharts ChartSchool).
-- `fib_retrace`: how far price has pulled back into the last swing move; 38% to 62% is the classic turning zone
+- `fib_pullback`: how far price has pulled back into the last swing move; 38% to 62% is the classic turning zone
   (Murphy, *Technical Analysis of the Financial Markets*; Babypips).
 
 ### 3 · Candle patterns

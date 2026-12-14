@@ -616,21 +616,33 @@ def _channel(df, V, n: int = 50):
                          "ch_trend_pos": pos * r2}, index=df.index)
 
 
-@idea("fib_retrace", "Fibonacci retracement: how far price has pulled back into the last swing move (38% / 50% / 62% are the classic turning zones)")
-def _fib(df, V):
-    c, a = df["close"].to_numpy(), _atr(df).to_numpy()
+@idea("fib_pullback", "Fibonacci retracement: how far price has pulled back into the last swing move (38% / 50% / 62% are the classic turning zones)")
+def _fib(df, V, k: int = 3):
+    # Swings are taken one by one as they become KNOWN (k candles after they happen) and never corrected afterwards,
+    # so a candle only ever sees swings that were already confirmed at that time.
+    h, l, c, a = df["high"].to_numpy(), df["low"].to_numpy(), df["close"].to_numpy(), _atr(df).to_numpy()
+    hi = (df["high"] == df["high"].rolling(2 * k + 1, center=True).max()).to_numpy()
+    lo = (df["low"] == df["low"].rolling(2 * k + 1, center=True).min()).to_numpy()
     n = len(df)
     ret, way, zone = np.full(n, np.nan), np.zeros(n), np.zeros(n)
-    sw = _swings(df)
-    for i in range(1, len(sw)):
-        (_, _, p0), (t1, k1, p1) = sw[i - 1], sw[i]          # the last finished leg: p0 → p1 (k1 = +1 leg ended in a high)
-        end = sw[i + 1][0] if i + 1 < len(sw) else n
-        leg = (p1 - p0) * k1
-        if leg <= 0 or not np.isfinite(a[t1]) or leg < 2 * a[t1]:
+    last = {1: None, -1: None}                               # newest confirmed swing high / low
+    p0 = p1 = None
+    k1 = 0
+    for t in range(2 * k, n):
+        j = t - k                                            # the candle that can be confirmed as a swing at time t
+        for kind, flag, px in ((1, hi[j], h[j]), (-1, lo[j], l[j])):
+            if flag:
+                last[kind] = px
+                if last[-kind] is not None:
+                    p0, p1, k1 = last[-kind], px, kind       # the newest leg: from the last opposite swing to this one
+        if p0 is None:
             continue
-        r = (p1 - c[t1:end]) * k1 / leg                      # 0 = at the end of the leg, 1 = all of it given back
-        ret[t1:end], way[t1:end] = np.clip(r, -1, 2), k1
-        zone[t1:end] = k1 * ((r >= 0.382) & (r <= 0.618))    # in the classic zone → expect the leg's direction to resume
+        leg = (p1 - p0) * k1
+        if leg <= 0 or not np.isfinite(a[t]) or leg < 2 * a[t]:
+            continue
+        r = (p1 - c[t]) * k1 / leg                           # 0 = at the end of the leg, 1 = all of it given back
+        ret[t], way[t] = np.clip(r, -1, 2), k1
+        zone[t] = k1 * (0.382 <= r <= 0.618)                 # in the classic zone → expect the leg's direction to resume
     return pd.DataFrame({"fib_back": ret, "fib_leg_way": way, "fib_zone": zone}, index=df.index)
 
 

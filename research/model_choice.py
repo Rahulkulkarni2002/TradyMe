@@ -83,7 +83,7 @@ class SecondOpinion:
         return np.column_stack([1 - up, up])
 
 
-KINDS["second opinion (two models)", "calibrated gradient boosting"] = SecondOpinion
+KINDS["second opinion (two models)"] = SecondOpinion
 # day 9: the model now, with its sureness corrected ("calibrated": Niculescu-Mizil and Caruana 2005; scikit-learn's
 # CalibratedClassifierCV). After this, "55% sure" should really mean right 55% of the time, so fewer false-sure calls.
 KINDS["calibrated gradient boosting"] = lambda: CalibratedClassifierCV(new_model(), method="isotonic", cv=3)
