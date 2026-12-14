@@ -60,12 +60,13 @@ included, these predictions have **not** made money as trades yet.
 
 **What has been tried to improve it:** an automatic tester (`research/idea_lab.py`, run daily by
 `research/auto_lab.py`) adds one new input at a time to the model and scores it on two unseen years (2025 and 2026),
-several training runs each. More than 140 inputs have been through it: chart patterns, candle patterns, RSI, MACD,
-Bollinger bands, VWAP, futures positions, the dollar's strength, scheduled news times and every input of an earlier
-123-input model. Most make no real difference. Two changes held up for crypto and are in the model: leaving out
+several training runs each. More than 40 ideas have been tested this way on gold, forex and crypto: chart patterns,
+candle patterns, RSI, MACD, Bollinger bands, VWAP, futures positions, the dollar's strength, scheduled news times,
+interest rates and news-based indexes. (Each input of an earlier 123-input model also got one quick check.)
+Most make no real difference. Two changes held up for crypto and are in the model: leaving out
 history before September 2017, and one momentum input (price change over 12 candles), found by a step-by-step search
-over every pair of the 24 best inputs (`research/combine.py`). Seven kinds of model (gradient boosting, random forest,
-extra trees, logistic regression, a neural network and two more careful boosting set-ups) come out about equal once
+over every pair of the 24 best inputs (`research/combine.py`). Eleven kinds of model (gradient boosting, random forest,
+extra trees, logistic regression, a neural network, blends and more careful set-ups) come out about equal once
 each is scored on the same number of calls. Every result is logged in [`docs/IDEA_LOG.md`](docs/IDEA_LOG.md).
 
 **What the same pipeline predicts well:** asked "will the next 4 candles move more than usual?" instead of
