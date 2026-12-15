@@ -679,6 +679,53 @@ def _expect(df, V):
     return macro.inputs(df.index, macro.EXPECT)
 
 
+@idea("volume_profile", "volume profile: the price where most trading happened in the last 100 candles (point of control) and the zone holding 70% of the volume: is price above, below or inside it")
+def _vprofile(df, V, n: int = 100, bins: int = 24):
+    if "volume" not in df or not (df["volume"] > 0).any():
+        return pd.DataFrame(index=df.index)
+    tp, vol, c, a = ((df["high"] + df["low"] + df["close"]) / 3).to_numpy(), df["volume"].to_numpy(float), df["close"].to_numpy(), _atr(df).to_numpy()
+    N = len(df)
+    poc, pos, width = np.full(N, np.nan), np.zeros(N), np.full(N, np.nan)
+    for t in range(n, N):
+        p, v = tp[t - n + 1:t + 1], vol[t - n + 1:t + 1]
+        lo, hi = p.min(), p.max()
+        if not hi > lo or not np.isfinite(a[t]) or a[t] <= 0:
+            continue
+        hist = np.bincount(np.minimum(((p - lo) / (hi - lo) * bins).astype(int), bins - 1), weights=v, minlength=bins)
+        k = int(hist.argmax())
+        i = j = k
+        while hist[i:j + 1].sum() < 0.7 * hist.sum():        # grow the busiest zone until it holds 70% of the volume
+            left, right = (hist[i - 1] if i > 0 else -1), (hist[j + 1] if j < bins - 1 else -1)
+            if left >= right: i -= 1
+            else: j += 1
+        step = (hi - lo) / bins
+        val, vah = lo + i * step, lo + (j + 1) * step
+        poc[t] = (c[t] - (lo + (k + 0.5) * step)) / a[t]
+        pos[t] = 1.0 if c[t] > vah else (-1.0 if c[t] < val else 0.0)
+        width[t] = (vah - val) / a[t]
+    return pd.DataFrame({"vp_poc_dist": np.clip(poc, -10, 10), "vp_side": pos, "vp_width": width}, index=df.index)
+
+
+@idea("wick_pressure", "wick pressure: over the last 5 and 10 candles, how much longer the upper wicks are than the lower wicks (sellers pushing back) and how many long wicks point the same way")
+def _wicks(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    a = _atr(df).replace(0, np.nan)
+    up, dn = (h - np.maximum(o, c)) / a, (np.minimum(o, c) - l) / a
+    long_up, long_dn = (up > 0.5).astype(float), (dn > 0.5).astype(float)
+    D = pd.DataFrame(index=df.index)
+    for n in (5, 10):
+        D[f"wick_diff{n}"] = (dn.rolling(n).sum() - up.rolling(n).sum()).clip(-8, 8)       # + = buyers pushing back from below
+        D[f"wick_count{n}"] = long_dn.rolling(n).sum() - long_up.rolling(n).sum()
+    D["wick_same3"] = ((long_dn.rolling(3).sum() == 3).astype(float) - (long_up.rolling(3).sum() == 3).astype(float))
+    return D
+
+
+@idea("news_volume", "news attention: every day, what share of ALL the world's news is about gold, the US central bank, inflation, bitcoin and war (yesterday's value and its change)")
+def _news_vol(df, V):
+    from . import macro
+    return macro.tone_inputs(df.index, "vol_")
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
@@ -776,6 +823,7 @@ def lab(codes: list[str], kind: str, group: str, names: list[str], runs: int, ro
     p = _file(kind, group, rows)
     done = json.loads(p.read_text()) if p.exists() else {}
     done.setdefault("base", {}); done.setdefault("ideas", {})
+    done["ideas"] = {k: v for k, v in done["ideas"].items() if v.get("stopped") != "no data"}
     todo = [n for n in names if len(done["ideas"].get(n, {})) < runs and not done["ideas"].get(n, {}).get("stopped")]
     todo = [n for n in todo if not _stopped(done, n)]
     if not todo:
@@ -823,7 +871,7 @@ def lab(codes: list[str], kind: str, group: str, names: list[str], runs: int, ro
     for n in todo:
         if not cols_of[n]:
             print(f"   {n}: not possible on {kind} (no data for it)", flush=True)
-            done["ideas"][n] = {"stopped": "no data"}; p.write_text(json.dumps(done)); continue
+            continue                                         # not saved: it is tried again once the data is there
         print(f"\n🔬 {kind.upper()} · testing: {n} — {IDEAS[n][0]}  ({len(cols_of[n])} new inputs)", flush=True)
         got = done["ideas"].setdefault(n, {})
         for run_ in range(runs):

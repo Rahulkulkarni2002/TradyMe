@@ -28,6 +28,7 @@ from sklearn.ensemble import VotingClassifier, BaggingClassifier, ExtraTreesClas
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -87,9 +88,13 @@ KINDS["second opinion (two models)"] = SecondOpinion
 # day 9: the model now, with its sureness corrected ("calibrated": Niculescu-Mizil and Caruana 2005; scikit-learn's
 # CalibratedClassifierCV). After this, "55% sure" should really mean right 55% of the time, so fewer false-sure calls.
 KINDS["calibrated gradient boosting"] = lambda: CalibratedClassifierCV(new_model(), method="isotonic", cv=3)
+# day 10: a different family: "find the most similar past moments and see what happened next" (k-nearest neighbours;
+# Hastie, Tibshirani, Friedman, The Elements of Statistical Learning, ch. 13). Five of them, each on 20,000 past examples.
+KINDS["similar past moments (nearest neighbours)"] = lambda: BaggingClassifier(make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
+    KNeighborsClassifier(n_neighbors=300, weights="distance")), n_estimators=5, max_samples=20000, bootstrap=False, n_jobs=1, random_state=0)
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)"]
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
 SPLITS = {SHARED: lambda tf, code: "all", "one per market": lambda tf, code: code, "one per candle size": lambda tf, code: tf,

@@ -73,26 +73,32 @@ TONE_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
 
 
 def download_tone() -> pd.DataFrame:
-    """One request per topic, slowly (the service allows one every 5 seconds). Keeps what it already has if a topic fails."""
+    """One request per topic, slowly (the service allows one every 5 seconds). Keeps what it already has if a topic fails.
+    Two numbers per topic: tone_ (how positive or negative the stories are) and vol_ (what share of ALL news is about it)."""
     import time
 
     import requests
     old = pd.read_parquet(TONE_PATH) if TONE_PATH.exists() else pd.DataFrame()
     cols = {c: old[c] for c in old.columns}
-    for name, q in TONE.items():
-        for attempt in range(3):
-            time.sleep(8 + 20 * attempt)
-            try:
-                r = requests.get(TONE_URL, params={"query": q, "mode": "timelinetone", "format": "json", "startdatetime": "20170101000000",
-                                                   "enddatetime": pd.Timestamp.now(tz="UTC").strftime("%Y%m%d%H%M%S")}, timeout=120)
-                rows = r.json()["timeline"][0]["data"]
-                s = pd.Series({pd.to_datetime(x["date"][:8]): float(x["value"]) for x in rows}).groupby(level=0).mean().sort_index()
-                if len(s) > 200:
-                    cols[f"tone_{name}"] = s
-                    print(f"   news tone · {name}: {len(s):,} days, up to {s.index.max().date()}", flush=True)
-                    break
-            except Exception as e:                           # refused, too many requests, or an unexpected answer
-                print(f"   news tone · {name}: try {attempt + 1} failed ({str(e)[:80]})", flush=True)
+    fresh = pd.Timestamp.now().normalize() - pd.Timedelta(days=2)
+    for mode, pre in (("timelinetone", "tone"), ("timelinevol", "vol")):
+        for name, q in TONE.items():
+            col = f"{pre}_{name}"
+            if col in cols and cols[col].dropna().index.max() >= fresh:
+                continue                                         # already up to date
+            for attempt in range(3):
+                time.sleep(8 + 20 * attempt)
+                try:
+                    r = requests.get(TONE_URL, params={"query": q, "mode": mode, "format": "json", "startdatetime": "20170101000000",
+                                                       "enddatetime": pd.Timestamp.now(tz="UTC").strftime("%Y%m%d%H%M%S")}, timeout=120)
+                    rows = r.json()["timeline"][0]["data"]
+                    s = pd.Series({pd.to_datetime(x["date"][:8]): float(x["value"]) for x in rows}).groupby(level=0).mean().sort_index()
+                    if len(s) > 200:
+                        cols[col] = s
+                        print(f"   news · {col}: {len(s):,} days, up to {s.index.max().date()}", flush=True)
+                        break
+                except Exception as e:                           # refused, too many requests, or an unexpected answer
+                    print(f"   news · {col}: try {attempt + 1} failed ({str(e)[:80]})", flush=True)
     D = pd.DataFrame(cols).sort_index()
     if len(D):
         TONE_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -100,10 +106,11 @@ def download_tone() -> pd.DataFrame:
     return D
 
 
-def tone_inputs(index: pd.DatetimeIndex) -> pd.DataFrame:
+def tone_inputs(index: pd.DatetimeIndex, prefix: str = "tone_") -> pd.DataFrame:
     if not TONE_PATH.exists():
         return pd.DataFrame(index=index)
-    return inputs(index, list(pd.read_parquet(TONE_PATH).columns), TONE_PATH)
+    return inputs(index, [c for c in pd.read_parquet(TONE_PATH).columns if c.startswith(prefix)], TONE_PATH)
+
 
 if __name__ == "__main__":
     print("⬇️  daily US rates and fear index from FRED", flush=True)

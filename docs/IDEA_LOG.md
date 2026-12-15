@@ -16,8 +16,52 @@ session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, can
 breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range, multi_day_momentum, realized_variance, futures_positions,
 buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, dollar_strength, session_moves, abcd_harmonic, candles_rare_5, news_times, quasimodo, candles_price_action_3, macro_daily, three_drives, candles_trap_2, divergence, candles_with_volume, news_uncertainty,
 regression_channel, fib_pullback, candles_bigger, expectations_daily, news_tone,
+volume_profile, wick_pressure, news_volume,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
-careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting.
+careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
+similar past moments (nearest neighbours).
+
+## Day 10 · 2026-12-15 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard (2026-12-15 13:27 PST): days 8 and 9 on all markets, and the first 12-year checks of outside information
+**GOLD: outside information does not help either.**
+- 12-year check (learn up to June, predict July to December; right when ≥ 55% sure, all years together):
+  the model now 51.2% (above 50% in 8 of 12 years); with `macro_daily` (interest rates, fear index) 50.7% (6 of 12);
+  with `news_uncertainty` 50.4% (7 of 12). Neither is better.
+- 2025 / 2026 points: `expectations_daily` ❌ −3.11 / −5.21; `news_tone` ❌ −4.75 / −2.41 (the Mac did get the news data);
+  `news_uncertainty` ➖ +0.23 / −1.95; `fib_pullback` ➖ +1.20 / +0.54 (4 of 6 both); `divergence` ➖ +1.27 / −1.52;
+  `candles_with_volume` ➖ +1.59 / −1.36; `candles_bigger` ❌ −2.36 / −2.89; `regression_channel` ❌ −2.54 / −2.78.
+- Models, fair test (most-sure 10%): now 54.3% / 53.0%; second opinion 53.1% / 51.7% (1 of 4, 1 of 4);
+  calibrated 54.4% / 51.9% (2 of 4, 1 of 4). No better.
+- `macro_daily` has no 2025 / 2026 row yet: an earlier round ran before the data was downloaded and marked it
+  "no data" for good. Fixed today (an input without data is now tried again next round).
+
+**FOREX:** 12-year check: now 49.8%; with `macro_daily` 50.1%; with `news_uncertainty` 50.1%. All a coin flip.
+`expectations_daily` ❌ −4.16 / −4.05; `fib_pullback` ❌; the rest ➖. Calibrated model: 52.2% / 54.8% against 51.8% / 53.0%
+when ≥ 55% sure (3 of 4, 4 of 4), but fair test 51.3% / 51.0% against 51.0% / 51.1% (3 of 4, 1 of 4) ➖.
+
+**CRYPTO (Mac sample):** `divergence` ✅ small (+0.65 / +0.47, 5 of 6 both); the cloud sample said ➖ (+0.32 / +0.20), so mixed.
+`regression_channel` ➖ (+0.43 / +1.51), `candles_bigger` ➖ (−0.18 / +1.70), `news_tone` ➖ (−1.80 / +2.62), the rest ➖.
+
+### 1 · Models
+- `similar past moments (nearest neighbours)`: a different family: find the 300 most similar past moments and see what
+  happened next (Hastie, Tibshirani, Friedman, *The Elements of Statistical Learning*, ch. 13). Five of them averaged.
+
+### 2 · Chart patterns
+- `volume_profile`: the price where most trading happened in the last 100 candles (point of control) and the zone holding
+  70% of the volume (Steidlmayer's Market Profile; Dalton, *Mind over Markets*).
+
+### 3 · Candle patterns
+- `wick_pressure`: over the last 5 and 10 candles, are the upper wicks longer than the lower ones, and how many long wicks
+  point the same way (rejection wicks: Nison; Al Brooks, *Reading Price Charts Bar by Bar*).
+
+### 4 · News
+- `news_volume`: news ATTENTION from GDELT: each day, what share of all the world's news is about gold, the US central
+  bank, inflation, bitcoin and war. Same free source as `news_tone`; the download is in `research/macro.py`.
+- `news_tone` is now also in the 12-year check on the Mac.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+(running, results to follow)
 
 ## Day 9 · 2026-12-14 · models, chart patterns, candle patterns, news
 
