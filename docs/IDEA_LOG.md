@@ -61,7 +61,12 @@ when ≥ 55% sure (3 of 4, 4 of 4), but fair test 51.3% / 51.0% against 51.0% / 
 - `news_tone` is now also in the 12-year check on the Mac.
 
 ### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
-(running, results to follow)
+- `similar past moments (nearest neighbours)` ❌: when ≥ 55% sure 51.8% / 52.9% against 53.9% / 53.9% now (0 of 4, 0 of 4).
+  Fair test (most-sure 10%): 51.9% / 52.4% against 53.0% / 52.7% (0 of 4, 1 of 4). Worse.
+- `volume_profile` ➖ +1.00 / +0.01 (5 of 6, 3 of 6): 2025 only.
+- `wick_pressure` ➖ +0.45 / −1.27 (5 of 6, 0 of 6).
+- `news_volume` ❌ −3.08 / −0.93 and `news_tone` ❌ −7.38 / −3.51, on the few topics the cloud could download
+  (the Mac has the full data: its crypto result for `news_tone` was ➖ −1.80 / +2.62).
 
 ## Day 9 · 2026-12-14 · models, chart patterns, candle patterns, news
 
