@@ -46,7 +46,11 @@ similar past moments (nearest neighbours), additive boosting (no interactions).
   the 12-year check on the Mac.
 
 ### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
-(running, results to follow)
+- `additive boosting (no interactions)` ➖: almost never ≥ 55% sure (100 calls against 6,987). Fair test (most-sure 10%):
+  52.5% / 51.6% against 53.0% / 52.7% (1 of 4, 1 of 4). Slightly worse: the interactions between inputs do carry something.
+- `ichimoku` ❌ −0.75 / −1.00 (1 of 6, 1 of 6).
+- `candles_exhaustion` ➖ +0.11 / −0.43.
+- `wiki_attention` ❌ −3.61 / −3.68 (stopped after 3 runs).
 
 ## Day 10 · 2026-12-15 · models, chart patterns, candle patterns, news
 
