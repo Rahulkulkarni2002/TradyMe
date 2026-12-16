@@ -726,6 +726,45 @@ def _news_vol(df, V):
     return macro.tone_inputs(df.index, "vol_")
 
 
+@idea("ichimoku", "Ichimoku cloud: is price above or below the cloud, how thick the cloud is, and has the fast line crossed the slow line")
+def _ichimoku(df, V):
+    h, l, c = df["high"], df["low"], df["close"]
+    a = _atr(df).replace(0, np.nan)
+    mid = lambda n: (h.rolling(n).max() + l.rolling(n).min()) / 2
+    fast, slow = mid(9), mid(26)
+    span_a, span_b = ((fast + slow) / 2).shift(26), mid(52).shift(26)      # the cloud drawn at this candle was fixed 26 candles ago
+    top, bot = np.maximum(span_a, span_b), np.minimum(span_a, span_b)
+    side = (c > top).astype(float) - (c < bot).astype(float)
+    cross = np.sign(fast - slow)
+    return pd.DataFrame({"ichi_side": side, "ichi_dist": ((c - (top + bot) / 2) / a).clip(-15, 15), "ichi_thick": ((top - bot) / a).clip(0, 15),
+                         "ichi_cross": cross, "ichi_cross_new": (cross != cross.shift(1)).rolling(5).max() * cross,
+                         "ichi_cloud_up": np.sign(span_a - span_b), "ichi_agree": side * cross}, index=df.index)
+
+
+@idea("candles_exhaustion", "exhaustion candles: after a run of 3 or more candles one way, a climax candle (the biggest range and volume in 20 candles) or a long-legged doji: the move may be spent")
+def _exhaustion(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    rng = (h - l)
+    way = np.sign(c - o)
+    run = way.groupby((way != way.shift()).cumsum()).cumcount() + 1          # how many candles in a row the same way
+    prev_run, prev_way = run.shift(1), way.shift(1)
+    big = rng >= rng.rolling(20).max()
+    loud = (df["volume"] >= df["volume"].rolling(20).max()) if "volume" in df and (df["volume"] > 0).any() else big
+    climax = (big & loud & (run >= 3)).astype(float) * -way                 # a climax in the run's direction → expect the other way
+    body = (c - o).abs() / rng.replace(0, np.nan)
+    wicks = (np.minimum(h - np.maximum(o, c), np.minimum(o, c) - l) / rng.replace(0, np.nan))
+    doji = ((body < 0.1) & (wicks > 0.3) & (prev_run >= 3) & (rng > rng.rolling(20).mean())).astype(float) * -prev_way
+    D = pd.DataFrame({"climax": climax, "legged_doji": doji}, index=df.index).rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    D["run_len"] = (run * way).clip(-8, 8)
+    return D.add_prefix("cdl5_")
+
+
+@idea("wiki_attention", "public attention: how many people read the Wikipedia pages on gold, bitcoin, inflation, the US central bank, recession, interest rates and stock market crashes (two days ago and its change)")
+def _wiki(df, V):
+    from . import macro
+    return macro.wiki_inputs(df.index)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)

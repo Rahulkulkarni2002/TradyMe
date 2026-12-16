@@ -112,9 +112,57 @@ def tone_inputs(index: pd.DatetimeIndex, prefix: str = "tone_") -> pd.DataFrame:
     return inputs(index, [c for c in pd.read_parquet(TONE_PATH).columns if c.startswith(prefix)], TONE_PATH)
 
 
+# Day 11 · PUBLIC ATTENTION from Wikipedia (wikimedia.org, free, no key): how many people read an article each day,
+# back to July 2015 (Moat et al. 2013, "Quantifying Wikipedia usage patterns before stock market moves").
+WIKI = {"gold": "Gold", "gold_asset": "Gold_as_an_investment", "bitcoin": "Bitcoin", "inflation": "Inflation", "fed": "Federal_Reserve",
+        "recession": "Recession", "rates": "Interest_rate", "crash": "Stock_market_crash"}
+WIKI_PATH = store.NEWS / "wiki_views.parquet"
+WIKI_URL = "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/{a}/daily/20150701/{end}"
+
+
+def download_wiki() -> pd.DataFrame:
+    import time
+
+    import requests
+    old = pd.read_parquet(WIKI_PATH) if WIKI_PATH.exists() else pd.DataFrame()
+    cols = {c: old[c] for c in old.columns}
+    fresh = pd.Timestamp.now().normalize() - pd.Timedelta(days=3)
+    for name, art in WIKI.items():
+        col = f"wiki_{name}"
+        if col in cols and cols[col].dropna().index.max() >= fresh:
+            continue                                             # already up to date
+        for attempt in range(4):
+            try:
+                time.sleep(2 + 15 * attempt)
+                r = requests.get(WIKI_URL.format(a=art, end=pd.Timestamp.now(tz="UTC").strftime("%Y%m%d")), headers={"User-Agent": "research-script/1.0"}, timeout=60)
+                r.raise_for_status()
+                v = pd.Series({pd.to_datetime(x["timestamp"][:8]): float(x["views"]) for x in r.json()["items"]}).sort_index()
+                if len(v) > 200:
+                    cols[col] = np.log1p(v)                      # log: a day with 10× the readers is one step, not ten
+                    print(f"   wikipedia · {name}: {len(v):,} days, up to {v.index.max().date()}", flush=True)
+                    break
+            except Exception as e:
+                print(f"   wikipedia · {name}: try {attempt + 1} failed ({str(e)[:60]})", flush=True)
+    D = pd.DataFrame(cols).sort_index()
+    if len(D):
+        WIKI_PATH.parent.mkdir(parents=True, exist_ok=True)
+        D.to_parquet(WIKI_PATH)
+    return D
+
+
+def wiki_inputs(index: pd.DatetimeIndex) -> pd.DataFrame:
+    if not WIKI_PATH.exists():
+        return pd.DataFrame(index=index)
+    # one extra day of delay: the count for day D is published during day D + 1, so it is used from day D + 2
+    F = inputs(index - pd.Timedelta(days=1), list(pd.read_parquet(WIKI_PATH).columns), WIKI_PATH)
+    return F.set_axis(index)
+
+
 if __name__ == "__main__":
     print("⬇️  daily US rates and fear index from FRED", flush=True)
     D = download()
     print(f"💾 saved {PATH}  ({len(D):,} days)")
+    W = download_wiki()
+    print(f"📖 wikipedia readers: {len(W):,} days" if len(W) else "📖 wikipedia readers: could not be downloaded here")
     T = download_tone()
     print(f"📰 news tone: {len(T):,} days" if len(T) else "📰 news tone: could not be downloaded here (inputs that need it are skipped)")

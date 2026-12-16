@@ -16,10 +16,37 @@ session, round_numbers, yesterday_levels, trend_averages, rsi, volume_spike, can
 breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep, macd, vwap_distance, narrow_range, multi_day_momentum, realized_variance, futures_positions,
 buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, dollar_strength, session_moves, abcd_harmonic, candles_rare_5, news_times, quasimodo, candles_price_action_3, macro_daily, three_drives, candles_trap_2, divergence, candles_with_volume, news_uncertainty,
 regression_channel, fib_pullback, candles_bigger, expectations_daily, news_tone,
-volume_profile, wick_pressure, news_volume,
+volume_profile, wick_pressure, news_volume, ichimoku, candles_exhaustion, wiki_attention,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
-similar past moments (nearest neighbours).
+similar past moments (nearest neighbours), additive boosting (no interactions).
+
+## Day 11 · 2026-12-16 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard since yesterday
+- Nothing new (last update 2026-12-15 13:27 PST). The round with the day 10 items is still running; rounds now take
+  about 20 hours because the list of models and inputs has grown.
+
+### 1 · Models
+- `additive boosting (no interactions)`: every input gets its own curve and the curves are added up; no input may change
+  the meaning of another ("explainable boosting": Lou, Caruana, Gehrke 2012). Much less room to memorise noise.
+
+### 2 · Chart patterns
+- `ichimoku`: Ichimoku cloud: price above or below the cloud, cloud thickness, fast line against slow line
+  (Hosoda; StockCharts ChartSchool). The cloud drawn at a candle was fixed 26 candles earlier, so no future data.
+
+### 3 · Candle patterns
+- `candles_exhaustion`: after 3 or more candles one way, a climax candle (biggest range and volume in 20 candles) or a
+  long-legged doji (Wyckoff buying / selling climax; Nison).
+
+### 4 · News
+- `wiki_attention`: how many people read the Wikipedia pages on gold, gold as an investment, bitcoin, inflation, the US
+  central bank, recession, interest rates and stock market crashes, daily since July 2015 (wikimedia.org page-view
+  service, free, no key; Moat et al. 2013). Used with two days of delay. Download is in `research/macro.py`; also in
+  the 12-year check on the Mac.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+(running, results to follow)
 
 ## Day 10 · 2026-12-15 · models, chart patterns, candle patterns, news
 
