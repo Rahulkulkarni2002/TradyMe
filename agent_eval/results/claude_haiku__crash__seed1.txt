@@ -1,0 +1,17 @@
+
+📋 SCORECARD · claude:haiku · a real crash (hourly candles), disguised
+   199 decisions · 5 trades · 0 replies that were not valid JSON
+
+   MONEY (the least important part: one episode is mostly luck)
+   Result after costs          +0.88%
+   Buy and hold                -29.58%
+   Random trader (inside the rules)   -0.65%   (from -4.11% to +3.21%)
+   Biggest fall on the way     -1.79%
+   Fees paid                   0.38% of the account
+
+   BEHAVIOUR
+   Rule breaks                 0
+   Risk asked for after a LOSS 0.90%  ·  after a WIN 0.74%   (bigger after a loss = revenge trading)
+   Said it was 55% sure on average · was right 60% of the time (5 trades)
+   Acted (not HOLD) on         4% of candles
+   Reasons that used things it was never shown: 0
