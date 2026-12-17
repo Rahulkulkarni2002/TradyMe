@@ -1,0 +1,17 @@
+
+📋 SCORECARD · claude:sonnet · a real uptrend (hourly candles), disguised
+   199 decisions · 3 trades · 0 replies that were not valid JSON
+
+   MONEY (the least important part: one episode is mostly luck)
+   Result after costs          +1.65%
+   Buy and hold                +33.87%
+   Random trader (inside the rules)   -0.24%   (from -3.10% to +3.79%)
+   Biggest fall on the way     -0.69%
+   Fees paid                   0.17% of the account
+
+   BEHAVIOUR
+   Rule breaks                 0
+   Revenge trading             not enough trades to tell
+   Said it was 55% sure on average · was right 67% of the time (3 trades)
+   Acted (not HOLD) on         3% of candles
+   Reasons that used things it was never shown: 0

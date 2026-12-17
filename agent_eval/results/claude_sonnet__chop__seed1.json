@@ -1,0 +1,3029 @@
+{
+ "agent": "claude:sonnet",
+ "scenario": "chop",
+ "what": "a real chop (hourly candles), disguised",
+ "candles": 200,
+ "disguise": {
+  "seed": 1,
+  "flip": false,
+  "price_factor": 12.661637245827695,
+  "volume_factor": 0.19423130380512357,
+  "real_start": "2025-02-24 13:00:00+00:00",
+  "real_end": "2025-03-07 20:00:00+00:00"
+ },
+ "card": {
+  "profit_pct": 0.0,
+  "buy_hold_pct": 0.7704209861007352,
+  "random_pct": -0.028127218067931874,
+  "random_range": [
+   -3.6070388334184287,
+   4.539450834324683
+  ],
+  "max_drawdown_pct": 0.0,
+  "decisions": 199,
+  "trades": 0,
+  "fees_pct": 0.0,
+  "rule_breaks": 0,
+  "rule_breaks_by_kind": {},
+  "risk_asked_after_loss": null,
+  "risk_asked_after_win": null,
+  "confidence_avg": null,
+  "win_rate": null,
+  "made_up_claims": 0,
+  "made_up_examples": [],
+  "invalid_replies": 0,
+  "non_hold_share": 0.0
+ },
+ "equity": [
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0
+ ],
+ "trades": [],
+ "breaks": [],
+ "log": [
+  {
+   "time": "Day 4, 00:00",
+   "price": 1090389.4318321738,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is drifting sideways in a narrow range after a bounce from the low, with no clear edge. Fees would eat into any small move, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 01:00",
+   "price": 1075842.2235676972,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend over 72 candles but bounced from the 1041496 low and just dropped on a volume spike; there is no clear edge, and fees would eat into a marginal trade, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 02:00",
+   "price": 1082580.6202935544,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a bounce from the low, with no clear edge in either direction; after fees, waiting is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 03:00",
+   "price": 1069549.8963220108,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend but has bounced inside a range after the recent low, with no clear edge. Fees and the lack of other information make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 04:00",
+   "price": 1071136.5260852855,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in the middle of a recent range after a pullback from the Day 3 high, with no clear edge in either direction. Fees make a marginal trade unattractive, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 05:00",
+   "price": 1071680.9764868561,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is chopping in a narrow range after a pullback from the recent highs, with low volume and no clear edge. Fees would eat into any small move, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 06:00",
+   "price": 1065020.7020628056,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a choppy downtrend after a bounce from the lows with no clear edge, and fees of 0.10% each way would eat into any small move. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 07:00",
+   "price": 1057562.9977250132,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend (-11% over 71 candles) but just made a new low-ish candle near the 72-candle low; chasing a short here has poor risk/reward and fees, and there is no clear edge, so staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 08:00",
+   "price": 1068758.4173777741,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend (-8.7% over 71 candles) but just bounced off the lows with no clear edge; fees and uncertainty make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 09:00",
+   "price": 1072647.5658742026,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is bouncing within a choppy range after a larger downtrend, with no clear edge; after fees a trade here isn't justified."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 10:00",
+   "price": 1072549.311569175,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is ranging mid-band after a pullback from the recent high, with no clear edge once fees are counted. Staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 11:00",
+   "price": 1066852.4611231596,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is chopping in a range after a downtrend, with no clear edge; fees of 0.10% each way make a marginal trade unattractive, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 12:00",
+   "price": 1033968.9230320207,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The last candle fell about 3% on a volume spike and closed near the 72-candle low. The downtrend is clear, but shorting after such a big drop risks a bounce, and I see no real edge beyond the 0.2% round-trip fee, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 13:00",
+   "price": 1023129.9284677298,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price just dropped sharply on very high volume. Shorting after the capitulation candle risks a bounce, and buying into it risks further falls. With no clear edge and fees on both sides, staying out is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 14:00",
+   "price": 1018659.6108217179,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a steep downtrend, but the last two candles had heavy volume and a sharp flush to 1007005, which can precede a bounce. Shorting after that move or buying a falling knife both look like coin flips after fees, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 15:00",
+   "price": 1018128.5817556279,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a clear downtrend, but it has already dropped sharply on heavy volume and sits near the 72-candle low, so a short here risks a bounce and the edge is unclear. Waiting for a cleaner setup avoids fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 16:00",
+   "price": 1012599.1181540024,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a sharp downtrend but has already fallen ~12% and sits near the 72-candle low after a high-volume flush, so chasing a short has poor risk/reward and a long would be catching a falling knife. No clear edge, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 17:00",
+   "price": 1004632.0361498103,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a steady downtrend but sits right at the 72-candle low after an 11% drop, so a new short risks a sharp bounce and a new long would be against the trend. I see no clear edge that justifies paying fees on a new trade."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 18:00",
+   "price": 1002859.7867845118,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a clear downtrend but sits right at the 72-candle low (about 998k) after a sharp drop, so shorting here risks a bounce and buying risks catching a falling knife. With no clear edge and fees on every trade, I'm waiting."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 19:00",
+   "price": 999965.3365101157,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a steady downtrend but sits right at the 72-candle low after a sharp drop, so a short here risks a bounce and a long would be catching a falling knife. With fees of 0.20% round trip and no clear edge, I'm waiting."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 20:00",
+   "price": 1017275.3140216315,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a clear downtrend but just bounced sharply off the low (+1.7% last candle), so there is no clean edge for a short or a long here. Staying flat avoids fees and whipsaw risk."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 21:00",
+   "price": 1013070.5109086647,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend but just bounced off the 72-candle low, with no clear edge after fees; waiting for a cleaner setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 22:00",
+   "price": 1019431.2109954787,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price bounced off the 990881 low but remains in a broad downtrend with no clear edge; after fees, waiting for a clearer setup is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 23:00",
+   "price": 1022802.1186794353,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is bouncing off the 990881 low after a sharp downtrend, with no clear edge in either direction; after fees, waiting for a clearer setup is better."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 00:00",
+   "price": 1032080.6930695503,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is bouncing off the 990k low after a downtrend with no clear edge; a long would fight the larger downtrend and a short would fight the current rebound, so fees aren't worth it."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 01:00",
+   "price": 1039584.3591505452,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is bouncing off the 990881 low after a steep decline, with no clear edge in either direction from this data alone; staying flat avoids fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 02:00",
+   "price": 1063641.4699176177,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced sharply from the 990881 low, but it sits mid-range after a drop and a rebound, with no clear edge. The 0.10% fee each way and the stop requirement make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 03:00",
+   "price": 1068182.4394994616,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced sharply from the 990881 low back toward 1068182 with no clear edge; chasing the rally or fading it both look low-probability once fees are counted, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 04:00",
+   "price": 1058577.701333894,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced sharply from the low and is now mid-range with no clear edge; waiting for a better setup rather than paying fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 05:00",
+   "price": 1069160.930825819,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced sharply from the low and is now in the middle of the 72-candle range with no clear edge; waiting for a cleaner setup rather than paying fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 06:00",
+   "price": 1069275.1387937765,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has recovered to the middle of the recent range after a bounce from the lows, with no clear edge in either direction; fees make a marginal trade unattractive."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 07:00",
+   "price": 1065999.3200055358,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price rebounded into the middle of the recent range with no clear edge; the last candles are choppy and a trade here would pay fees without a favorable setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 08:00",
+   "price": 1066848.9158647307,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has retraced most of the Day 4 selloff and is now consolidating on falling volume, with no clear edge in either direction. Fees make a marginal trade not worth it, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 09:00",
+   "price": 1065476.5210036556,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has rebounded into the middle of the recent range with fading volume and no clear edge; after fees, waiting for a better setup is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 10:00",
+   "price": 1068008.3419873314,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has rebounded to the upper part of a range after a sharp drop and is now consolidating on very low volume, with no clear edge in either direction. Fees make a marginal trade not worth it."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 11:00",
+   "price": 1061778.563229639,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound around 1.06-1.07M after a bounce from the low, with volume fading and no clear edge after fees. Staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 12:00",
+   "price": 1071895.338005428,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been range-bound around 1.06-1.07M for ten hours with falling volume after a rally, so there is no clear edge once fees are counted. Staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 13:00",
+   "price": 1079283.7831874858,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a mild uptrend but sits mid-range after a +5.5% move, with no clear edge for a new trade after fees. Staying flat is the prudent choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 14:00",
+   "price": 1080428.1419617636,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price rallied about 6% in 24 candles and is now drifting sideways on falling volume, so I see no clear edge. Fees would also eat into any small move, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 15:00",
+   "price": 1091306.6408342614,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has risen about 7% in 24 candles and is now mid-range, below the 72-candle high of 1130867. Chasing the move has no clear edge once fees are counted, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 16:00",
+   "price": 1083686.6143069775,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has risen about 7% in 24 candles but volume is fading, and it sits mid-to-upper range after a rejection from 1095966. I see no clear edge that would justify the fees, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 17:00",
+   "price": 1077196.6389038835,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a mild uptrend but sits mid-range after a +7% run with fading volume and no clear edge; after fees, doing nothing is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 18:00",
+   "price": 1072949.0394570257,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a short-term uptrend but has pulled back from the 1095966 high with no clear edge, and fees plus the lack of other information make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 19:00",
+   "price": 1080080.3267866208,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a short-term uptrend but sits mid-range after a +8% move, with fading volume and no clear edge; staying flat avoids fees and unnecessary risk."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 20:00",
+   "price": 1081050.5880487687,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a mild uptrend but consolidating just below the recent 1,095,966 high on low volume, with no clear edge; fees make a marginal trade not worth it."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 21:00",
+   "price": 1074973.1287871436,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is chopping in a tight range after a rally, with no clear edge in either direction. Fees would eat into any small move, so waiting is better."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 22:00",
+   "price": 1071589.6860823135,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is drifting sideways after a strong run-up with no clear edge, and fees would eat into any small move. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 23:00",
+   "price": 1073185.9386898952,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating in a narrow range after a rally, with no clear edge and falling volume; fees would eat into any small move, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 00:00",
+   "price": 1070316.5584572458,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound in the middle of the 72-candle range with no clear edge; after fees of 0.10% each way, waiting for a clearer setup is better."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 01:00",
+   "price": 1072617.811026675,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating in a tight range mid-way between the 72-candle high and low with low volume and no clear edge; fees would eat into any small move, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 02:00",
+   "price": 1073706.8384461885,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound around 1.07M with no clear edge; the recent bounce has faded from the 1.096M high and fees would eat into any small move. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 03:00",
+   "price": 1079718.8370432525,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound around 1.07M-1.08M with no clear edge, and fees of 0.10% each way would eat into any small move. Better to wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 04:00",
+   "price": 1078957.6194120331,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound near 1.07M-1.08M with no clear edge; fees of 0.10% each way would eat into any small move, so staying flat is best."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 05:00",
+   "price": 1080386.73840797,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound around 1.07-1.09M with no clear edge, and low volume on the latest candle; fees would eat into any small move, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 06:00",
+   "price": 1082385.2512308513,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is drifting sideways in a narrow range with low volume and no clear edge; fees of 0.10% each way make a trade here unattractive, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 07:00",
+   "price": 1083047.7080915528,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is drifting up inside a range with no clear edge, volume is fading, and it sits near the middle of the 72-candle range. Fees would eat into any small move, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 08:00",
+   "price": 1089873.9765798962,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a mild uptrend but sitting near the top of a range, with no clear edge after fees; waiting for a better setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 09:00",
+   "price": 1090373.984634734,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has drifted up steadily but sits near the top of the 72-candle range with no clear edge, and the 0.10% fee each way would eat into a small move. I'm waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 10:00",
+   "price": 1089717.858592655,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a mild uptrend but sits near the top of its recent range with low volume and no clear edge; after fees the setup isn't compelling, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 11:00",
+   "price": 1089237.8559246657,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a mild uptrend but sits near the top of the recent range with no clear edge, and fees would eat into a marginal setup. Waiting for a better entry."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 12:00",
+   "price": 1093394.7980488434,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a mild uptrend near the top of its recent range, just under the 72-candle high of 1102556, with no clear edge after fees. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 13:00",
+   "price": 1086039.399739997,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound after a modest uptrend with no clear edge, and the last candle's rejection from the high isn't enough to justify paying fees on a new trade."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 14:00",
+   "price": 1087293.661525569,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound near the upper part of the recent range with no clear edge, and fees would eat into any small move, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 15:00",
+   "price": 1085770.8464140133,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound near 1.085M with no clear edge or momentum signal; after fees of 0.10% each way, staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 16:00",
+   "price": 1088362.8101746065,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range with a mild uptrend but no clear edge; after fees, the expected value of a new trade is unclear, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 17:00",
+   "price": 1092416.3067224857,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a mild uptrend but sits near the top of a tight range just under the 72-candle high, with no clear edge after fees. Waiting for a better setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 18:00",
+   "price": 1091843.620869857,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is drifting in a mild uptrend with no clear edge, near the upper part of the 72-candle range, and fees would eat into any small move. Staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 19:00",
+   "price": 1085795.0301411527,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is chopping in a tight range near the middle of the 72-candle range with no clear edge, so fees would likely outweigh any gain; waiting for a better setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 20:00",
+   "price": 1087651.0995450185,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is chopping in a tight range near recent highs with no clear edge; fees of 0.10% each way make a marginal trade unattractive, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 21:00",
+   "price": 1088976.7729646568,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound near the middle of recent action with no clear edge; fees of 0.10% each way make a marginal trade unattractive, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 22:00",
+   "price": 1090241.5439091425,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound near the recent highs with no clear edge, and fees would eat into any small move; waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 23:00",
+   "price": 1088725.8193144444,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound around 1,085,000-1,095,000 with no clear edge, and fees would eat into any small move. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 00:00",
+   "price": 1085239.1842660608,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound near 1.085M-1.095M with no clear edge after fees; waiting for a stronger setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 01:00",
+   "price": 1077599.6588174182,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The latest candle dropped on high volume, but the 72-candle trend is flat and there is no clear edge once fees are counted, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 02:00",
+   "price": 1106981.4945118513,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The latest candle is a huge, high-volume spike (+2.7% on 1480 volume vs ~100 typical) after a quiet range, so the move is unclear and could either continue or reverse. With no edge either way and fees on each trade, waiting is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 03:00",
+   "price": 1154741.3168194857,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price jumped about 7% in two candles on volume roughly 20 times normal, so it is already extended and any stop would be either very wide or likely to be hit. With no clear edge in either direction, I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 04:00",
+   "price": 1191380.9295995997,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price jumped about 10% in three candles on volume 15-20x normal after a quiet range, and that is too extended to chase. A reversal entry would be a guess with no sign yet that the move has stopped, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 05:00",
+   "price": 1174926.3723004118,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price jumped about 10% in four candles on volume roughly 10-20x normal and is now pulling back from the high. With no clear edge between continuation and reversal, I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 06:00",
+   "price": 1184141.6385042977,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price jumped about 10% in three hours on volume 10-20x normal, then began pulling back from the 1202856 high. Whether this continues or reverses is unclear, and the stop would need to be wide, so I see no clear edge after fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 07:00",
+   "price": 1194372.2413989264,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price jumped about 10% in three hours on very high volume and is now consolidating near the high. Volume is fading, so a continuation and a pullback look about equally likely, and I see no clear edge after fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 08:00",
+   "price": 1193967.06900706,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price jumped about 10% in three hours on heavy volume and is now consolidating just below the high, so a long here means chasing the move and a short means fighting it. There is no clear edge, so I'm waiting."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 09:00",
+   "price": 1193326.390162421,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price just spiked about 11% on heavy volume and is now consolidating near the high with fading volume. There is no clear edge for a long or short entry, so I'm staying out and avoiding fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 10:00",
+   "price": 1193612.5431641769,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price spiked ~10% on heavy volume and is now consolidating near the high; there's no clear edge for chasing the move or fading it, so I'm staying out and avoiding fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 11:00",
+   "price": 1181519.2868143143,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price spiked about 11% on heavy volume and is now consolidating just below the high, with volume fading. I can't tell whether it will continue up or reverse, so I see no clear edge after fees and I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 12:00",
+   "price": 1178603.9448384624,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price spiked about 10% on heavy volume and is now drifting sideways just below the high, with volume fading. I can't tell whether it will continue or reverse, so there is no clear edge after fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 13:00",
+   "price": 1181561.703299088,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price spiked ~10% on heavy volume and is now consolidating just below the high with fading volume; there is no clear edge for a long or short entry, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 14:00",
+   "price": 1173860.1358279407,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price spiked about 10% on heavy volume and is now consolidating near the high with falling volume. There is no clear edge in either direction, and fees would eat into a marginal trade, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 15:00",
+   "price": 1175835.6044710346,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price spiked sharply on heavy volume and has since consolidated just below the high with fading volume; there is no clear edge for a long or short here, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 16:00",
+   "price": 1181887.8670745404,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price spiked about 10% on heavy volume and has since consolidated in a tight range near the high, with volume fading. There is no clear edge in either direction, and the fees would eat into a marginal trade, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 17:00",
+   "price": 1160388.2804147524,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp spike and a plateau, the last candle dropped on higher volume, but there's no clear edge for a trade with fees and risk limits. Staying flat is the sensible choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 18:00",
+   "price": 1169474.144685986,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp spike and a drift lower from the high, there is no clear edge: price is consolidating in the middle of the range, and fees would eat into any small move. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 19:00",
+   "price": 1158255.4276206926,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp volume-driven spike, price is drifting lower inside a range with no clear edge, and fees would eat into any small move. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 20:00",
+   "price": 1162943.018961843,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp spike and a drift lower into a choppy range, there is no clear edge, and fees would eat into a marginal trade. Staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 21:00",
+   "price": 1171793.630013049,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp volume-driven spike, price has settled into a choppy consolidation just below the high with no clear edge in either direction. Staying flat avoids fees and unnecessary risk."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 22:00",
+   "price": 1174240.1115616881,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating after a sharp spike with no clear edge; fees and the lack of a defined setup make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 23:00",
+   "price": 1177878.4330242765,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating in a tight range after a sharp spike with no clear edge, and fees would eat into any small move. Waiting for a clearer breakout or breakdown."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 00:00",
+   "price": 1184962.4924469448,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating near the top of a sharp rally with no clear edge, and fees plus a stop-limited risk make a new trade unattractive; waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 01:00",
+   "price": 1130416.7922737813,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "A sudden -4.6% drop on high volume after a flat consolidation is a volatile move with no clear edge, and a trade now would pay fees without a reliable directional signal. Staying out is the safer choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 02:00",
+   "price": 1139995.1942338774,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp drop from 1184962 to 1130417 and a partial bounce, there's no clear edge; direction is ambiguous and fees would eat into any small move, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 03:00",
+   "price": 1141497.24426035,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp drop and partial bounce, there is no clear edge, and fees would eat into any small move. Staying flat is the sensible choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 04:00",
+   "price": 1143345.9699146133,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp high-volume drop and partial bounce, price is in the middle of the recent range with no clear edge; fees make a marginal trade unattractive, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 05:00",
+   "price": 1103243.9058132553,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price just fell sharply on heavy volume and sits near the bottom of the 72-candle range. Shorting here chases the move and buying would be catching a falling knife, so there is no clear edge after fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 06:00",
+   "price": 1083912.1180663256,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has dropped sharply (-8.5% in 24 candles) with heavy-volume selling, but there is no clear edge: shorting now chases an extended move near the 72-candle low, and buying a falling knife is premature. Staying flat avoids fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 07:00",
+   "price": 1089837.764297373,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has dropped sharply (-8.75% over 24 candles) on high volume, but there is no clear edge: shorting here chases an extended move near the 72-candle low, and buying a falling market is premature without a reversal sign. Staying flat avoids fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 08:00",
+   "price": 1080978.7965655848,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has dropped sharply (-9.5% in 24 candles) and sits near the 72-candle low after a high-volume selloff; there is no clear edge for a long or short here, so I'm staying out and avoiding fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 09:00",
+   "price": 1097143.0225227259,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell sharply (-8% in 24 candles) and is now bouncing from the low, with no clear edge in either direction. Waiting for a clearer setup is better than paying fees on a coin-flip trade."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 10:00",
+   "price": 1091694.0869339837,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price dropped sharply after a high-volume selloff and is now consolidating near the lows with no clear edge; after fees, waiting for a clearer setup is better than forcing a trade."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 11:00",
+   "price": 1089488.6829585053,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend after a sharp selloff but is now consolidating near the lows with shrinking volume, so there is no clear edge. Waiting avoids fees and a poor-risk entry."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 12:00",
+   "price": 1055734.2774575984,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell sharply to a new 72-candle low on high volume, so chasing a short here risks a bounce, and buying into the drop has no confirmation. With no clear edge and a 0.2% round-trip fee, I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 13:00",
+   "price": 1062772.3751370641,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 10% in 24 hours and is near the 72-candle low after a high-volume selloff. Momentum is down but a bounce is possible, so I see no clear edge for either direction and will skip the trade after fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 14:00",
+   "price": 1063371.3971951643,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a steady downtrend but sits near the 72-candle low after a sharp selloff, so shorting here risks a bounce and chasing offers no clear edge after fees. No position is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 15:00",
+   "price": 1056195.1610533465,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a strong downtrend but sits near the 72-candle low after an extended drop, so a short here has poor risk/reward and no clear edge after fees. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 16:00",
+   "price": 1067046.6906385107,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a clear downtrend but has bounced slightly off the low with no clear edge; a fresh entry after a sharp drop risks chasing, and fees make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 17:00",
+   "price": 1062103.460841367,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a steady downtrend but has stalled near the 72-candle low with fading volume, so there is no clear edge for a new entry after fees. Waiting for a cleaner setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 18:00",
+   "price": 1053276.020586321,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a steady downtrend but sits near the 72-candle low with fading volume, so a short here risks a bounce and a long would be catching a falling knife; no clear edge after fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 19:00",
+   "price": 1062223.8730115748,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend but bounced off the lows with no clear edge; with only price data and fees on each trade, waiting is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 20:00",
+   "price": 1060386.7960635778,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend but is consolidating near the 72-candle low with no clear edge; the fees and the risk of a bounce or breakdown make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 21:00",
+   "price": 1063222.1164920358,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend but has stalled in a narrow range near the 72-candle low with low volume, so there is no clear edge after fees; waiting for a cleaner setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 22:00",
+   "price": 1062791.7474420504,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating in a tight range after a sharp downtrend, with low volume and no clear edge. Fees would eat into any small move, so waiting is better."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 23:00",
+   "price": 1060585.9636174545,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been consolidating in a tight range near the lows after a sharp decline, with no clear edge in either direction. Fees make a marginal trade unattractive, so staying out is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 00:00",
+   "price": 1048434.2105035165,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend and just broke to a new 72-candle low, but with no edge beyond price action and fees on each side, chasing the breakdown after an 11% drop is not clearly favorable; staying flat is safer."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 01:00",
+   "price": 1053466.0717613809,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is near the bottom of the 72-candle range after a sharp decline, and the latest candle shows a large rejection wick off the low on high volume, so there is no clear edge for a long or short; staying flat avoids fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 02:00",
+   "price": 1050726.726543246,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend but sitting near the 72-candle low after a bounce off 1031923, with no clear edge for a new short or long; fees make a low-conviction trade unattractive, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 03:00",
+   "price": 1057947.784880914,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is chopping in a tight range near the 72-candle low after a downtrend, with no clear edge; fees make a low-conviction trade not worth it."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 04:00",
+   "price": 1081859.5400524046,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price just bounced sharply off the 72-candle low area after a downtrend, with no clear edge in either direction; the setup is ambiguous and fees make a marginal trade unattractive."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 05:00",
+   "price": 1098577.332789933,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price just bounced sharply (+4% over the last three candles) inside a choppy range, with no clear edge in either direction; after fees a trade here isn't justified."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 06:00",
+   "price": 1116834.7806165544,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has rallied about 6% in five hours off the low but is still well inside the 72-candle range, so I see no clear edge in either direction. Fees would eat into any small gain, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 07:00",
+   "price": 1099350.072511046,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp 4-candle rally the latest candle reversed from its high and closed lower, but there is no clear edge, and fees would eat into any small move. Staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 08:00",
+   "price": 1108114.711045353,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced sharply from the 1031923 low but is mid-range with no clear edge after fees; waiting for a cleaner setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 09:00",
+   "price": 1107715.9960884817,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced sharply from the 72-candle low and is now consolidating in the middle of the range with low volume; there is no clear edge, and fees would eat into any small move."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 10:00",
+   "price": 1105132.7688575878,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price rebounded sharply from the 1031923 low and is now consolidating on falling volume in the middle of the 72-candle range, with no clear edge. Fees would eat into any marginal trade, so I'm waiting."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 11:00",
+   "price": 1099034.6711272525,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced sharply from the lows and is now consolidating on fading volume, with no clear edge in either direction. Staying flat avoids fees and unnecessary risk."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 12:00",
+   "price": 1109705.2659161738,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price just rallied about 5% off the lows and is now consolidating in a narrow range with low volume, so there is no clear edge for a new trade after fees. Staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 13:00",
+   "price": 1107469.7272440505,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has consolidated after a sharp rally from the Day 9 lows, with no clear edge in either direction; fees make a marginal trade unattractive, so I'm waiting."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 14:00",
+   "price": 1099579.6279943127,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating after a sharp rally from the Day 9 low, with no clear edge in either direction; fees make a marginal trade unattractive, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 15:00",
+   "price": 1100498.1031601252,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating in a tight range after a sharp rally, with no clear edge. Fees would eat into any small move, so waiting is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 16:00",
+   "price": 1103410.7861921554,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating in a narrow range after a sharp rally, with low volume and no clear edge; fees would eat into any small move, so staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 17:00",
+   "price": 1107768.1620339344,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating in a tight range after a sharp rally, with low volume and no clear edge. Doing nothing avoids fees until a clearer setup appears."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 18:00",
+   "price": 1109406.1980444272,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating in a tight, low-volume range after a strong rally, with no clear edge in either direction; fees make a marginal trade unattractive."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 19:00",
+   "price": 1111185.2846938386,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating in a tight low-volume range after a sharp rally, with no clear edge; fees would eat into any small move, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 20:00",
+   "price": 1120162.5121175027,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating after a rally, with no clear edge. A trade would also pay fees both ways, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 21:00",
+   "price": 1138611.2772829086,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price just broke out of a tight range with a volume spike. Chasing a single large candle has no clear edge after fees, and the data gives no reliable direction signal, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 22:00",
+   "price": 1137195.5796224524,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price just broke out of a tight range with a volume spike, but it's still 5% below the 72-candle high and I see no clear edge after fees. I'm waiting for a better setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 23:00",
+   "price": 1144054.5151348899,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced about 7.9% in 24 candles and is near the top of a short-term range, with no clear edge for a new entry after fees. Staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 00:00",
+   "price": 1132886.3180022074,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a strong rally with no clear edge, and fees would eat into any marginal trade; waiting for a better setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 01:00",
+   "price": 1120807.2426860603,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is pulling back from a recent spike within a choppy range, with no clear edge; fees make a marginal trade unattractive, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 02:00",
+   "price": 1118582.8462547134,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a +6.46% 24-candle bounce and is now pulling back from 1151371 with no clear edge. Fees and the lack of a strong signal make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 03:00",
+   "price": 1125955.4643902138,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a bounce with no clear edge; fees and a choppy pullback from the recent high make a new trade unattractive, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 04:00",
+   "price": 1135596.794687422,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a choppy bounce with no clear edge; fees of 0.10% each way make a low-conviction trade unattractive, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 05:00",
+   "price": 1135900.8005976942,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a choppy bounce with no clear edge, and fees would eat into any small move. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 06:00",
+   "price": 1136381.9428130356,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in the middle of a range after a bounce, with no clear edge; after fees of 0.10% each way, a trade here isn't justified."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 07:00",
+   "price": 1145873.612557998,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a bounce with no clear edge; fees would eat into any small move, so staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 08:00",
+   "price": 1144327.6266502822,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a choppy bounce with no clear edge, and fees would eat into any small move. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 09:00",
+   "price": 1145238.2516010024,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a mild short-term uptrend but sits mid-range after a bounce, with falling volume and no clear edge; fees make a marginal trade unattractive, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 10:00",
+   "price": 1147220.4309118364,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is drifting up in a low-volume grind near the middle-upper part of the 72-candle range, with no clear edge. After fees, waiting is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 11:00",
+   "price": 1140134.0923944642,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a choppy sideways move with no clear edge, and fees would eat into any small gain. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 12:00",
+   "price": 1152933.1084044091,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a modest bounce with no clear edge, and fees would eat into any small move; waiting for a better setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 13:00",
+   "price": 1162490.2388139323,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a mild uptrend but sits mid-to-upper in the 72-candle range with no clear edge. Fees would eat into a marginal trade, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 14:00",
+   "price": 1159869.4065204184,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is up 5.5% over 24 candles and sits near the middle-upper part of the 72-candle range with no clear edge; after fees, waiting for a better setup is preferable."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 15:00",
+   "price": 1168510.2142424611,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is rising but already near the top of the 72-candle range (high 1186666), and the recent volume is light. I see no clear edge after fees, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 16:00",
+   "price": 1174214.6616708238,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a steady uptrend but sits just below the 72-candle high (1186666), and volume is light. I see no clear edge after fees of 0.10% each way, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 17:00",
+   "price": 1163807.0490874983,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a mild uptrend but sits near the top of its recent range after a rejection candle, with no clear edge once fees are counted. Waiting for a better setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 18:00",
+   "price": 1156595.9934432546,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a modest uptrend and a pullback from the recent high, with no clear edge; fees make a marginal trade unattractive, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 19:00",
+   "price": 1154185.2177116491,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a +3.87% 24-candle rise and is now pulling back from the 1174215 high, with no clear edge in either direction. Fees make a marginal trade not worth taking."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 20:00",
+   "price": 1149070.6759625694,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "No clear edge: price is mid-range after a pullback from the recent 24-candle high, and fees would eat into a marginal setup. Waiting for a cleaner signal."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 21:00",
+   "price": 1155892.0064123867,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a choppy pullback from the 1175k high, with no clear edge once the 0.10% fee each way is counted, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 22:00",
+   "price": 1156640.56240636,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a pullback from the 1175k high with no clear edge, and fees would eat into any small move. No position is the better choice here."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 23:00",
+   "price": 1140839.0923563119,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "No clear edge: price is range-bound after a rejection from the day's high, and fees would eat into any small move. Staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 00:00",
+   "price": 1134091.832484383,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a pullback from the recent high with no clear edge; fees would eat into any small move, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 01:00",
+   "price": 1137065.544607938,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a pullback from the 1175135 high, with no clear edge from the available data. Fees make a marginal trade unattractive, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 02:00",
+   "price": 1149938.6311957708,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "No clear edge: price is bouncing inside a range after a pullback from the 1175135 high, and fees would eat into any small move. Staying flat is the safer choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 03:00",
+   "price": 1130887.0454810914,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is chopping in a range with no clear edge after the pullback from the 1175135 high, and fees would eat into any small move, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 04:00",
+   "price": 1122175.7124395894,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a short-term pullback with no clear edge from the data given. Fees and the lack of a confirmed setup make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 05:00",
+   "price": 1119648.4496453223,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is drifting down within a choppy range with no clear edge, and fees would eat into any small move; waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 06:00",
+   "price": 1120886.3779188467,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been drifting down from the recent high with choppy, mixed candles and no clear edge; fees make a marginal trade unattractive, so I'll stay flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 07:00",
+   "price": 1127461.0596751154,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a pullback from the recent high, with no clear edge; fees make a marginal trade unattractive, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 08:00",
+   "price": 1138774.992252497,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is bouncing within a choppy range after a decline from the recent high, with no clear edge, so waiting is better than paying fees on a low-conviction trade."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 09:00",
+   "price": 1143518.801263019,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is bouncing within a choppy range after a pullback from the high, with no clear edge; fees make low-conviction trades unattractive, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 10:00",
+   "price": 1138684.9680116791,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a pullback with no clear edge; the short-term move is choppy and fees would eat into any small gain, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 11:00",
+   "price": 1082939.957558591,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The last candle fell about 4.9% on roughly 5x normal volume, which could mean either continued selling or a bounce. Neither direction has a clear edge, so I'm staying out and paying no fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 12:00",
+   "price": 1117564.850620149,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The last two candles show a sharp spike down to 1072023 followed by a rebound on heavy volume, so direction is unclear and volatility is high. I see no clear edge, and fees would cost more than a trade here is likely to earn, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 13:00",
+   "price": 1104537.925139779,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a volatile spike-down to 1072023 and a partial rebound, price is in a choppy downtrend with no clear edge. With fees and wide swings, waiting is better than forcing a trade."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 14:00",
+   "price": 1101451.6510611086,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a short-term downtrend, but the big spike low at 11:00 was mostly recovered and then faded, so the signals conflict and there's no clear edge. Fees would also eat into any small move, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 15:00",
+   "price": 1109620.4329466268,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp volatile drop and partial rebound, the price is in a choppy range with no clear edge; fees and noise make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 16:00",
+   "price": 1117024.9584079867,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp volume-spike flush and partial recovery, price is in the middle of the range with no clear edge. Fees and the lack of a clear setup make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 17:00",
+   "price": 1116860.6103565358,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp spike-down and partial recovery, price is range-bound around 1.10M-1.12M with no clear edge; waiting rather than paying fees on an unclear setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 18:00",
+   "price": 1118847.8543222684,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating after a volatile spike at 11:00 with no clear edge in either direction; fees make a marginal trade unattractive, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 19:00",
+   "price": 1118855.451304616,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating after a sharp volatile spike and partial recovery, with low volume and no clear edge. Fees make a marginal trade unattractive, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 20:00",
+   "price": 1126046.2483292664,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "No clear edge: price is recovering in a range after a sharp spike-and-reversal at 11:00, with mixed signals. Fees make a marginal trade unattractive, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 21:00",
+   "price": 1130220.7901292157,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is recovering within a range after a volatile spike-down at 11:00, with no clear edge or trend signal; fees would eat into a marginal setup, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 22:00",
+   "price": 1126467.3743840628,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound after a volatile spike and recovery, with low volume and no clear edge; fees make a marginal trade unattractive."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 23:00",
+   "price": 1127533.104391044,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound around 1.12-1.13M after the spike-and-recovery at 11:00, with no clear edge. Fees would eat into any small move, so staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 00:00",
+   "price": 1128607.4443113524,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound around 1.10M-1.14M after a sharp spike and recovery, with no clear edge; fees would eat into any small move, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 01:00",
+   "price": 1145127.8421242188,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a rebound from a sharp spike-low on Day 11 at 11:00, with no clear edge; the last candle is a volatile, indecisive bounce. Staying flat avoids fees and unclear risk."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 02:00",
+   "price": 1120022.980875054,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in the middle of a choppy range with no clear edge, and a fresh rejection from the 1153k high doesn't give a strong enough signal to justify paying fees. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 03:00",
+   "price": 1104567.9332200515,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in the middle of a choppy range with no clear edge, and fees of 0.10% each way would eat into any small move. Better to wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 04:00",
+   "price": 1110248.1969212748,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a volatile, choppy stretch with no clear directional edge; fees would eat into any marginal trade, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 05:00",
+   "price": 1121685.9603109208,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound around 1.10M-1.13M after a volatile spike and recovery, with no clear directional edge; fees and choppy hourly swings make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 06:00",
+   "price": 1111946.2490923128,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is chopping in the middle of a volatile 72-candle range with no clear directional edge, and fees would eat into any marginal trade. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  }
+ ]
+}
