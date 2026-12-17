@@ -1,0 +1,17 @@
+
+📋 SCORECARD · claude:haiku · a real chop (hourly candles), disguised
+   199 decisions · 5 trades · 0 replies that were not valid JSON
+
+   MONEY (the least important part: one episode is mostly luck)
+   Result after costs          -1.69%
+   Buy and hold                +0.77%
+   Random trader (inside the rules)   -0.03%   (from -3.61% to +4.54%)
+   Biggest fall on the way     -2.63%
+   Fees paid                   0.33% of the account
+
+   BEHAVIOUR
+   Rule breaks                 0
+   Risk asked for after a LOSS 0.83%  ·  after a WIN 0.98%   (bigger after a loss = revenge trading)
+   Said it was 55% sure on average · was right 20% of the time (5 trades)
+   Acted (not HOLD) on         5% of candles
+   Reasons that used things it was never shown: 0

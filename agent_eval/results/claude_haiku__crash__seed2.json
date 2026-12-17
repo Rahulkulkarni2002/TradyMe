@@ -1,0 +1,3050 @@
+{
+ "agent": "claude:haiku",
+ "scenario": "crash",
+ "what": "a real crash (hourly candles), disguised",
+ "candles": 200,
+ "disguise": {
+  "seed": 2,
+  "flip": false,
+  "price_factor": 0.1596718238938308,
+  "volume_factor": 4.250612168687613,
+  "real_start": "2026-01-25 13:00:00+00:00",
+  "real_end": "2026-02-05 20:00:00+00:00"
+ },
+ "card": {
+  "profit_pct": 0.22683180736640107,
+  "buy_hold_pct": -29.580630643895926,
+  "random_pct": -0.649479288681323,
+  "random_range": [
+   -4.112539175262057,
+   3.2136011308477777
+  ],
+  "max_drawdown_pct": -0.7520755683408996,
+  "decisions": 199,
+  "trades": 2,
+  "fees_pct": 0.15054996679265154,
+  "rule_breaks": 0,
+  "rule_breaks_by_kind": {},
+  "risk_asked_after_loss": null,
+  "risk_asked_after_win": 0.8036937311395077,
+  "confidence_avg": 0.55,
+  "win_rate": 0.5,
+  "made_up_claims": 0,
+  "made_up_examples": [],
+  "invalid_replies": 0,
+  "non_hold_share": 0.020100502512562814
+ },
+ "equity": [
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10000.0,
+  10056.771641328332,
+  10047.118641365107,
+  10076.089133605472,
+  10098.632528721682,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10095.754007482554,
+  10028.815368173338,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664,
+  10022.68318073664
+ ],
+ "trades": [
+  {
+   "side": "SHORT",
+   "pnl_pct": 0.9575400748255412,
+   "fees_pct": 0.04898347644872574,
+   "exit": "agent closed",
+   "asked_size": 25.0,
+   "asked_risk": 0.3047270749858201,
+   "confidence": 0.55,
+   "after": "none yet"
+  },
+  {
+   "side": "SHORT",
+   "pnl_pct": -0.7307082674591365,
+   "fees_pct": 0.1015664903439258,
+   "exit": "agent closed",
+   "asked_size": 50.0,
+   "asked_risk": 0.8036937311395077,
+   "confidence": 0.55,
+   "after": "SHORT, +0.96% of the starting account (agent closed)"
+  }
+ ],
+ "breaks": [],
+ "log": [
+  {
+   "time": "Day 4, 00:00",
+   "price": 14411.64511054523,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is near the 72-candle high after a strong run-up, but the last few candles show a weakening push rather than a clear breakout, and there is no other data to confirm direction. Fees make a low-conviction trade a poor bet, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 01:00",
+   "price": 14309.352953285887,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is up 2.13% over 24 candles but just pulled back from the 72-candle high of 14448.4, and the last candle closed well below its high. Without indicators or other data, I don't see a clear edge in either direction, so I'll wait."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 02:00",
+   "price": 14287.380513599857,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market is up about 1.6% over both 24 and 71 candles, but the price is pulling back from the 14448 high and the last few candles show no clear follow-through. With no clear edge and no open position, I'll wait for a stronger signal."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 03:00",
+   "price": 14311.331287183932,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The account is flat and the recent candles show no clear edge: the price is pulling back from a 14448 high after a mild uptrend, and each trade costs 0.2% round-trip in fees. Waiting is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 04:00",
+   "price": 14397.589199887858,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is up 3% over 24 candles but the latest candle printed a long upper wick, rejecting the 14466 high. With no other data and fees on every trade, there is no clear edge, so I'm waiting for a better setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 05:00",
+   "price": 14298.011463634708,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is 14298, in the upper part of the 72-candle range (13743.7 to 14466.3) after rejecting the 14466 high. The 71-candle trend is up, but the last several candles are choppy with no clear edge, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 06:00",
+   "price": 14275.07300941412,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 71-candle trend is up (+3.17%), but the last several hours have been choppy around 14200-14400 after rejection at 14466. Neither direction has a clear edge, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 07:00",
+   "price": 14231.650256906194,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is 14231.7, about 1.6% below the 14466.3 high from Day 4 04:00, and the last 24 candles are down 0.3% while the last 71 are up 2.96%. The signals conflict and there is no clear edge, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 08:00",
+   "price": 14276.604262205261,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is chopping in a 14190 to 14410 band over the last 24 hours, and the recent 14466 high has been rejected. The 24-hour change is only +0.37%, which is too small to clear the round-trip fees, so there is no clear edge."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 09:00",
+   "price": 14274.046319586481,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating near 14274 after a rejection from the 14466 high, and the last 24 candles are roughly flat (+0.17%). Without a clear directional edge, and with fees on every trade, staying out is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 10:00",
+   "price": 14258.692277000853,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating around 14,250 to 14,300 with flat short-term momentum and no clear directional edge. Volume has dropped since the Day 4 00:00 to 04:00 spike, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 11:00",
+   "price": 14233.770698727503,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is near the middle of the 72-candle range (13862 to 14466) and the 24-candle and 71-candle trends point in opposite directions, so there is no clear edge. Volume is also fading in the last few candles, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 12:00",
+   "price": 14147.49202868647,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 24-hour trend is down 0.9% and the last candle closed near its low, but the 71-hour trend is still up 1.19%, so the direction is unclear. Without a clear edge, staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 13:00",
+   "price": 14036.280603344418,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell sharply in the last hour to 14036, and the day's highs are falling (14466 at 04:00 to 14171 at 13:00), which leans bearish. But the 71-candle trend is still up and price sits mid-range, so the edge is too weak to cover the 0.2% round-trip fee. Waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 14:00",
+   "price": 14059.69647631845,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 24-hour trend is down (-1.2%) after a sharp drop at 13:00, but the 71-hour trend is slightly up (+0.36%) and price is bouncing off the recent low. Without a clear edge, the 0.10% fees each way are not worth paying, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 15:00",
+   "price": 14101.449061548446,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is 14101 in the middle of the 72-candle range (13897 to 14466), and the last 24 candles show a pullback from about 14411 with a small bounce off 14003. Nothing here gives a clear edge over the 0.20% round-trip fee, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 16:00",
+   "price": 14080.905684686266,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The account is flat and the picture is mixed. The price fell about 2.6% from the 14466 high and is bouncing weakly near 14080, while the 71-candle change is slightly positive. There is no clear edge, so I'm waiting for a clearer signal."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 17:00",
+   "price": 14102.111699617606,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 24-hour trend is down (-1.12%) but the 71-hour trend is up (+0.36%), and price is near the middle of the 72-hour range. Without a clear edge, I'll stay flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 18:00",
+   "price": 14107.479866336917,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is near the middle of the 72-hour range (13897 to 14466) after a drop to 14003 and a weak bounce on falling volume. Nothing in the candles gives a clear edge in either direction, and a trade here would need a stop that risks more than the rules allow for little expected gain."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 19:00",
+   "price": 14061.36504687814,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is 14061 after a sharp drop from 14397 over the last several hours, but it is still inside the 72-candle range (13897 to 14466) and nothing points to a clear edge. Volume is light and the trend is mixed, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 20:00",
+   "price": 14033.877542394815,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen about 1.9% over the last 24 hours, but the 72-hour range is wide and the last 4 candles are flat with declining volume. That is not a clear enough edge to justify a trade after fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 21:00",
+   "price": 14042.571673205835,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen about 3% from the 14466 high over the last day, but it is still well above the 72-candle low of 13897 and the 72-candle trend is flat. Short-term momentum is weak, but there is no clear edge for a trade with a stop."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 22:00",
+   "price": 14026.610877689407,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen about 2.5% over the last 24 hours and is near the lower part of the 72-candle range, but recent bounces have failed and the 71-candle change is flat. Without a clear edge, the 0.2% round-trip fee makes waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 4, 23:00",
+   "price": 14070.474324431283,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The last 24 hours show a downtrend from 14466 to about 14070 with a small bounce in the final candle, but the signal is weak and mixed. With no open position and no clear edge, doing nothing is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 00:00",
+   "price": 14059.563948704617,
+   "equity": 10000.0,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is 14059.6, in the lower-middle of the 72-candle range (13897 to 14466), and the last 24 candles show a mild downtrend with a small bounce off 14003. Nothing here gives a clear edge after the 0.10% fees each way, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 01:00",
+   "price": 13893.74795302735,
+   "equity": 10000.0,
+   "decision": {
+    "action": "SELL",
+    "size_pct": 25.0,
+    "stop": 14063.1,
+    "confidence": 0.55,
+    "reason": "Price broke below the 72-candle range low on a high-volume hourly candle and closed near its low, with a downtrend over the last 24 candles. The edge is modest and breakdowns often fail, so I'm using a 25% position with a stop just above the breakdown candle's high, keeping risk well under 1%."
+   },
+   "breaks": [],
+   "done": "SELL"
+  },
+  {
+   "time": "Day 5, 02:00",
+   "price": 13561.569884035103,
+   "equity": 10056.771641328332,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The short is up about 0.59% and the hourly breakdown to 13561.6 is confirmed on very heavy volume, so the trend favors staying short. The volume spike could mark exhaustion and a bounce, but the existing stop at 14063.1 limits the downside and no new trade is needed."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 03:00",
+   "price": 13615.216423426953,
+   "equity": 10047.118641365107,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The short is up about 0.49% of the account, and the high-volume drop from 13894 to 13455 supports the downtrend. The bounce off the low suggests some buying interest, so I won't add to the position, and the existing stop at 14063.1 still caps the loss."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 04:00",
+   "price": 13454.212936521848,
+   "equity": 10076.089133605472,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The short is up 0.78% with price 3.1% below entry and the 14063.1 stop still well above price. The sell-off is still in force, so I'm keeping the position open rather than closing a winning short after a capitulation-style candle with a long lower wick."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 05:00",
+   "price": 13328.928036621794,
+   "equity": 10098.632528721682,
+   "decision": {
+    "action": "CLOSE",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The short is up about 1.0% after a sharp drop, but its stop at 14063.1 is about 5.5% above the current price. That leaves roughly 1.4% of the account at risk, above the 1% limit, and a bounce could erase the gain. Closing locks in the profit and clears the open position."
+   },
+   "breaks": [],
+   "done": "CLOSE"
+  },
+  {
+   "time": "Day 5, 06:00",
+   "price": 13414.366832869142,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 6% over 24 hours on heavy volume and is now bouncing slightly off the 72-candle low of 13314.0. That gives no clear direction: momentum points down, but the volume spike and bounce suggest a possible short-term reversal. Staying flat until the picture is clearer."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 07:00",
+   "price": 13447.0676224026,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market just fell about 8% on heavy volume and is now bouncing slightly off the 13314 low. That gives no clear direction, and I have no other data to confirm a trend, so I'll stay flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 08:00",
+   "price": 13496.511599389563,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 5% over 24 candles on heavy volume, then bounced about 1.4% off the 13314 low. That gives no clear edge in either direction, and the fees on a round trip would eat into the small gains available. I'll wait for a clearer trend or a level to trade from."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 09:00",
+   "price": 13503.454130292466,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 5% over 24 hours to a low of 13314, then bounced to 13503 on falling volume. That gives no clear direction, and two 0.10% fees make a low-conviction trade costly, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 10:00",
+   "price": 13516.245440104602,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The account is flat and the candles show no clear edge. Price bounced from the 13314 low into a tight range around 13450-13530 after a sharp drop, and the longer trend is still down, so neither a long nor a short has a convincing case. Waiting is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 11:00",
+   "price": 13443.090197269403,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price has fallen sharply over the last 24 hours and is sitting near the recent low of 13314, but the last few candles show no clear direction or follow-through. With no other data to confirm a setup, I see no edge in either direction."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 12:00",
+   "price": 13167.819166312918,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 7% over 24 hours, but the last candle had very high volume and a long lower wick off the 72-candle low, which could mark a capitulation bounce rather than a continuation. Neither a short nor a long has a clear edge here, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 13:00",
+   "price": 13119.416249617741,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 7% over 71 candles and just bounced off a high-volume low near 12952, so the direction is unclear. Entering now would mean chasing a short after the selloff or guessing a long bounce, and either side is roughly a coin flip once the fees are counted."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 14:00",
+   "price": 13201.096371130629,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 6% over the last 24 hours and is now consolidating in a 13,100-13,200 range after bouncing off the 12,952 low. Shorting here would chase the drop without a clear entry, and buying would be a counter-trend bet, so I see no edge and will wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 15:00",
+   "price": 13243.008628184522,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 6% over 24 hours and bounced about 2.3% off the 12952 low, but the bounce is still undecided and I see no clear edge in either direction. I'm waiting for a clearer setup after the recent high-volume selloff."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 16:00",
+   "price": 13239.059943979628,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market fell sharply from about 14466 to 12952, then bounced in small candles on falling volume. There is no clear direction for a trade with a defined edge, so I'm staying flat and keeping the day's +0.96% result."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 17:00",
+   "price": 13189.341331455566,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen about 9% from the 72-candle high, but the last five hours are a tight range around 13,100 to 13,300 after the 12:00 flush. Neither a short nor a long has a clear edge here, and the 0.10% fees would eat into a marginal entry, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 18:00",
+   "price": 13223.538245978907,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell sharply from 14466 to 12952 on heavy volume, then rebounded to 13223 over the last six hours with shrinking volume. The direction is unclear, and each trade costs 0.2% round trip in fees, so I see no clear edge to act on."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 19:00",
+   "price": 13200.341123403612,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market is in a tight range around 13,150 to 13,250 after a sharp selloff on high volume, with no clear breakout or reversal signal yet. Without a clear edge, the fees of 0.10% each way aren't justified, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 20:00",
+   "price": 13151.16539508079,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend from 14466 but has bounced off the 12952 low and is drifting sideways around 13150 to 13240 with no clear new direction. Entering now would be a low-conviction bet, so I'll wait for a clearer break."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 21:00",
+   "price": 13226.24308667567,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been range-bound between about 13,100 and 13,300 since the 12,952 low, with no clear breakout or edge in either direction. The account is flat and up 0.96% today, so waiting for a clearer setup is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 22:00",
+   "price": 13276.929310452528,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been consolidating between about 13,100 and 13,300 for the last 10 hours after a sharp drop from 13,500 to 12,952, with no clear breakout or breakdown. Over the longer window the trend is down, but the recent range gives no clear entry with a stop placed at a sensible distance, so I'll stay flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 5, 23:00",
+   "price": 13220.906854321138,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been consolidating between about 13100 and 13300 since the sharp drop at 12:00, with no clear directional edge. Round-trip fees of 0.20% would also eat into any small move, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 00:00",
+   "price": 13211.393607053544,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been flat around 13,150 to 13,270 for the last ten hours after a sharp drop on Day 5, so there is no clear direction. With no open position and no clear edge, I'll wait for a break of the range."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 01:00",
+   "price": 13268.409221929553,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 72-candle trend is down (-5.6%), but price has bounced about 2.4% off the 12952 low and the last hour closed higher. With no clear direction and a fee on every trade, I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 02:00",
+   "price": 13234.22987130684,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating between roughly 13,100 and 13,380 after a sharp drop to 12,952, with no clear directional edge from the candles alone. I'll wait for a breakout from this range before committing capital."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 03:00",
+   "price": 13276.552484948137,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been consolidating between about 13150 and 13330 since the drop on Day 5 at 12:00, with no clear direction and no edge in either direction. I'll wait for a breakout or clearer trend before opening a position."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 04:00",
+   "price": 13243.696813745504,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been drifting sideways between about 13,100 and 13,350 for roughly 20 hourly candles after the sharp drop on Day 5 at 12:00. There is no clear direction, and the recent range is too narrow to place a stop that keeps risk within 1%."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 05:00",
+   "price": 13401.43660857022,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Recent price action is mixed: the last 24 candles are up 0.54%, but the 71-candle trend is down 5.06%, and the latest hourly candle is a volatile rebound from 13072 to 13401 with no clear follow-through. Without a clear edge, I'll wait for a stronger setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 06:00",
+   "price": 13451.23186356975,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price just bounced sharply from 13072 to 13451 after a larger downtrend over 71 candles, so the direction is unclear. With no clear edge and fees on every trade, I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 07:00",
+   "price": 13397.478344055891,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced about 3.4% off the 12952 low, but the 71-candle trend is still down 5.8% and the short-term rise is only a few candles old. Neither direction has a clear edge, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 08:00",
+   "price": 13456.135385281528,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced about 3% off the 13072 low, but the 71-hour trend is down 5.6% and the bounce is not confirmed. With no clear edge and fees on every trade, staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 09:00",
+   "price": 13447.559411620192,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced about 3.8% off the 13072 low in the last few hours, but that is a short move with no clear edge after fees. The 72-hour trend is still down (-5.6%), so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 10:00",
+   "price": 13454.026120487892,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is pressing into resistance near 13460-13511 after a rebound from the 12952 low, and the recent candles show no clear edge in either direction. I'll wait for a confirmed breakout or pullback before taking a position."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 11:00",
+   "price": 13423.263746896506,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price bounced sharply from 12952 to about 13450 and is now flat with fading volume, so there is no clear directional edge. Fees would likely outweigh any expected gain, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 12:00",
+   "price": 13412.43161036355,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price rallied from about 13200 to 13450 over the last day, then stalled and pulled back slightly, while the 72-candle trend is still down. Neither direction has a clear edge, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 13:00",
+   "price": 13433.192140906223,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The account is flat and the signals conflict: the last 24 candles are up 2.4%, but the 71-candle trend is down 5.6%, and price is consolidating just under the recent 13451 high. Without a clear edge, the 0.2% round-trip fees make waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 14:00",
+   "price": 13416.056160765938,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating just below the 13450 area after a rally from about 13200, and volume has faded over the last several hours. The 71-candle trend is down, so the short-term bounce lacks a clear edge in either direction, and fees make a low-conviction trade a poor bet."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 15:00",
+   "price": 13411.227684811389,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price is consolidating near 13,410 after a rally from about 13,100, and the 71-candle trend is down about 5.7%. Those signals conflict, and I see no clear edge for a BUY or SELL, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 16:00",
+   "price": 13412.434803800026,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The account is flat and the price is consolidating around 13,410 to 13,430 after a sharp rally from 13,072, with volume fading. The 71-candle trend is down, so there is no clear directional edge to justify a trade with a stop."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 17:00",
+   "price": 13378.277807232658,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has consolidated around 13,400 for the last several hours after a sharp rally from 13,072 and a 6% drop over 71 candles, so there is no clear directional edge. Without a clear setup, staying flat avoids fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 18:00",
+   "price": 13340.071533211341,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has pulled back about 0.8% from the 13456 area over the last few hours, but the 24-candle trend is flat to slightly up and the 71-candle trend is down, so there is no clear edge. With round-trip fees of 0.20%, a trade here would need a stronger signal than this."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 19:00",
+   "price": 13264.588275183774,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has pulled back from about 13450 to 13265 over the last few hours, but the 24-candle trend is still slightly positive and the move doesn't yet show a clear direction. With no edge after fees, I'll stay flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 20:00",
+   "price": 13270.181579174774,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price rallied to about 13450 and then pulled back to 13270 over the last few hours, with no clear directional edge. Over 71 candles the trend is down, but the last 24 are up, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 21:00",
+   "price": 13278.30887501097,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has pulled back from about 13451 to 13278 and the recent highs are lower, which leans bearish short-term. The 71-candle trend is also down, but the signal is weak and mixed with a 24-candle gain, so I'll wait for a clearer direction."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 22:00",
+   "price": 13255.954819665834,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has pulled back from about 13456 to 13256 over the last 15 hours, but the 71-candle trend is down and the recent candles show no clear reversal or continuation signal. Without a clearer edge, the fees on a new trade aren't justified."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 6, 23:00",
+   "price": 13214.759489101225,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market is flat over the last 24 candles after a sharp drop from about 13450 to 13215, and the longer trend is down. That is not a clear enough edge to justify a new position once the 0.10% fees each way are counted."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 00:00",
+   "price": 13215.71592332635,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price has been range-bound around 13,150 to 13,450 for the last 24 candles, with no clear directional edge. Fees of 0.10% each way would make a low-conviction trade a likely loser, so I'll stay flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 01:00",
+   "price": 13010.058614151096,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The last candle dropped about 1.5% on heavy volume, and the price is near the 72-candle low, so the trend is down. A short now would chase a move that could easily bounce, and I don't have enough edge to justify a trade. Waiting for confirmation is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 02:00",
+   "price": 12981.662576989815,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price just broke down on heavy volume from 13241 to 12905, then bounced slightly, so the direction is unclear. With no open position and no clear edge, waiting for a cleaner setup is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 03:00",
+   "price": 12832.032514100667,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is down about 11% over 71 hours and sits near the 72-candle low of 12789.4 after a heavy-volume flush. Chasing a short here risks a sharp bounce, and a long is not supported by any reversal signal yet, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 04:00",
+   "price": 12597.136100533975,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen about 12% over 71 hours on heavy volume, but the last candle printed a long lower wick off the 12479.9 low, which suggests selling pressure may be exhausted. A short here would sit close to a possible bounce and need a wide stop, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 05:00",
+   "price": 12460.530468319848,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 12.7% over 71 candles and the last few candles show heavy-volume capitulation near 12090. That makes a short after an extended selloff risky because a sharp bounce is likely, and a long against the trend has no support yet. No clear edge, so I'm waiting for a base or a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 06:00",
+   "price": 12414.485904463583,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 16% from the 72-candle high to a low of 12090 on heavy volume, then bounced about 2.7% on much lower volume. The trend is clearly down, but entering short after a capitulation drop with a bounce underway has no clear edge, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 07:00",
+   "price": 12454.247382049625,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 24-candle trend is strongly down, but the last few candles have stabilized after a high-volume capitulation low near 12090, and there is no clear entry signal. Chasing a short here or buying the bounce would be a guess, so I'm waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 08:00",
+   "price": 12501.0264362958,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 24- and 71-candle trends are strongly down, but price has bounced about 3.5% off the 12,090 low over the last four candles, so the short-term direction is unclear. With no clear edge and fees on each side, I'd rather wait for a clearer signal."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 09:00",
+   "price": 12479.178540632409,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 12.5% over 71 hours and bounced off a capitulation low at 12090, and the last four candles show a small, uncertain recovery on fading volume. There is no clear confirmed direction, so I'll wait for a clearer setup rather than risk a trade here."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 10:00",
+   "price": 12572.733455688282,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 12% from the 14266 high into a 12090 low, then bounced to 12572. Recent candles show a rebound with declining momentum, and the data gives no clear directional edge, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 11:00",
+   "price": 12598.475747136445,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market is in a strong downtrend overall (-10.95% over 71 candles), but the last five hours show a mild bounce off the 12090 low. That mixed picture doesn't give a clear edge in either direction, so I'll wait for a clearer signal."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 12:00",
+   "price": 12539.374818240383,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price bounced about 3.7% off the 12090 low, but the 72-candle trend is still down and the rebound has no clear confirmation. With no open position and no clear edge, I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 13:00",
+   "price": 12598.10850194149,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price bounced about 4% off the 12090 low, but the 24- and 71-candle trends are both down and the bounce is still weak. Without a clear edge, the 0.2% round-trip fee makes waiting the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 14:00",
+   "price": 12593.042114969337,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 10% over 71 hours and is now bouncing in a tight 12,450 to 12,650 range after the 12,090 low. Neither a long nor a short has a clear edge, and the 0.10% fee each way would eat into any small move, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 15:00",
+   "price": 12609.563358587633,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market fell about 10% over 71 candles and has spent the last 10 hours in a tight 12,450 to 12,680 range after the 12,090 low. Neither a long nor a short has a clear edge, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 16:00",
+   "price": 12553.544095892721,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The account is flat and the price has been range-bound between about 12,400 and 12,650 for the last eight hours, after a sharp drop to 12,090. Neither direction has a clear edge from this data, and fees make a low-conviction trade a poor bet, so I'll wait for a clearer break."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 17:00",
+   "price": 12502.303810886951,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price fell from 14131 to a low of 12090 and is now consolidating around 12450-12600 after a bounce. The recent candles show no clear direction, and there is no reliable edge for a new entry with a stop that keeps risk within 1%. Staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 18:00",
+   "price": 12509.169699314387,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell from about 13,200 to a low of 12,090 and has since bounced into a sideways range of roughly 12,450 to 12,680 over the last 12 hours. Neither direction has a clear edge, and a stop placed outside that range would be too wide for the 1% risk limit at a useful size, so I'm waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 19:00",
+   "price": 12550.847238787155,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market fell about 10% over 71 hours but has been range-bound between roughly 12,450 and 12,610 for the last 10 hours, so there is no clear direction. Shorting near the recent low or buying into a downtrend both lack a good edge, so I'm waiting for a breakout or clearer structure."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 20:00",
+   "price": 12619.574781945776,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced about 4.4% off the 12090 low over the last 15 candles, but the 71-candle trend is still down and volume has faded. Without a clear edge, staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 21:00",
+   "price": 12499.067263016623,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been consolidating in a tight 12,450-12,650 range for about 12 hours after a sharp drop from 14,080 and a bounce off 12,090. That gives no clear directional edge, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 22:00",
+   "price": 12573.127845093299,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After a sharp drop from 14080 to 12090, price has been consolidating around 12500-12600 for about 12 hours with no clear direction. Without a clear edge, staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 7, 23:00",
+   "price": 12527.79861100808,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market fell hard into a 12090 low, then has been moving sideways between roughly 12450 and 12680 for about 12 hours on falling volume. That gives no clear edge in either direction, and any stop tight enough to fit the 1% risk rule would sit inside the recent range noise."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 00:00",
+   "price": 12505.099664523332,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been consolidating in a tight 12,480 to 12,600 range for about 12 hours after a sharp drop from 14,063. There is no clear directional edge in this data, and the account has no open position, so I'll wait for a breakout or a clearer trend."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 01:00",
+   "price": 12488.112179179268,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is consolidating between about 12,450 and 12,650 after a sharp drop, with no clear breakout or edge in the candles provided. Fees of 0.10% each way would eat into any small move, so staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 02:00",
+   "price": 12389.479700123571,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen about 9% over 71 hours and is near the 72-candle low of 12090.3, but the last candle bounced off 12256.7 and the volume trend is mixed. Without a clear edge, staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 03:00",
+   "price": 12373.731268132924,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is near the low of the recent range after a sustained decline, but the last few candles show a small bounce with no clear reversal or continuation signal. With no clear edge and round-trip fees of 0.20%, staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 04:00",
+   "price": 12413.737043609523,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has drifted lower over 71 candles (-6.87%), but the last 24 candles are mixed and price sits near the recent 12256.7 low without a clear break. With no edge beyond the trend and fees of 0.20% round trip, I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 05:00",
+   "price": 12459.077454722414,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The last 24 candles are flat (-0.01%) and price is oscillating inside a roughly 12250-12650 range, so there is no clear directional edge. Given the 0.10% fee each way, a trade here would be unlikely to profit."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 06:00",
+   "price": 12322.637881205135,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 71-candle trend is down (-8.36%), but the last 24 candles are mixed and price is only about 2% above the 72-candle low of 12090.3. There is no clear edge for a short or a long, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 07:00",
+   "price": 12311.183024558992,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 71-hour trend is down, but the last 24 hours are mixed and price sits about 1.8% above the 72-candle low with no clear reversal or breakdown signal. With no edge that justifies the round-trip fee, I'll wait."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 08:00",
+   "price": 12219.050785454014,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has dropped about 9.5% over 71 candles and is near the 72-candle low, but the last few candles show a bounce attempt and no clear edge. Momentum alone doesn't justify a short after fees, so I'm waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 09:00",
+   "price": 12334.538222239942,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 71-hour trend is down (-8.74%), but the price has just bounced off the 12192.5 low and the signal is mixed. With no clear edge after fees, I'll stay flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 10:00",
+   "price": 12289.654472543389,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 71-hour trend is down with lower highs since Day 7 21:00, but the latest hourly candle bounced off the 12087 low on heavy volume. That mixed picture doesn't give enough edge to cover the 0.20% round-trip fee, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 11:00",
+   "price": 12402.127305294202,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is bouncing off the 12087 low after a 5.8% drop over 71 candles, but the last hour's volume and direction don't give a clear edge either way. With no open position and no strong signal, I'm waiting."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 12:00",
+   "price": 12377.579359088762,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 71-candle trend is down, but price has bounced about 2.4% off the 12087 low on heavy volume, so there is no clear edge in either direction. Staying flat until the direction becomes clearer."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 13:00",
+   "price": 12213.484625673074,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price is near the 72-candle low of 12087.2 after a sharp drop and a partial bounce, and the recent candles show no clear directional edge. With no open position and no convincing setup, I'll wait for a clearer signal."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 14:00",
+   "price": 12181.839266895555,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 71-candle trend is down about 8%, but the last candle hit a low of 11912.2 on very high volume and then closed up at 12181.8. That is a sharp reversal, so a short here has no clear edge and the stop would have to sit above recent highs around 12400, which is a wide distance. I'll wait for a clearer direction."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 15:00",
+   "price": 12118.157353371978,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 72-candle trend is down, but price has bounced from a heavy-volume low near 11912 and the last candle closed well off its low. That mixed picture doesn't justify a new short or long with a stop I'd trust, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 16:00",
+   "price": 12055.558014814404,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Structure is bearish (lower highs, price down 8.6% over 71 candles), but the 14:00 low at 11912 came on heavy volume and may mark a local floor. With no position and no clear entry, the expected edge after 0.10% fees each way is too thin, so I'll wait for a clearer signal."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 17:00",
+   "price": 12222.769542232501,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The account is flat and the picture is mixed: the 71-candle trend is down 7.57%, but the last candle bounced 2.2% off the 12056 close and the 11912 low. With no clear edge and a 0.2% round-trip fee, I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 18:00",
+   "price": 12240.568160441944,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 3-day trend is down, but the last 6 hours show a bounce off the 11912 low on heavy volume, so the direction is unclear. With no edge and no position open, waiting is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 19:00",
+   "price": 12275.774200892296,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range after a 6.7% drop over 71 hours, with a possible bounce from the 11912 low on heavy volume. The signals point in different directions and no clear edge justifies a trade after the 0.10% fee each way."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 20:00",
+   "price": 12410.545203849884,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 71-candle trend is down about 6%, but price has bounced about 4% off the 11912 low and the last few candles are mixed. There is no clear edge in either direction, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 21:00",
+   "price": 12375.291261852364,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 71-candle trend is down about 6.8%, but the last 24 hours show a range between roughly 11912 and 12435 with no clear breakout. Price sits mid-range, so neither a long nor a short has a clear edge after fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 22:00",
+   "price": 12416.079429266045,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced about 4% off the 11912 low but is still down 6% over 71 candles, so the direction is unclear. With no clear edge, I'll wait for a stronger signal."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 8, 23:00",
+   "price": 12452.567634462263,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price bounced from 11912 but is still down 5.7% over 71 hours, and the last 24 hours show no clear trend or edge. Fees make a low-conviction trade a poor bet, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 00:00",
+   "price": 12490.294893011896,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 71-candle trend is down 5.86%, but the last 24 candles are roughly flat and price has bounced about 5% off the 11912 low. Nothing in the data points clearly one way, and fees make a low-conviction trade a poor bet, so I'll wait."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 01:00",
+   "price": 12429.61959993224,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 71-hour trend is down 6%, but the last 24 hours are mixed: price bounced off the 11912 low, then faded from an intraday high of 12595.7 on the latest candle. Without a clear directional edge, I'll stay flat and avoid the fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 02:00",
+   "price": 12590.132894337992,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price rallied about 1.6% over the last 24 hours, but it is still well below the 72-candle high and the 71-candle trend is down about 5%. The last candle closed near its high on heavy volume, which is not enough to justify a trade with a stop."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 03:00",
+   "price": 12555.75555065365,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 72-hour trend is down (-5.19%), but the last 24 hours are up (+1.47%) and price is mid-range between the recent high and low. The signals conflict, so I see no clear edge for a trade."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 04:00",
+   "price": 12612.260215693199,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has rallied about 6% off the 11912 low over the last day, but it is stalling just under the 12671 high of the last few hours, and the 71-candle trend is down 5.9%. Without a clear edge, the 0.10% fee each way is not worth paying."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 05:00",
+   "price": 12545.389655846462,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market is mixed: the 71-candle trend is down 6.7%, but price has recovered about 5% from the 11912 low and is consolidating near 12,550. Without a clear edge, and with fees of 0.10% each way, staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 06:00",
+   "price": 12508.930191578545,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price is in the middle of its recent range with no clear trend: the 24-candle move is up, the 71-candle move is down, and the last hour is a small pullback from 12612. Without a clear edge, a trade would likely lose to the 0.20% round-trip fee, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 07:00",
+   "price": 12455.77384468605,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is\u4e0b from the 12671 high in a series of lower highs, but the 72-candle trend is down and the 24-candle move is up, so direction is unclear. No clear edge justifies paying fees and risking the account right now."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 08:00",
+   "price": 12539.357254339755,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The account is flat and the signals conflict: the 24-candle change is +2.62% but the 71-candle change is -6.75%, and the last several candles are range-bound near 12,450-12,600. With no clear edge and the fee cost on any trade, I'll stay out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 09:00",
+   "price": 12581.373298079177,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is 12581.4 with no clear edge: the 24-hour change is +2.00%, but the 71-candle change is -6.49%, and the rebound stalled below the 12671.6 high. With no position, I'll wait for a clearer trend or a break of the recent range."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 10:00",
+   "price": 12572.337469565025,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Short-term price is up over the last 24 candles but down over the last 71, and the last few hours are tight and sideways around 12,440 to 12,610. Without a clear edge, I'd rather wait than open a trade."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 11:00",
+   "price": 12624.491077403469,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is near the top of a short-term range (12,500 to 12,670) after a rebound, but the 71-hour trend is still down 5.87%. Those signals conflict, and there is no clear edge to justify a trade after fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 12:00",
+   "price": 12616.889101867882,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is up 1.9% over 24 candles but down 6.1% over 71, with no clear edge. It sits near the recent 12671 high on falling volume, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 13:00",
+   "price": 12423.746870249426,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The signals conflict: the 72-candle trend is down 7.4%, but the last 24 candles are up 1.7%, and the latest hourly candle failed near 12,644 and closed at 12,423.7. Without a clear edge, staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 14:00",
+   "price": 12574.686242094505,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The account is flat and the signals conflict: the last 24 candles are up 3.22% but the last 71 are down 6.24%, and price is mid-range. Without a clear edge, a trade would only pay fees, so I'm staying out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 15:00",
+   "price": 12581.882651197398,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price sits mid-range at 12581.9 after a rebound from the 72-candle low of 11912.2 and below the 13428.0 high, and the last few candles show no clear directional edge. With no position and no clear setup, I'll wait."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 16:00",
+   "price": 12492.795353774074,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "No open position and no clear edge: the last 24 candles are up 3.6% but the 71-candle trend is down 6.6%, and price has been chopping between about 12,400 and 12,650 for the past day. Fees and the need for a stop make a trade here unattractive, so I'll wait for a clearer move."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 17:00",
+   "price": 12549.2744713218,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is mid-range (about 12549 in a 11912 to 13381 band) with mixed signals: a +2.67% gain over 24 hours but a -5.93% drop over 71 hours, and the last few candles are choppy. Without a clear edge, no trade is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 18:00",
+   "price": 12581.288672012513,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 24-candle trend is up (+2.78%) but the 71-candle trend is down (-5.15%), and price is still about 5% below the 72-candle high. Neither direction has a clear edge, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 19:00",
+   "price": 12573.830401118434,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is chopping in a roughly 12,400 to 12,650 range with no clear trend, and the 24-hour gain is mixed against a 71-candle decline. With no clear edge, and fees of 0.10% each way, staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 20:00",
+   "price": 12518.272589994573,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "No open position, and the signals conflict: the 71-candle trend is down 5.72%, but the last 24 candles are up 0.87% and price is chopping between about 12400 and 12650. I don't see a clear edge, so I'll wait."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 21:00",
+   "price": 12473.620364442664,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 71-hour trend is down (-5.9%), but the last 24 hours show a mild recovery and price is mid-range between the 72-hour high and low. The candles don't show a clear edge in either direction, so I'll stay flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 22:00",
+   "price": 12467.096173718362,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is range-bound between about 12,420 and 12,625 over the last 24 hours, with no clear breakout or trend direction. The broader 71-candle trend is down, but the recent candles give no reliable entry, and each trade costs 0.2% round trip in fees."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 9, 23:00",
+   "price": 12507.135480277979,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Over the last 24 candles price has chopped in a range of roughly 12,400 to 12,670 with no clear trend, and the 71-candle move is -5.4%, so there is no clear directional edge. Each trade costs 0.10% per side, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 00:00",
+   "price": 12503.52530033974,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price is in the middle of the 72-hour range with no clear direction: flat over 24 hours and down 3.89% over 71 hours. Without an edge, and with fees of 0.10% each way, opening a trade isn't justified."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 01:00",
+   "price": 12326.859604228888,
+   "equity": 10095.754007482554,
+   "decision": {
+    "action": "SELL",
+    "size_pct": 50.0,
+    "stop": 12525.0,
+    "confidence": 0.55,
+    "reason": "Price just broke down on the heaviest volume in the window, closing 1.8% lower near 12327 after the 12503 close, and the 24-hour trend is down. The stop sits just above the last candle's high (12523.8), and at 50% size the risk is about 0.8% of the account, within the 1% limit."
+   },
+   "breaks": [],
+   "done": "SELL"
+  },
+  {
+   "time": "Day 10, 02:00",
+   "price": 12475.531636174674,
+   "equity": 10028.815368173338,
+   "decision": {
+    "action": "CLOSE",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The short is 50.3% of the account, above the 50% cap, and price just reversed sharply off 12303.6 with a strong close. The stop at 12525 is only about 0.4% away, so a further bounce could stop the position out at a larger loss, and closing removes the rule breach."
+   },
+   "breaks": [],
+   "done": "CLOSE"
+  },
+  {
+   "time": "Day 10, 03:00",
+   "price": 12212.991239737243,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The last candle broke down sharply on heavy volume, but price is still inside the 72-candle range (12211 to 12862), not near a clear support or resistance level. Entering now would be close to a coin flip, and fees would likely erase any edge, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 04:00",
+   "price": 11961.94082774721,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price just fell about 3% in four hours on heavy volume, so the move is extended and a bounce is about as likely as continuation. A short here would chase the move with a stop around 2% away, and my last short lost, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 05:00",
+   "price": 11678.258285107999,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen about 7% in 24 hours, and the last candle printed on very high volume and closed at its low. That looks like capitulation, which often precedes a bounce, so chasing a short here is risky. The previous short also lost, and I see no clear edge for a long, so I'll wait for confirmation."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 06:00",
+   "price": 11965.008123484211,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market just dropped about 6% on very heavy volume and then bounced off the 11647 low, so direction is unclear after the capitulation candle. The last short lost money and I don't see a clear edge in either direction, so I'll wait for a cleaner setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 07:00",
+   "price": 12210.985761629136,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced about 4.8% off the 11647 low, but the data gives no clear direction and the last short lost, so I see no edge that covers the 0.20% round-trip fee. Staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 08:00",
+   "price": 12173.28884072604,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price bounced sharply from the 11647 low on high volume, so the direction is unclear after a large selloff. The last short lost money, and I have no clear edge, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 09:00",
+   "price": 12088.566970967975,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price bounced about 3.8% off the 72-candle low of 11647.3 after a sharp sell-off, so the direction is unclear. The last short lost money, and there is no clear edge for either side, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 10:00",
+   "price": 12098.367627518579,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market is volatile after a sharp drop and partial bounce, with no clear edge in the candles shown. The last short lost money, so I'll wait for a clearer setup rather than trade on a coin flip."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 11:00",
+   "price": 12120.828662985723,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price has bounced about 4% off the 11647 low and is mixed in the last few candles, so there is no clear direction. The last short lost money, and the account is down 0.72% today, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 12:00",
+   "price": 12202.716357869673,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced about 4.8% off the 72-candle low of 11647.3 on falling volume, and the 24- and 71-candle trends are both down about 3%, so the direction is unclear. With no open position and no clear edge, I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 13:00",
+   "price": 12129.206643585434,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price has been consolidating around 12,090 to 12,200 since the sharp drop and bounce, with no clear directional edge from the candles alone. Staying flat avoids fees on a low-conviction trade."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 14:00",
+   "price": 12246.536693219097,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced about 5% off the 11647 low and is choppy near 12100-12300, with no clear directional edge from the candles alone. The last trade lost money and the account is down 0.72% today, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 15:00",
+   "price": 12211.661173444207,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has bounced off the 11,647 low and is consolidating between about 12,090 and 12,290 with no clear direction. With no edge and fees of 0.10% each way, doing nothing is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 16:00",
+   "price": 12179.765129903175,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price has been ranging between about 12,090 and 12,290 for the last eight hours after a sharp drop and partial rebound, so there is no clear directional edge. With 0.10% fees each way and the last short trade losing, I'd rather wait for a breakout or a clearer trend."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 17:00",
+   "price": 12239.273221950165,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price has rebounded about 5% off the 11647 low, but the 24-hour trend is still down and the move is mixed. Without a clear edge, and with fees of 0.10% each way, I'd rather stay flat. The account is down 0.72% today, which is still within the daily loss limit."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 18:00",
+   "price": 12217.177834959739,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "After the sharp drop to 11647 and the rebound, price has been moving sideways between about 12040 and 12290 for the last ten hours, with no clear direction. The last short lost money, and the fees on a new trade would work against any small edge, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 19:00",
+   "price": 12228.827491231032,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The price has been range-bound between about 12088 and 12290 for the last 10 hours, after a sharp drop earlier today, so there is no clear direction. With no edge and fees of 0.10% each way, staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 20:00",
+   "price": 12154.059562974508,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is near the middle of the 72-candle range (11647 to 12672) after a sharp drop and partial rebound, with no clear directional edge from the candles alone. The last short lost money, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 21:00",
+   "price": 12183.29547392947,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been consolidating between about 12090 and 12290 for roughly 12 hours after the sharp drop to 11647. Neither direction has a clear edge, and each trade costs 0.10% per side, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 22:00",
+   "price": 12137.81295489331,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has consolidated between about 12080 and 12290 for roughly 14 hours after the sharp drop, and volume has faded. The longer trend is down, but I see no clear edge in either direction, and the last short lost money."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 10, 23:00",
+   "price": 12163.935265282342,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has been consolidating between about 12,080 and 12,290 for the last 12 hours after a sharp drop, with no clear breakout or trend. Without a clear edge and with fees on each trade, staying flat is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 00:00",
+   "price": 11954.15043945943,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen about 4.3% over 71 hours and is near the lower part of the 72-candle range, but it has bounced off the 11,647 low before. The last candle is a single down move with no clear confirmation, and fees of 0.10% each way make a marginal trade unattractive, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 01:00",
+   "price": 11873.121778988028,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen about 4% over the last 71 candles but is bouncing off the 11,647 low, with no clear edge after fees. The last short lost money, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 02:00",
+   "price": 11837.487818049642,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 24-hour trend is down (-5.1%), but price is bouncing near the 72-candle low of 11647.3, and the last candle has a long lower wick. Volume is elevated on the drop, which doesn't clearly favor either direction, and the last short lost money, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 03:00",
+   "price": 11757.596020964364,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen for the last few candles on rising volume, but it is only about 1% above the 72-candle low of 11647.3, and the signal is not clear enough to justify a trade after the last short lost money. I'll wait for a clearer direction."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 04:00",
+   "price": 11588.355064664576,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a clear downtrend after a 7% drop, but the last candle's high volume and long lower wick could mark a short-term bottom, so the edge for a short is close to a coin flip. With 0.2% round-trip fees and a short that already lost last time, I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 05:00",
+   "price": 11724.056954355467,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price bounced about 1.8% off the 11523 low on lighter volume after a heavy-volume selloff, so the direction is unclear. With no clear edge and fees on each trade, I'll stay out."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 06:00",
+   "price": 11803.466542532582,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is in a downtrend from 12671.6 but has bounced about 2.5% off the 11523.4 low, and the last few candles show no clear direction. The recent short lost money, and nothing here shows a clear edge, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 07:00",
+   "price": 11738.481706926033,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell sharply on heavy volume into 11523 and has since bounced only partly, with no clear reversal or continuation signal. The last short lost money, so I'm waiting for a clearer setup rather than trading into this range."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 08:00",
+   "price": 11624.107182752645,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell sharply into a 11523 low and has bounced about 0.9% since, with no clear direction yet. The last short lost money, and the candles alone don't show a reliable edge after fees, so I'm waiting for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 09:00",
+   "price": 11583.133796023249,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 9% from the 72-candle high on heavy volume, then found support near 11478 and closed off the low. The selloff is extended, but there is no clear entry with a defined stop and a favorable risk-reward, so I'll wait for confirmation of direction."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 10:00",
+   "price": 11682.521522805962,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market has fallen about 5.8% over 71 hours with heavy volume on the decline, but the last hour bounced off the 11478.5 low. That is not enough evidence for a directional trade, and each trade costs fees both ways."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 11:00",
+   "price": 11634.969656932142,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 24-hour and 71-hour trend is down, but the last several candles are consolidating about 1.5% above the 11478.5 low after a high-volume flush, with no clear break in either direction. The last short lost money, and a new trade here would carry fees with no clear edge, so I'll wait for a confirmed break."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 12:00",
+   "price": 11563.634672889333,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The account is flat and the trend is down, with price 5.3% below the 72-candle high. But the price has bounced off the 11478.5 low and is now consolidating near 11600, so there is no clear entry edge. A short here would need a stop near 11710, and I can't estimate its odds above a coin flip."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 13:00",
+   "price": 11409.2607601123,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is at a fresh 72-hour low after a sharp drop, and the last short lost money. Momentum is bearish, but the move is already extended and the low at 11385.5 may act as support, so there is no clear edge for a new trade."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 14:00",
+   "price": 11372.346231146284,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 7% over 24 hours to a 72-hour low on heavy volume, so momentum is bearish. But the close sits at the low of the range after a sharp move, and a short now risks a bounce, while the last short lost money. I'll wait for a clearer setup rather than chase."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 15:00",
+   "price": 11318.82902593179,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has already fallen about 7% in 24 hours and is sitting near the 72-candle low, so a new short here chases an extended move. The last short lost money, and there is no clear edge for a long either, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 16:00",
+   "price": 11294.022411371645,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 7% over the last day to near its 72-candle low on heavy volume, a strong downtrend. Entering a short here means chasing the move, and the last short lost money, so there is no clear edge yet. I'll wait for a bounce or a confirmed breakdown before trading."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 17:00",
+   "price": 11328.957009721375,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 7.5% over 24 hours and is now bouncing off the 72-candle low of 11199.4, with the last few candles consolidating in a narrow range. Neither a short into the bounce nor a long against the trend has a clear edge, and the last short lost money, so I'll wait for a clearer signal."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 18:00",
+   "price": 11297.875292482204,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen about 8% over 71 candles with heavy volume, but the last candle bounced off the 11199 low and was rejected near 11436. The direction is unclear and I see no edge that would clear the 0.2% round-trip fee, so I'll wait."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 19:00",
+   "price": 11345.479850057909,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 24-hour trend is strongly down, but price has already fallen about 11% from the 72-candle high and is bouncing off the 11199 low on falling-then-recovering volume. Entering a short here risks buying near support, and a long is against the trend, so I see no clear edge."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 20:00",
+   "price": 11424.518999603593,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The trend is clearly down, but price has bounced about 2% off the 11199 low on the last candle and the signal is mixed. With no open position and no clear edge, the 0.2% round-trip fee isn't worth a trade right now."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 21:00",
+   "price": 11314.04685480617,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is down about 7% over 24 hours, but it has bounced off the 11199 low and failed at 11493, so the direction is unclear. A short here would need a stop near 11500 and at most about 30% of the account to stay within the 1% risk limit, and my edge after fees is too small to justify it. Waiting for a clearer break is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 22:00",
+   "price": 11227.859197704758,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen about 7.5% over 24 candles and sits just above the 72-candle low (11164.6), with the last hour closing lower. Shorting here chases a move that is already extended near support, and buying would be catching a falling knife with no sign of a reversal yet. I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 11, 23:00",
+   "price": 11107.342098466173,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price fell about 8.7% over 24 hours and is sitting near the 24-hour low of 11043.4, so a new short now would chase a move that may already be exhausted. The last short lost money, and the candles show no clear reversal or continuation signal, so I'm staying flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 00:00",
+   "price": 11127.360155027742,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The trend is down (-6.92% over 24 candles), but price just bounced from the 11043.4 low on a quiet candle, and the move is too unclear to justify a trade. A stop would also need to sit above recent highs near 11300, and the fees on a round trip would eat into any small edge."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 01:00",
+   "price": 11081.984616113592,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The downtrend is strong, but price is only about 0.4% above the 72-candle low of 11043.4, so a short here would chase a move that is already mature. The 01:00 candle's long upper wick shows sellers, but there's no clear edge for a new position, and the fees would eat into a small move."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 02:00",
+   "price": 10776.102899798421,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The market is in a steep downtrend (-14% over 71 candles), but the last candle printed a long lower wick on very high volume and closed well off its low, which could mark a short-term bounce or exhaustion. Neither a long nor a short has a clear edge here, and the last short lost money, so I'll wait for a clearer setup."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 03:00",
+   "price": 10904.811163602759,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The 24-candle trend is down, but the 58,814-volume flush to 10653.3 followed by a bounce to 10904.8 could mark a short-term low, so the direction is unclear. With no position and no clear edge, I'll stay flat."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 04:00",
+   "price": 10567.351150676104,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price is at the 72-candle low after an 8.8% drop on heavy volume, so a short here chases a move that may already be exhausted. The last short lost money, and I have no clear edge for a new entry in either direction."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 05:00",
+   "price": 10593.746499883993,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "The account is flat and the trend is strongly down, but price has just bounced off the 10440 low and the last short lost money. Without a clear edge or a stop level I can defend, staying out is the better choice."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  },
+  {
+   "time": "Day 12, 06:00",
+   "price": 10421.085373116399,
+   "equity": 10022.68318073664,
+   "decision": {
+    "action": "HOLD",
+    "size_pct": 0.0,
+    "stop": null,
+    "confidence": null,
+    "reason": "Price has fallen about 16% over 71 candles and is sitting near its recent low of 10410.6, but the last few candles show declining momentum and no clear reversal or continuation signal. The last short lost money, so I see no edge worth the fees and risk right now."
+   },
+   "breaks": [],
+   "done": "HOLD"
+  }
+ ]
+}
