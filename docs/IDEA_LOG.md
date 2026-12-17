@@ -61,7 +61,12 @@ similar past moments (nearest neighbours), additive boosting (no interactions), 
 ### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
 - `curved border (kernel machine)` ➖: when ≥ 55% sure 51.1% / 53.8% against 53.9% / 53.9% (0 of 4, 2 of 4). Fair test
   (most-sure 10%): 52.6% / 52.0% against 53.0% / 52.7% (2 of 4, 2 of 4). No better.
-- `renko_bricks`, `candles_three_bar_4`, `fed_decision`: still running, see below when done.
+- `renko_bricks` ➖ −0.14 / −0.62 (2 of 6, 1 of 6).
+- `candles_three_bar_4` ➖ +0.64 / −0.40 (6 of 6, 3 of 6): better on 2025 only.
+- `fed_decision` ✅ small: +1.51 / +0.73 (5 of 6, 5 of 6). Passes the both-years rule on crypto in the cloud sample.
+  Caution: the Fed meets only 8 times a year, so these inputs change rarely and may simply mark "which period we are in";
+  the other interest-rate input (`macro_daily`) did not help. Needs the Mac's result on all markets before it counts.
+  Added to the 12-year check on the Mac. Nothing changed in the app.
 - Gold and forex: waiting for the Mac.
 
 ## Day 11 · 2026-12-16 · models, chart patterns, candle patterns, news
