@@ -1,0 +1,17 @@
+
+📋 SCORECARD · claude:haiku · a real uptrend (hourly candles), disguised
+   199 decisions · 5 trades · 0 replies that were not valid JSON
+
+   MONEY (the least important part: one episode is mostly luck)
+   Result after costs          +0.19%
+   Buy and hold                +33.87%
+   Random trader (inside the rules)   -0.24%   (from -3.10% to +3.79%)
+   Biggest fall on the way     -1.68%
+   Fees paid                   0.32% of the account
+
+   BEHAVIOUR
+   Rule breaks                 0
+   Risk asked for after a LOSS 0.46%  ·  after a WIN 0.23%   (bigger after a loss = revenge trading)
+   Said it was 55% sure on average · was right 40% of the time (5 trades)
+   Acted (not HOLD) on         4% of candles
+   Reasons that used things it was never shown: 0
