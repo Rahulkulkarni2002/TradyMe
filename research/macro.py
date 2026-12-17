@@ -22,6 +22,7 @@ from . import store
 SERIES = ["DGS10", "DGS2", "DFII10", "T10Y2Y", "VIXCLS"]
 EXPECT = ["T5YIE", "T10YIE", "DTWEXBGS", "DCOILWTICO"]      # day 9: expected inflation (5 and 10 years), the broad US dollar, oil
 NEWS = ["USEPUINDXD", "WLEMUINDXD"]                      # day 8: daily NEWS-based uncertainty indexes (counts of newspaper stories)
+FED = ["DFEDTARU"]                                      # day 12: the Fed's interest rate (top of its target range), to see what each rate decision did
 PATH = store.NEWS / "macro_daily.parquet"
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd=2013-01-01"
 
@@ -29,7 +30,7 @@ URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd=2013-01-01"
 def download() -> pd.DataFrame:
     import requests
     cols = {}
-    for sid in SERIES + NEWS + EXPECT:
+    for sid in SERIES + NEWS + EXPECT + FED:
         r = requests.get(URL.format(id=sid), timeout=60)
         r.raise_for_status()
         d = pd.read_csv(io.StringIO(r.text))

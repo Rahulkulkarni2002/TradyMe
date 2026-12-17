@@ -765,6 +765,88 @@ def _wiki(df, V):
     return macro.wiki_inputs(df.index)
 
 
+@idea("renko_bricks", "Renko bricks: a chart that ignores time and only draws a brick when price has moved a set distance: which way the last brick went, how many bricks in a row, and how long since the last one")
+def _renko(df, V, k: float = 1.0):
+    c = np.log(df["close"].to_numpy(float))
+    size = (k * (_atr(df) / df["close"]).rolling(100, min_periods=20).median().shift(1)).to_numpy(float)   # brick size, fixed BEFORE the candle
+    n = len(c)
+    way, run, since, since_turn, off = (np.zeros(n) for _ in range(5))
+    anchor, d, r, last, turn = np.nan, 0, 0, 0, 0
+    for i in range(n):
+        b = size[i]
+        if not (b > 0):
+            continue
+        if anchor != anchor:
+            anchor, last, turn = c[i], i, i
+        diff = c[i] - anchor
+        m, s = int(abs(diff) // b), (1 if diff > 0 else -1)
+        if m >= (1 if (d == 0 or s == d) else 2):            # a turn needs two bricks, as on a real Renko chart
+            if s != d:
+                r, turn = (m if d == 0 else m - 1), i
+            else:
+                r += m
+            d, last = s, i
+            anchor += s * m * b
+        way[i], run[i], since[i], since_turn[i], off[i] = d, d * min(r, 10), min(i - last, 50), min(i - turn, 200), (c[i] - anchor) / b
+    return pd.DataFrame({"renko_way": way, "renko_run": run, "renko_quiet": since, "renko_since_turn": since_turn, "renko_off": off}, index=df.index)
+
+
+@idea("candles_three_bar_4", "four three-candle patterns: three inside up / down and three outside up / down (a reversal candle that the next candle confirms), advance block and stalled pattern (three candles one way, but each weaker: the run is tiring)")
+def _three_bar(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    body, way = (c - o).abs(), np.sign(c - o)
+    avg = body.rolling(20).mean().shift(1)
+    top, bot = np.maximum(o, c), np.minimum(o, c)
+    up_w, dn_w = h - top, bot - l
+    b1, b2, w1, w2 = body.shift(2), body.shift(1), way.shift(2), way.shift(1)
+    inside = (b1 > avg) & (w2 == -w1) & (top.shift(1) <= top.shift(2)) & (bot.shift(1) >= bot.shift(2))      # candle 2 sits inside candle 1
+    outside = (w2 == -w1) & (top.shift(1) >= top.shift(2)) & (bot.shift(1) <= bot.shift(2)) & (b2 > b1)      # candle 2 swallows candle 1
+    three_in = (inside & (way == w2) & (((w2 > 0) & (c > top.shift(2))) | ((w2 < 0) & (c < bot.shift(2))))).astype(float) * w2
+    three_out = (outside & (way == w2) & (((w2 > 0) & (c > c.shift(1))) | ((w2 < 0) & (c < c.shift(1))))).astype(float) * w2
+    same = (way == w2) & (w2 == w1) & (way != 0) & (((way > 0) & (c > c.shift(1)) & (c.shift(1) > c.shift(2))) | ((way < 0) & (c < c.shift(1)) & (c.shift(1) < c.shift(2))))
+    against = up_w.where(way > 0, dn_w)                                                                      # the wick on the side the run is going
+    block = (same & (body < b2) & (b2 < b1) & (against > against.shift(1)) & (against.shift(1) > against.shift(2))).astype(float) * -way
+    stalled = (same & (b1 > avg) & (b2 > avg) & (body < 0.5 * avg)).astype(float) * -way
+    D = pd.DataFrame({"three_inside": three_in, "three_outside": three_out, "advance_block": block, "stalled": stalled}, index=df.index).fillna(0.0)
+    D = D.rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    D["sum"] = D.sum(axis=1)
+    return D.add_prefix("cdl6_")
+
+
+@idea("fed_decision", "news: what the US central bank actually DID at its last meeting (raised, cut or held the interest rate), which way it has been going over the last 8 meetings, and how many meetings since it last changed")
+def _fed_decision(df, V):
+    from . import macro
+    if not macro.PATH.exists():
+        return pd.DataFrame(index=df.index)
+    D = pd.read_parquet(macro.PATH)
+    if "DFEDTARU" not in D.columns or D["DFEDTARU"].notna().sum() < 100:
+        return pd.DataFrame(index=df.index)
+    r = D["DFEDTARU"].dropna()
+    days = pd.DatetimeIndex(FOMC)
+    pos = r.index.searchsorted(days, side="right")           # the new rate starts the day AFTER the meeting; it is announced at 2 pm on the meeting day
+    known = pos < len(r)
+    rate = np.where(known, r.to_numpy()[np.clip(pos, 0, len(r) - 1)], np.nan)
+    chg = np.r_[0.0, np.diff(rate)] / 0.25                   # in quarter-points; also holds any emergency move since the meeting before
+    chg[~np.isfinite(chg)] = 0.0
+    cyc = pd.Series(chg).rolling(8, min_periods=1).sum().to_numpy()
+    quiet, q = np.zeros(len(chg)), 0
+    for i, x in enumerate(chg):
+        q = 0 if x != 0 else q + 1
+        quiet[i] = q
+    t = df.index
+    end = t + ((t[1] - t[0]) if len(t) > 1 else pd.Timedelta(hours=1))
+    ev = _news_times()["fed"]
+    ev = ev.tz_convert(t.tz) if t.tz is not None else ev.tz_localize(None)
+    k = ev.searchsorted(end, side="left") - 1                # the last meeting announced BEFORE this candle closed
+    ok = (k >= 0) & known[np.clip(k, 0, len(ev) - 1)]
+    kk = np.clip(k, 0, len(ev) - 1)
+    ago = np.array([(e - ev[i]).total_seconds() / 3600 for i, e in zip(kk, end)])
+    last = np.where(ok, chg[kk], 0.0)
+    return pd.DataFrame({"fed_last": np.clip(last, -4, 4), "fed_cycle": np.where(ok, np.clip(cyc[kk], -12, 12), 0.0),
+                         "fed_quiet": np.where(ok, np.clip(quiet[kk], 0, 16), 0.0), "fed_fresh": np.where(ok & (ago <= 24), np.sign(last), 0.0),
+                         "fed_fresh_hold": (ok & (ago <= 24) & (last == 0)).astype(float)}, index=t)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)

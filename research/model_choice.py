@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import VotingClassifier, BaggingClassifier, ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
+from sklearn.kernel_approximation import Nystroem
 from sklearn.linear_model import LogisticRegression
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.neighbors import KNeighborsClassifier
@@ -96,9 +97,15 @@ KINDS["similar past moments (nearest neighbours)"] = lambda: BaggingClassifier(m
 # meaning of another ("explainable boosting": Lou, Caruana, Gehrke 2012). Much less room to memorise noise.
 KINDS["additive boosting (no interactions)"] = lambda: HistGradientBoostingClassifier(max_iter=300, learning_rate=0.04, max_leaf_nodes=8, min_samples_leaf=200,
     l2_regularization=1.0, interaction_cst="no_interactions", early_stopping=False, random_state=7)
+# day 12: a KERNEL machine (the idea behind support vector machines: Hastie, Tibshirani, Friedman, The Elements of
+# Statistical Learning, ch. 12; fast version: Williams and Seeger 2001, scikit-learn's Nystroem). It compares each moment
+# with 300 landmark moments and draws a smooth curved border between UP and DOWN. Five of them, each on 40,000 examples.
+KINDS["curved border (kernel machine)"] = lambda: BaggingClassifier(make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
+    Nystroem(kernel="rbf", n_components=300, random_state=0), LogisticRegression(C=0.1, max_iter=300)), n_estimators=5, max_samples=40000,
+    bootstrap=False, n_jobs=1, random_state=0)
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)"]
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
 SPLITS = {SHARED: lambda tf, code: "all", "one per market": lambda tf, code: code, "one per candle size": lambda tf, code: tf,
