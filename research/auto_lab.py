@@ -31,6 +31,7 @@ LOG, LOCK = LOGS / "auto_lab.log", LOGS / "auto_lab.lock"
 LABEL = "com.tradyme.autolab"
 PLIST = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
 WALK = ["macro_daily", "news_uncertainty", "expectations_daily", "news_tone", "wiki_attention"]                                    # inputs that also get the 12-year check
+WALK_MODELS = ["additive boosting (no interactions)"]      # kinds of model that also get the 12-year check (day 12: a sign on gold 2026)
 PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 
@@ -80,6 +81,14 @@ def one_round(test: bool = True, push: bool = True) -> None:
             if not keep.exists():
                 say(f"12-year check of {name} on gold and forex…")
                 parts = [sh(sys.executable, "-m", "research.half_years", "--idea", name, "--only", k) for k in ("gold", "forex")]
+                if all(c == 0 for c, _ in parts):
+                    keep.write_text("\n".join("\n".join(l for l in o.splitlines() if "inputs ready" not in l) for _, o in parts))
+            walk += (keep.read_text() + "\n") if keep.exists() else ""
+        for i, name in enumerate(WALK_MODELS if test else []):
+            keep = LOGS / f"walk_model_{i}.txt"
+            if not keep.exists():
+                say(f"12-year check of the model '{name}' on gold and forex…")
+                parts = [sh(sys.executable, "-m", "research.half_years", "--model", name, "--only", k) for k in ("gold", "forex")]
                 if all(c == 0 for c, _ in parts):
                     keep.write_text("\n".join("\n".join(l for l in o.splitlines() if "inputs ready" not in l) for _, o in parts))
             walk += (keep.read_text() + "\n") if keep.exists() else ""

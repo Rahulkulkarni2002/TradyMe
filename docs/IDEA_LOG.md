@@ -17,9 +17,52 @@ breakout_20, bollinger, chart_12, chart_new_8, crypto_winners_5, liquidity_sweep
 buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, dollar_strength, session_moves, abcd_harmonic, candles_rare_5, news_times, quasimodo, candles_price_action_3, macro_daily, three_drives, candles_trap_2, divergence, candles_with_volume, news_uncertainty,
 regression_channel, fib_pullback, candles_bigger, expectations_daily, news_tone,
 volume_profile, wick_pressure, news_volume, ichimoku, candles_exhaustion, wiki_attention,
+renko_bricks, candles_three_bar_4, fed_decision,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
-similar past moments (nearest neighbours), additive boosting (no interactions).
+similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine).
+
+## Day 12 · 2026-12-17 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard (2026-12-16 23:38 PST): day 11 on all markets
+- GOLD: `additive boosting (no interactions)` is the first model to show a sign on gold. When ≥ 55% sure: 55.4% / 59.4%
+  (3 of 4, 4 of 4), but on only 581 calls. Fair test (most-sure 10%): 53.3% / 56.1% against 54.3% / 53.0% now
+  (2 of 4 on 2025, 4 of 4 on 2026). Better on 2026 only, so it does NOT pass the both-years rule. So the 12-year check
+  can now test a kind of model too (`python -m research.half_years --model "additive boosting (no interactions)"`), and the
+  Mac tester runs it on gold and forex by itself. Result: waiting for the Mac.
+  `ichimoku` ➖ +0.24 / −0.10; `candles_exhaustion` ➖ −1.69 / +0.10; `wiki_attention` ❌ −5.06 / −2.14 (stopped after 3 runs).
+- FOREX: additive boosting fair test 48.8% / 50.3% (0 of 4, 1 of 4) ❌. `ichimoku` ➖ −0.82 / +1.86;
+  `candles_exhaustion` ➖ −0.20 / +1.18; `wiki_attention` ➖ +0.66 / +0.08.
+- CRYPTO (Mac sample): additive boosting fair test 51.5% / 50.0% (0 of 4, 1 of 4) ❌. `candles_exhaustion` ➖ +0.08 / +2.51
+  (4 of 6, 6 of 6); `ichimoku` ➖ −0.54 / +1.09; `wiki_attention` ➖ −1.83 / −1.25.
+- 12-year check: nothing new yet (`news_tone` and `wiki_attention` still to come).
+
+### 1 · Models
+- `curved border (kernel machine)`: the idea behind support vector machines (Hastie, Tibshirani, Friedman, The Elements
+  of Statistical Learning, ch. 12; fast version: Williams and Seeger 2001, scikit-learn's Nystroem). It compares each
+  moment with 300 landmark moments and draws a smooth curved border between UP and DOWN. Five of them, each on 40,000 examples.
+
+### 2 · Chart patterns
+- `renko_bricks`: Renko chart (Nison, Beyond Candlesticks): ignores time and draws a brick only when price has moved a
+  set distance. Inputs: which way the last brick went, bricks in a row, candles since the last brick and since the last
+  turn. The brick size is fixed before each candle. No-future check: 0 of 28 changed.
+
+### 3 · Candle patterns
+- `candles_three_bar_4`: three inside up / down, three outside up / down (a reversal candle confirmed by the next
+  candle), advance block and stalled pattern (three candles one way, each weaker) (Bulkowski, Encyclopedia of
+  Candlestick Charts; Nison). No-future check: 0 of 28 changed.
+
+### 4 · News
+- `fed_decision`: what the US central bank actually DID, not only when: raised, cut or held at the last meeting, the
+  direction over the last 8 meetings, meetings since the last change. From the Fed's target rate on FRED (`DFEDTARU`,
+  free, no key), used only after the 2 pm announcement. Download added to `research/macro.py`. No-future check: 0 of 28.
+- Inflation-report dates: still no source. FRED's public release calendar only goes back to 2025; bls.gov blocks scripts.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+- `curved border (kernel machine)` ➖: when ≥ 55% sure 51.1% / 53.8% against 53.9% / 53.9% (0 of 4, 2 of 4). Fair test
+  (most-sure 10%): 52.6% / 52.0% against 53.0% / 52.7% (2 of 4, 2 of 4). No better.
+- `renko_bricks`, `candles_three_bar_4`, `fed_decision`: still running, see below when done.
+- Gold and forex: waiting for the Mac.
 
 ## Day 11 · 2026-12-16 · models, chart patterns, candle patterns, news
 
