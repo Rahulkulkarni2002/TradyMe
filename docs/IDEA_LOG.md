@@ -27,6 +27,15 @@ similar past moments (nearest neighbours), additive boosting (no interactions).
 - Nothing new (last update 2026-12-15 13:27 PST). The round with the day 10 items is still running; rounds now take
   about 20 hours because the list of models and inputs has grown.
 
+### Mac scoreboard (2026-12-16 15:24 PST): day 10 on all markets
+- GOLD: `macro_daily` (interest rates) on 2025 / 2026 ❌ −6.02 / −3.70 (stopped after 3 runs). 12-year check with
+  `expectations_daily`: 50.1% against 51.2% now. So every outside-information input is worse or equal on gold.
+  `wick_pressure` ➖ +0.71 / +0.24 (4 of 6 both); `volume_profile` ➖ +1.32 / −0.65; `news_volume` ➖ −2.74 / −1.17.
+  Nearest neighbours, fair test: 53.5% / 50.1% against 54.3% / 53.0% (2 of 4, 0 of 4) ❌.
+- FOREX: all ➖; 12-year check with `expectations_daily` 49.7% against 49.8%. Nearest neighbours ❌.
+- CRYPTO (Mac sample): `wick_pressure` ✅ small (+0.55 / +0.66, 5 of 6 both), the cloud sample said ➖ (+0.45 / −1.27): mixed.
+  `volume_profile` ➖ (+0.35 / +1.19); `macro_daily` ➖; `news_volume` ❌.
+
 ### 1 · Models
 - `additive boosting (no interactions)`: every input gets its own curve and the curves are added up; no input may change
   the meaning of another ("explainable boosting": Lou, Caruana, Gehrke 2012). Much less room to memorise noise.
