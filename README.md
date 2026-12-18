@@ -52,7 +52,7 @@ after costs.
 | Gold | about 52% | 51.3%, above a coin flip in 8 of 12 years: not a steady edge |
 | Forex | about 53% | 50.0%: a coin flip |
 
-The 2026 numbers are averages over many separate training runs, not one lucky run. The walk-forward test
+The 2026 numbers are averages over many separate training runs, not a single run. The walk-forward test
 (`research/half_years.py`) studies everything before July of each year and predicts July to December of that year.
 It showed that the gold and forex numbers on 2025 and 2026 came from a good stretch, so chart inputs alone are not
 enough for those two markets. On 5 to 30 minute candles every market is close to a coin flip. With fees and slippage
