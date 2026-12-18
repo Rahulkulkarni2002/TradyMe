@@ -159,11 +159,75 @@ def wiki_inputs(index: pd.DatetimeIndex) -> pd.DataFrame:
     return F.set_axis(index)
 
 
+# Day 13 · FED WORDS: the text of every scheduled rate-decision statement (federalreserve.gov, free, no key). For each
+# meeting: how "tight" or "easy" the wording is (a small word list), how much the text changed from the meeting before,
+# and whether anyone voted against. Wording changes are known to move markets (Ehrmann and Talmi 2020).
+WORDS_PATH = store.NEWS / "fed_words.parquet"
+WORDS_URL = "https://www.federalreserve.gov/newsevents/pressreleases/monetary{d}a.htm"
+TIGHT = {"elevated", "tighten", "tightening", "firming", "increase", "increases", "raise", "raising", "strong", "strengthened", "solid", "robust",
+         "upside", "restrictive", "pressures", "higher", "picked", "accelerated", "expand", "expanding"}
+EASY = {"accommodative", "accommodation", "lower", "lowering", "cut", "reduce", "reducing", "weak", "weakened", "slowed", "slow", "slowing", "downside",
+        "decline", "declined", "declines", "soft", "softened", "easing", "eased", "patient", "subdued", "muted", "below", "support", "moderated"}
+
+
+def _statement(page: str) -> tuple[str, bool]:
+    import html
+    import re
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", "", page, flags=re.S)
+    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t)))
+    ends = [i for i in (t.find(x) for x in ("Voting for", "For media inquiries", "Implementation Note issued")) if i > 0]
+    if not ends:
+        return "", False
+    b = min(ends)
+    vote = re.search(r"by an? \d+\s*[–-]\s*(\d+) vote", t)       # since June 2026 the statement gives the vote as "12 – 0"
+    return t[t[:b].rfind("-->") + 3:b].strip(), ("Voting against" in t[b:]) or bool(vote and int(vote.group(1)) > 0)
+
+
+def download_fed_words(days: list[str]) -> pd.DataFrame:
+    """One row per meeting day in `days` (YYYY-MM-DD). Keeps what is already saved and only fetches the missing days."""
+    import difflib
+    import re
+    import time
+    import requests
+    old = pd.read_parquet(WORDS_PATH) if WORDS_PATH.exists() else pd.DataFrame()
+    texts = dict(zip(old.index.strftime("%Y-%m-%d"), old["text"])) if len(old) else {}
+    against = dict(zip(old.index.strftime("%Y-%m-%d"), old["against"])) if len(old) else {}
+    today = pd.Timestamp.now(tz="America/New_York").tz_localize(None)
+    for d in days:
+        if d in texts or pd.Timestamp(d) + pd.Timedelta(hours=14, minutes=10) > today:
+            continue
+        try:
+            r = requests.get(WORDS_URL.format(d=d.replace("-", "")), timeout=60, headers={"User-Agent": "research-script/1.0"})
+            if r.status_code == 200:
+                txt, no = _statement(r.content.decode("utf-8", errors="ignore"))
+                if len(txt) > 300:
+                    texts[d], against[d] = txt, float(no)
+        except Exception:
+            pass
+        time.sleep(0.5)
+    if not texts:
+        return pd.DataFrame()
+    rows, prev = [], None
+    for d in sorted(texts):
+        w = re.findall(r"[a-z]+", texts[d].lower())
+        tone = (sum(x in TIGHT for x in w) - sum(x in EASY for x in w)) / max(len(w), 1) * 100
+        change = 1 - difflib.SequenceMatcher(None, prev, w, autojunk=False).ratio() if prev is not None else np.nan
+        rows.append({"day": pd.Timestamp(d), "tone": tone, "change": change, "words": len(w), "against": against[d], "text": texts[d]})
+        prev = w
+    D = pd.DataFrame(rows).set_index("day")
+    WORDS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    D.to_parquet(WORDS_PATH)
+    return D
+
+
 if __name__ == "__main__":
     print("⬇️  daily US rates and fear index from FRED", flush=True)
     D = download()
     print(f"💾 saved {PATH}  ({len(D):,} days)")
     W = download_wiki()
     print(f"📖 wikipedia readers: {len(W):,} days" if len(W) else "📖 wikipedia readers: could not be downloaded here")
+    from .idea_lab import FOMC
+    F = download_fed_words(FOMC)
+    print(f"🏛️  Fed statements: {len(F):,} meetings" if len(F) else "🏛️  Fed statements: could not be downloaded here")
     T = download_tone()
     print(f"📰 news tone: {len(T):,} days" if len(T) else "📰 news tone: could not be downloaded here (inputs that need it are skipped)")

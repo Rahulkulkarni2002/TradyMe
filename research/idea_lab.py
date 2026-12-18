@@ -847,6 +847,74 @@ def _fed_decision(df, V):
                          "fed_fresh_hold": (ok & (ago <= 24) & (last == 0)).astype(float)}, index=t)
 
 
+@idea("volatility_contraction", "volatility contraction pattern: after a run-up, each pull-back is smaller than the one before and volume dries up, with price resting near the top of its range (a coiled spring)")
+def _vcp(df, V, n: int = 8):
+    h, l, c = df["high"], df["low"], df["close"]
+    a = _atr(df).replace(0, np.nan)
+    rng = lambda k: (h.rolling(n).max() - l.rolling(n).min()).shift(k * n)       # the size of three blocks of n candles: now, before, before that
+    r1, r2, r3 = rng(0), rng(1), rng(2)
+    hi, lo = h.rolling(3 * n).max(), l.rolling(3 * n).min()
+    pos = ((c - lo) / (hi - lo).replace(0, np.nan)).clip(0, 1)
+    before = ((c.shift(3 * n) - c.shift(9 * n)) / a).clip(-30, 30)               # the move that came before the squeeze
+    tight = ((r1 < r2) & (r2 < r3)).astype(float)
+    out = {"vcp_r12": (r1 / r2.replace(0, np.nan)).clip(0, 4), "vcp_r23": (r2 / r3.replace(0, np.nan)).clip(0, 4), "vcp_tight": tight, "vcp_pos": pos,
+           "vcp_before": before, "vcp_setup": tight * np.sign(before) * np.where(before > 0, pos, 1 - pos)}
+    if "volume" in df and (df["volume"] > 0).any():
+        v = df["volume"]
+        out["vcp_dry"] = (v.rolling(n).mean() / v.rolling(3 * n).mean().shift(n).replace(0, np.nan)).clip(0, 4)
+    return pd.DataFrame(out, index=df.index)
+
+
+@idea("candles_failed", "FAILED candle patterns: a bullish engulfing or hammer whose low is broken within 3 candles (buyers were trapped: bearish), a bearish engulfing or shooting star whose high is broken (bullish), and the same patterns when they are confirmed")
+def _failed(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    body, way = (c - o).abs(), np.sign(c - o)
+    top, bot = np.maximum(o, c), np.minimum(o, c)
+    up_w, dn_w = h - top, bot - l
+    eng = (way == -way.shift(1)) & (way != 0) & (top >= top.shift(1)) & (bot <= bot.shift(1)) & (body > body.shift(1))
+    fall, rise = c.shift(1) < c.shift(4), c.shift(1) > c.shift(4)
+    bull = (eng & (way > 0)) | ((dn_w >= 2 * body) & (up_w <= body) & (body > 0) & fall)          # bullish engulfing or hammer
+    bear = (eng & (way < 0)) | ((up_w >= 2 * body) & (dn_w <= body) & (body > 0) & rise)          # bearish engulfing or shooting star
+    lowp, highp = np.minimum(l, l.shift(1)), np.maximum(h, h.shift(1))
+    failed, worked = pd.Series(0.0, index=df.index), pd.Series(0.0, index=df.index)
+    for k in (1, 2, 3):                                      # the pattern was k candles ago; this candle breaks it or confirms it for the first time
+        first_dn = (c < lowp.shift(k)) & ((c.shift(1) >= lowp.shift(k)) if k > 1 else True)
+        first_up = (c > highp.shift(k)) & ((c.shift(1) <= highp.shift(k)) if k > 1 else True)
+        failed = failed - (bull.shift(k, fill_value=False) & first_dn).astype(float) + (bear.shift(k, fill_value=False) & first_up).astype(float)
+        worked = worked + (bull.shift(k, fill_value=False) & first_up).astype(float) - (bear.shift(k, fill_value=False) & first_dn).astype(float)
+    D = pd.DataFrame({"failed": failed.clip(-1, 1), "worked": worked.clip(-1, 1)}, index=df.index)
+    D = D.rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    return D.add_prefix("cdl7_")
+
+
+@idea("fed_words", "news: the WORDS of the US central bank's statement at its last meeting: how tight or easy the wording is, how that changed from the meeting before, how much of the text was rewritten, and whether anyone voted against")
+def _fed_words(df, V):
+    from . import macro
+    if not macro.WORDS_PATH.exists():
+        return pd.DataFrame(index=df.index)
+    W = pd.read_parquet(macro.WORDS_PATH).drop(columns="text")
+    W = W.reindex(pd.DatetimeIndex(FOMC))
+    tone, chg, against = W["tone"].to_numpy(float), W["change"].to_numpy(float), W["against"].to_numpy(float)
+    have = np.isfinite(tone)
+    if have.sum() < 20:
+        return pd.DataFrame(index=df.index)
+    prev = pd.Series(tone).ffill().shift(1).to_numpy()
+    step = np.where(have & np.isfinite(prev), tone - prev, 0.0)
+    past = pd.Series(tone).ffill()
+    rel = ((past - past.rolling(16, min_periods=4).mean()) / past.rolling(16, min_periods=4).std().replace(0, np.nan)).to_numpy()   # against the last 2 years of meetings
+    t = df.index
+    end = t + ((t[1] - t[0]) if len(t) > 1 else pd.Timedelta(hours=1))
+    ev = _news_times()["fed"]
+    ev = ev.tz_convert(t.tz) if t.tz is not None else ev.tz_localize(None)
+    k = ev.searchsorted(end, side="left") - 1                # the last statement published BEFORE this candle closed
+    kk = np.clip(k, 0, len(ev) - 1)
+    ok = (k >= 0) & have[kk]
+    ago = np.array([(e - ev[i]).total_seconds() / 3600 for i, e in zip(kk, end)])
+    z = lambda x: np.where(ok, np.nan_to_num(x[kk]), 0.0)
+    return pd.DataFrame({"fedw_tone": np.clip(z(rel), -4, 4), "fedw_step": np.clip(z(step), -3, 3), "fedw_rewrite": np.clip(z(chg), 0, 1),
+                         "fedw_against": z(against), "fedw_fresh_step": np.where(ok & (ago <= 24), np.clip(np.nan_to_num(step[kk]), -3, 3), 0.0)}, index=t)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)

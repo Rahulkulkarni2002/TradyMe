@@ -32,7 +32,7 @@ from sklearn.calibration import CalibratedClassifierCV
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import QuantileTransformer, SplineTransformer, StandardScaler
 
 from engine.markets import MARKETS
 from . import labels, store
@@ -103,9 +103,15 @@ KINDS["additive boosting (no interactions)"] = lambda: HistGradientBoostingClass
 KINDS["curved border (kernel machine)"] = lambda: BaggingClassifier(make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
     Nystroem(kernel="rbf", n_components=300, random_state=0), LogisticRegression(C=0.1, max_iter=300)), n_estimators=5, max_samples=40000,
     bootstrap=False, n_jobs=1, random_state=0)
+# day 13: SMOOTH additive curves ("generalized additive model": Hastie and Tibshirani 1990). Like day 11's additive
+# boosting, every input gets its own curve and the curves are added up, but here each curve is one smooth line (a
+# spline) instead of many small steps, so it has even less room to memorise noise. Day 11's model was the first sign on gold.
+KINDS["smooth additive curves (GAM)"] = lambda: make_pipeline(SimpleImputer(strategy="median"),
+    QuantileTransformer(n_quantiles=200, subsample=100000, random_state=0), SplineTransformer(n_knots=6, degree=3, sparse_output=True),
+    LogisticRegression(C=0.05, max_iter=500))
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)"]
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
 SPLITS = {SHARED: lambda tf, code: "all", "one per market": lambda tf, code: code, "one per candle size": lambda tf, code: tf,
