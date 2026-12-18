@@ -18,9 +18,62 @@ buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, d
 regression_channel, fib_pullback, candles_bigger, expectations_daily, news_tone,
 volume_profile, wick_pressure, news_volume, ichimoku, candles_exhaustion, wiki_attention,
 renko_bricks, candles_three_bar_4, fed_decision,
+volatility_contraction, candles_failed, fed_words,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
-similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine).
+similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM).
+
+## Day 13 · 2026-12-18 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard (2026-12-18 10:40 PST): day 12 on all markets
+- GOLD: `curved border (kernel machine)` fair test (most-sure 10%) 53.8% / 51.1% against 54.3% / 53.0% now (1 of 4, 1 of 4) ❌.
+  `fed_decision` ➖ +1.14 / −0.95 (4 of 6, 2 of 6); `renko_bricks` ➖ +0.39 / −1.33; `candles_three_bar_4` ➖ −0.90 / −0.76.
+- FOREX: kernel machine fair test 48.5% / 51.7% against 51.0% / 51.1% (0 of 4, 3 of 4) ➖. `fed_decision` ➖ −1.43 / +0.69;
+  `renko_bricks` ➖ −2.22 / +1.82; `candles_three_bar_4` ➖ −0.97 / 0.00.
+- CRYPTO (Mac sample): `fed_decision` ✅ +2.10 / +1.84 (6 of 6, 6 of 6). The cloud sample also said ✅ (+1.51 / +0.73), so both
+  samples agree. `renko_bricks` ✅ +0.59 / +2.09 (5 of 6, 6 of 6), but the cloud sample said ➖ (−0.14 / −0.62): mixed.
+  `candles_three_bar_4` ➖ +0.61 / +0.47. Kernel machine fair test 52.4% / 51.3% against 53.1% / 51.0% (1 of 4, 3 of 4) ➖.
+- 12-year check of additive boosting and of `fed_decision` on gold: not there yet (the Mac uses new code one round later).
+- Correction to day 12: three inside and three outside were already among the model's 18 candle patterns; only advance
+  block and stalled pattern were new in `candles_three_bar_4`.
+
+### 1 · Models
+- `smooth additive curves (GAM)`: generalized additive model (Hastie and Tibshirani 1990). Like day 11's additive boosting
+  (the first sign on gold), every input gets its own curve and the curves are added up, but each curve is one smooth
+  line (a spline) instead of many small steps.
+
+### 2 · Chart patterns
+- `volatility_contraction`: volatility contraction pattern (Minervini, Trade Like a Stock Market Wizard): after a run-up,
+  each block of 8 candles has a smaller range than the one before, volume dries up, price rests near the top of its
+  range. No-future check: 0 of 28 changed.
+
+### 3 · Candle patterns
+- `candles_failed`: FAILED patterns (Bulkowski, Encyclopedia of Candlestick Charts: a failed pattern is a signal the
+  other way): a bullish engulfing or hammer whose low is broken within 3 candles, a bearish engulfing or shooting star
+  whose high is broken, and the same patterns when confirmed. No-future check: 0 of 28 changed.
+
+### 4 · News
+- `fed_words`: the TEXT of all 95 scheduled Fed statements since 2015 (federalreserve.gov, free, no key): how tight or
+  easy the wording is (small word list), how it changed from the meeting before, how much of the text was rewritten,
+  whether anyone voted against (wording changes move markets: Ehrmann and Talmi 2020). Used only after the 2 pm release.
+  Download added to `research/macro.py`. No-future check: 0 of 28. Note: the Fed changed its statement layout in June
+  2026 (much shorter text), which makes the wording score jump there.
+- Follow-up on `fed_decision` (✅ on crypto in both samples): tested on top of `roc_12`, the input the crypto app model
+  already uses, to see if it still adds something there.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+- `smooth additive curves (GAM)` ➖: when ≥ 55% sure 55.8% / 50.0% against 53.9% / 53.9% (4 of 4, 0 of 4). Fair test
+  (most-sure 10%): 53.4% / 50.9% against 53.0% / 52.7% (3 of 4, 0 of 4). Better on 2025 only.
+- `volatility_contraction` ❌ −0.50 / −1.34 (stopped after 3 runs).
+- `candles_failed` ➖ +0.53 / −0.30 (5 of 6, 3 of 6).
+- `fed_words` ❌ −1.90 / −5.41 (stopped after 3 runs).
+- `fed_decision` on top of `roc_12` (12 runs each): `roc_12` alone +0.49 / +0.95; `roc_12` + `fed_decision` +2.15 / +1.26.
+  So it adds +1.66 / +0.31 (better in 11 of 12 and 9 of 12 runs).
+- `fed_decision`, year by year on crypto (learn up to June, predict July to December, 2018 to 2026): right 51.7% of sure
+  calls against 52.2% without it. Better in 6 of 9 years (2020, 2021, 2022, 2024, 2025, 2026), worse in 2018, 2019, 2023;
+  above 50% in 9 of 9 years against 7 of 9. So: clearly better on 2025 and 2026, NOT clearly better over nine years.
+  Nothing changed in the app.
+- Gold and forex: waiting for the Mac.
 
 ## Day 12 · 2026-12-17 · models, chart patterns, candle patterns, news
 
