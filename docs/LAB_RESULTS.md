@@ -1,6 +1,6 @@
 # Idea lab scoreboard (written by the automatic tester)
 
-Last update: 2026-12-16 23:38 PST. ✅ = better in most runs on BOTH 2025 and 2026.
+Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 2026.
 
 ## Kinds of model
 
@@ -22,6 +22,7 @@ Last update: 2026-12-16 23:38 PST. ✅ = better in most runs on BOTH 2025 and 20
    calibrated gradient boosting               53.2%  (51.7 – 54.7)      51.1%  (49.3 – 52.1)      2025: 1 of 4 · 2026: 1 of 4       4,014
    similar past moments (nearest neighbours)  53.4%  (52.6 – 54.5)      50.1%  (49.0 – 52.0)      2025: 2 of 4 · 2026: 1 of 4       1,906
    additive boosting (no interactions)        55.4%  (41.8 – 62.5)      59.4%  (55.4 – 65.9)      2025: 3 of 4 · 2026: 4 of 4       581
+   curved border (kernel machine)             55.4%  (53.9 – 57.2)      52.0%  (49.0 – 56.3)      2025: 4 of 4 · 2026: 2 of 4       455
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -42,6 +43,7 @@ Last update: 2026-12-16 23:38 PST. ✅ = better in most runs on BOTH 2025 and 20
    calibrated gradient boosting               52.2%  (50.0 – 54.0)      54.8%  (53.4 – 56.0)      2025: 3 of 4 · 2026: 4 of 4       649
    similar past moments (nearest neighbours)  50.8%  (50.0 – 51.4)      49.7%  (49.1 – 50.7)      2025: 1 of 4 · 2026: 0 of 4       2,011
    additive boosting (no interactions)        36.3%  (0.0 – 50.0)       64.6%  (50.0 – 91.7)      2025: 0 of 4 · 2026: 2 of 4       11
+   curved border (kernel machine)             42.8%  (0.0 – 75.0)       49.0%  (46.2 – 50.0)      2025: 2 of 4 · 2026: 0 of 4       3
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -62,6 +64,7 @@ Last update: 2026-12-16 23:38 PST. ✅ = better in most runs on BOTH 2025 and 20
    calibrated gradient boosting               51.2%  (47.0 – 54.8)      50.9%  (48.4 – 54.0)      2025: 2 of 4 · 2026: 2 of 4       2,038
    similar past moments (nearest neighbours)  49.9%  (49.2 – 50.7)      51.9%  (51.1 – 53.0)      2025: 0 of 4 · 2026: 4 of 4       5,857
    additive boosting (no interactions)        49.6%  (47.2 – 52.9)      56.1%  (50.0 – 61.0)      2025: 1 of 4 · 2026: 3 of 4       199
+   curved border (kernel machine)             50.2%  (48.6 – 51.4)      51.6%  (43.9 – 59.8)      2025: 0 of 4 · 2026: 3 of 4       2,008
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 🧠 MODEL CHOICE · GOLD
@@ -78,6 +81,7 @@ Last update: 2026-12-16 23:38 PST. ✅ = better in most runs on BOTH 2025 and 20
    calibrated gradient boosting               54.4%  (51.5 – 55.9)    51.9%  (50.4 – 52.8)    53.0%  (51.8 – 53.8)    50.1%  (48.0 – 51.1)    2025: 2 of 4 · 2026: 1 of 4
    similar past moments (nearest neighbours)  53.5%  (52.4 – 55.3)    50.1%  (49.4 – 51.6)    52.3%  (51.7 – 52.7)    49.5%  (48.0 – 50.6)    2025: 2 of 4 · 2026: 0 of 4
    additive boosting (no interactions)        53.3%  (51.9 – 54.6)    56.1%  (54.1 – 57.0)    52.6%  (51.5 – 53.3)    52.0%  (51.2 – 52.6)    2025: 2 of 4 · 2026: 4 of 4
+   curved border (kernel machine)             53.8%  (52.7 – 54.3)    51.1%  (50.1 – 53.1)    51.7%  (51.5 – 51.9)    50.0%  (49.6 – 50.5)    2025: 1 of 4 · 2026: 1 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -95,6 +99,7 @@ Last update: 2026-12-16 23:38 PST. ✅ = better in most runs on BOTH 2025 and 20
    calibrated gradient boosting               51.3%  (49.6 – 52.6)    51.0%  (50.4 – 51.4)    50.6%  (50.0 – 51.4)    50.8%  (50.1 – 51.8)    2025: 3 of 4 · 2026: 1 of 4
    similar past moments (nearest neighbours)  50.7%  (49.8 – 51.7)    50.4%  (49.0 – 51.2)    50.2%  (49.8 – 50.4)    51.0%  (50.3 – 51.5)    2025: 1 of 4 · 2026: 0 of 4
    additive boosting (no interactions)        48.8%  (47.8 – 49.8)    50.3%  (48.5 – 52.3)    49.4%  (49.2 – 49.6)    50.8%  (49.8 – 51.3)    2025: 0 of 4 · 2026: 1 of 4
+   curved border (kernel machine)             48.5%  (47.7 – 49.7)    51.7%  (50.0 – 52.8)    49.6%  (49.0 – 50.0)    51.4%  (50.5 – 51.9)    2025: 0 of 4 · 2026: 3 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -112,6 +117,7 @@ Last update: 2026-12-16 23:38 PST. ✅ = better in most runs on BOTH 2025 and 20
    calibrated gradient boosting               53.5%  (53.0 – 54.1)    50.8%  (50.2 – 51.8)    52.5%  (52.0 – 52.8)    51.3%  (51.2 – 51.5)    2025: 4 of 4 · 2026: 2 of 4
    similar past moments (nearest neighbours)  50.6%  (50.4 – 51.3)    51.3%  (50.6 – 52.2)    51.4%  (51.2 – 51.9)    51.0%  (50.5 – 51.4)    2025: 0 of 4 · 2026: 3 of 4
    additive boosting (no interactions)        51.5%  (50.5 – 52.1)    50.0%  (49.1 – 50.5)    52.0%  (51.8 – 52.3)    50.9%  (50.7 – 51.2)    2025: 0 of 4 · 2026: 1 of 4
+   curved border (kernel machine)             52.4%  (51.7 – 53.8)    51.3%  (50.4 – 52.0)    52.5%  (52.2 – 52.7)    51.1%  (50.3 – 51.3)    2025: 1 of 4 · 2026: 3 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 ```
@@ -121,10 +127,12 @@ Last update: 2026-12-16 23:38 PST. ✅ = better in most runs on BOTH 2025 and 20
 ```
 🏆 SCOREBOARD · CRYPTO · 1h, 3h · the model now: 52.8% on 2025, 50.5% on 2026
    idea                        result                  2025 (points, runs better)    2026 (points, runs better)    
+   fed_decision                ✅ HELPS                 +2.10   6 of 6                +1.84   6 of 6                
    bollinger                   ✅ HELPS                 +0.52   5 of 6                +2.59   6 of 6                
    yesterday_levels            ✅ HELPS                 +0.39   5 of 6                +2.43   6 of 6                
    trend_or_chop               ✅ HELPS                 +1.04   6 of 6                +1.77   6 of 6                
    session_moves               ✅ HELPS                 +1.46   6 of 6                +1.32   5 of 6                
+   renko_bricks                ✅ HELPS                 +0.59   5 of 6                +2.09   6 of 6                
    vwap_distance               ➖ no real difference    +0.42   3 of 6                +2.25   6 of 6                
    candles_exhaustion          ➖ no real difference    +0.08   4 of 6                +2.51   6 of 6                
    macd                        ➖ no real difference    -0.40   2 of 6                +2.82   6 of 6                
@@ -146,6 +154,7 @@ Last update: 2026-12-16 23:38 PST. ✅ = better in most runs on BOTH 2025 and 20
    candle_shape                ✅ HELPS                 +0.90   6 of 6                +0.31   5 of 6                
    divergence                  ✅ HELPS                 +0.65   5 of 6                +0.47   5 of 6                
    candles_with_volume         ➖ no real difference    +0.42   4 of 6                +0.66   5 of 6                
+   candles_three_bar_4         ➖ no real difference    +0.61   6 of 6                +0.47   4 of 6                
    price_gap                   ➖ no real difference    +0.20   3 of 6                +0.79   6 of 6                
    fib_pullback                ➖ no real difference    +0.40   5 of 6                +0.43   4 of 6                
    news_tone                   ➖ no real difference    -1.80   1 of 6                +2.62   5 of 6                
@@ -187,6 +196,7 @@ Last update: 2026-12-16 23:38 PST. ✅ = better in most runs on BOTH 2025 and 20
    abcd_harmonic               ➖ no real difference    +1.02   5 of 6                -0.43   2 of 6                
    pivot_points                ➖ no real difference    +0.67   5 of 6                -0.33   2 of 6                
    candles_with_volume         ➖ no real difference    +1.59   6 of 6                -1.36   0 of 6                
+   fed_decision                ➖ no real difference    +1.14   4 of 6                -0.95   2 of 6                
    ichimoku                    ➖ no real difference    +0.24   4 of 6                -0.10   3 of 6                
    trend_or_chop               ➖ no real difference    +0.76   5 of 6                -0.75   2 of 6                
    divergence                  ➖ no real difference    +1.27   6 of 6                -1.52   1 of 6                
@@ -195,12 +205,14 @@ Last update: 2026-12-16 23:38 PST. ✅ = better in most runs on BOTH 2025 and 20
    narrow_range                ➖ no real difference    +1.59   5 of 6                -1.98   0 of 6                
    news_times                  ➖ no real difference    -0.17   4 of 6                -0.22   2 of 6                
    market_structure            ➖ no real difference    -0.07   2 of 6                -0.38   3 of 6                
+   renko_bricks                ➖ no real difference    +0.39   4 of 6                -1.33   1 of 6                
    round_numbers               ➖ no real difference    +1.34   5 of 6                -2.46   1 of 6                
    bollinger                   ➖ no real difference    +1.56   5 of 6                -2.78   0 of 6                
    chart_12                    ❌ worse                 -0.60   0 of 3                -0.71   0 of 3                
    liquidity_sweep             ➖ no real difference    +0.71   3 of 6                -2.10   1 of 6                
    candles_rare_5              ➖ no real difference    -0.05   3 of 6                -1.39   0 of 6                
    candles_exhaustion          ➖ no real difference    -1.69   0 of 6                +0.10   3 of 6                
+   candles_three_bar_4         ➖ no real difference    -0.90   1 of 6                -0.76   2 of 6                
    news_uncertainty            ➖ no real difference    +0.23   4 of 6                -1.95   1 of 6                
    candles_price_action_3      ➖ no real difference    -0.41   2 of 6                -1.40   1 of 6                
    trend_averages              ➖ no real difference    -0.73   2 of 6                -1.33   3 of 6                
@@ -254,13 +266,16 @@ Last update: 2026-12-16 23:38 PST. ✅ = better in most runs on BOTH 2025 and 20
    chart_12                    ➖ no real difference    +0.44   3 of 6                -0.41   3 of 6                
    quasimodo                   ➖ no real difference    -0.78   2 of 6                +0.60   3 of 6                
    narrow_range                ➖ no real difference    +0.12   3 of 6                -0.46   2 of 6                
+   renko_bricks                ➖ no real difference    -2.22   2 of 6                +1.82   4 of 6                
    session_moves               ➖ no real difference    +1.05   4 of 6                -1.56   2 of 6                
    candles_trap_2              ➖ no real difference    -1.02   1 of 6                +0.40   4 of 6                
    dollar_strength             ➖ no real difference    -0.49   2 of 6                -0.16   3 of 6                
    divergence                  ➖ no real difference    +0.69   4 of 6                -1.40   1 of 6                
+   fed_decision                ➖ no real difference    -1.43   2 of 6                +0.69   4 of 6                
    candles_rare_5              ➖ no real difference    -0.60   2 of 6                -0.33   2 of 6                
    macd                        ➖ no real difference    +0.77   3 of 6                -1.73   2 of 6                
    price_gap                   ➖ no real difference    -0.50   3 of 6                -0.47   1 of 6                
+   candles_three_bar_4         ➖ no real difference    -0.97   2 of 6                +0.00   4 of 6                
    market_structure            ➖ no real difference    -0.32   3 of 6                -1.06   2 of 6                
    breakout_20                 ➖ no real difference    -0.83   2 of 6                -0.59   2 of 6                
    candles_with_volume         ➖ no real difference    -1.18   2 of 6                -0.75   3 of 6                
