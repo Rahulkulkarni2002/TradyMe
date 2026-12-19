@@ -921,6 +921,67 @@ def _cousins(df, V):
     return macro.inputs(df.index, list(macro.COUSINS) + ["goldfund_traded"], macro.COUSINS_PATH)
 
 
+@idea("v_reversal", "V-shaped turn: a sharp fall straight into a sharp recovery (or a sharp rise into a sharp fall), with the low (or high) in the middle of the last 12 or 24 candles: how big each side was and how much has been won back")
+def _v_turn(df, V):
+    h, l, c = df["high"], df["low"], df["close"]
+    a = _atr(df).replace(0, np.nan)
+    out = {}
+    for n in (12, 24):
+        lo, hi = l.rolling(n).min(), h.rolling(n).max()
+        lo_at = l.rolling(n).apply(np.argmin, raw=True)      # where in the window the low / high sits (0 = oldest candle)
+        hi_at = h.rolling(n).apply(np.argmax, raw=True)
+        start = c.shift(n - 1)
+        down, up_back = (start - lo) / a, (c - lo) / a       # V bottom: the fall, then the recovery
+        up, down_back = (hi - start) / a, (hi - c) / a       # V top: the rise, then the fall
+        mid_lo = ((lo_at >= n * 0.3) & (lo_at <= n * 0.7)).astype(float)
+        mid_hi = ((hi_at >= n * 0.3) & (hi_at <= n * 0.7)).astype(float)
+        out[f"v{n}_bottom"] = (np.minimum(down, up_back).clip(0, 10) * mid_lo)
+        out[f"v{n}_top"] = (np.minimum(up, down_back).clip(0, 10) * mid_hi)
+        out[f"v{n}_won_back"] = (up_back / down.replace(0, np.nan)).clip(0, 3).fillna(0) * mid_lo - (down_back / up.replace(0, np.nan)).clip(0, 3).fillna(0) * mid_hi
+    return pd.DataFrame(out, index=df.index)
+
+
+@idea("candles_outside_bar", "outside bars: a candle whose high is higher AND low is lower than the candle before (it swallows the whole range), which way it closed, an outside bar right after an inside bar, and two outside bars in a row")
+def _outside(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    rng = (h - l).replace(0, np.nan)
+    out_bar = (h > h.shift(1)) & (l < l.shift(1))
+    in_bar = (h <= h.shift(1)) & (l >= l.shift(1))
+    place = ((c - l) / rng).fillna(0.5)                      # where the close sits in the candle: 1 = at the top
+    way = (place >= 0.75).astype(float) - (place <= 0.25).astype(float)
+    D = pd.DataFrame({"outside": out_bar.astype(float) * way, "inside_outside": (out_bar & in_bar.shift(1, fill_value=False)).astype(float) * way,
+                      "double_outside": (out_bar & out_bar.shift(1, fill_value=False)).astype(float) * way}, index=df.index)
+    D = D.rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    D["size"] = (out_bar.astype(float) * (rng / rng.rolling(20).mean().shift(1))).clip(0, 5).fillna(0)
+    return D.add_prefix("cdl8_")
+
+
+@idea("fed_surprise", "news: how SURPRISED the market was by the last US rate decision, measured by the jump in the 2-year interest rate on the decision day (a big jump = the market did not expect it), and the sum over the last 4 meetings")
+def _fed_surprise(df, V):
+    from . import macro
+    if not macro.PATH.exists():
+        return pd.DataFrame(index=df.index)
+    D = pd.read_parquet(macro.PATH)
+    if "DGS2" not in D.columns:
+        return pd.DataFrame(index=df.index)
+    y = D["DGS2"].dropna()
+    d = y.diff()
+    z = (d / d.rolling(60, min_periods=20).std().shift(1)).clip(-8, 8)      # the day's move in units of a normal day
+    meet = pd.DatetimeIndex(FOMC).intersection(z.dropna().index)
+    if len(meet) < 20:
+        return pd.DataFrame(index=df.index)
+    s = z.loc[meet].to_numpy()
+    sum4 = pd.Series(s).rolling(4, min_periods=1).sum().to_numpy()
+    t = df.index
+    day = (t.tz_convert("UTC").tz_localize(None) if t.tz is not None else t).normalize()
+    k = meet.searchsorted(day, side="left") - 1              # the last decision day BEFORE this candle's day (the closing rate is known by then)
+    ok, kk = k >= 0, np.clip(k, 0, len(meet) - 1)
+    ago = (day - meet[kk]).days
+    last = np.where(ok, s[kk], 0.0)
+    return pd.DataFrame({"fs_last": last, "fs_size": np.abs(last), "fs_sum4": np.where(ok, sum4[kk], 0.0), "fs_fresh": np.where(ok & (ago <= 3), last, 0.0),
+                         "fs_days": np.where(ok, np.clip(ago, 0, 60), 60)}, index=t)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)

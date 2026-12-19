@@ -31,6 +31,7 @@ LOG, LOCK = LOGS / "auto_lab.log", LOGS / "auto_lab.lock"
 LABEL = "com.tradyme.autolab"
 PLIST = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
 WALK = ["macro_daily", "news_uncertainty", "expectations_daily", "news_tone", "wiki_attention", "fed_decision", "gold_cousins"]                                    # inputs that also get the 12-year check
+WALK_AGAIN = {"gold_cousins": "_2"}                       # run the 12-year check again: the first one had data from 2021 only
 WALK_MODELS = ["additive boosting (no interactions)"]      # kinds of model that also get the 12-year check (day 12: a sign on gold 2026)
 PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
@@ -79,7 +80,7 @@ def one_round(test: bool = True, push: bool = True) -> None:
             models += "\n" + sh(sys.executable, "-m", "research.model_choice", "--test", "tf")[1]
         walk = ""
         for name in (WALK if test else []):                  # the 12-year check (learn up to June, predict July to December) for chosen inputs
-            keep = LOGS / f"walk_{name}.txt"
+            keep = LOGS / f"walk_{name}{WALK_AGAIN.get(name, '')}.txt"
             if not keep.exists():
                 say(f"12-year check of {name} on gold and forex…")
                 parts = [sh(sys.executable, "-m", "research.half_years", "--idea", name, "--only", k) for k in ("gold", "forex")]

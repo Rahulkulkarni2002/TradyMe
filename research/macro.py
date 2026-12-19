@@ -224,34 +224,45 @@ def download_fed_words(days: list[str]) -> pd.DataFrame:
 # gold-mining shares, copper, the gold fund GLD (price and how much of it traded) and the gold fear index. Used from the next day.
 COUSINS = {"silver": "SI=F", "miners": "GDX", "copper": "HG=F", "goldfund": "GLD", "goldfear": "^GVZ"}
 COUSINS_PATH = store.NEWS / "gold_cousins.parquet"
-COUSINS_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=1356998400&period2={end}&interval=1d"
+COUSINS_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1={start}&period2={end}&interval=1d"
 
 
 def download_cousins() -> pd.DataFrame:
+    """Fetched in 2-year pieces (one long request can come back shortened) and merged with what is already saved."""
     import time
     from urllib.parse import quote
     import requests
-    cols = {}
+    cols, now = {}, int(time.time())
+    starts = list(range(1356998400, now, 2 * 365 * 86400))
     for name, tick in COUSINS.items():
-        for wait in (0, 5, 20, 60):
-            time.sleep(wait)
-            try:
-                r = requests.get(COUSINS_URL.format(t=quote(tick), end=int(time.time())), timeout=60, headers={"User-Agent": "research-script/1.0"})
-                if r.status_code != 200:
+        close, vol = [], []
+        for a in starts:
+            for wait in (0, 5, 20, 60):
+                time.sleep(wait + 0.3)
+                try:
+                    r = requests.get(COUSINS_URL.format(t=quote(tick), start=a, end=min(a + 2 * 365 * 86400, now)), timeout=60, headers={"User-Agent": "research-script/1.0"})
+                    if r.status_code != 200:
+                        continue
+                    res = r.json()["chart"]["result"][0]
+                    day = pd.to_datetime(res.get("timestamp") or [], unit="s").normalize()
+                    q = res["indicators"]["quote"][0]
+                    close.append(pd.Series(q.get("close") or [], index=day, dtype="float64"))
+                    vol.append(pd.Series(q.get("volume") or [], index=day, dtype="float64"))
+                    break
+                except Exception:
                     continue
-                res = r.json()["chart"]["result"][0]
-                day = pd.to_datetime(res["timestamp"], unit="s").normalize()
-                q = res["indicators"]["quote"][0]
-                cols[name] = pd.Series(q["close"], index=day, dtype="float64")
-                if name == "goldfund":
-                    cols["goldfund_traded"] = np.log1p(pd.Series(q["volume"], index=day, dtype="float64"))
-                print(f"   {name}: {cols[name].notna().sum():,} days, up to {day.max().date()}", flush=True)
-                break
-            except Exception:
-                continue
+        if close:
+            c = pd.concat(close)
+            cols[name] = c[~c.index.duplicated(keep="last")].sort_index()
+            if name == "goldfund":
+                v = pd.concat(vol)
+                cols["goldfund_traded"] = np.log1p(v[~v.index.duplicated(keep="last")].sort_index())
+            print(f"   {name}: {cols[name].notna().sum():,} days, {cols[name].dropna().index.min().date()} to {cols[name].dropna().index.max().date()}", flush=True)
     if not cols:
         return pd.DataFrame()
-    D = pd.DataFrame({k: v[~v.index.duplicated()] for k, v in cols.items()}).sort_index().dropna(how="all")
+    D = pd.DataFrame(cols).sort_index().dropna(how="all")
+    if COUSINS_PATH.exists():                               # keep older days that are already saved
+        D = D.combine_first(pd.read_parquet(COUSINS_PATH))
     COUSINS_PATH.parent.mkdir(parents=True, exist_ok=True)
     D.to_parquet(COUSINS_PATH)
     return D

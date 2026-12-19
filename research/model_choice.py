@@ -122,9 +122,13 @@ KINDS["curved border (kernel machine)"] = lambda: _Bag(make_pipeline(SimpleImput
 KINDS["smooth additive curves (GAM)"] = lambda: make_pipeline(SimpleImputer(strategy="median"),
     QuantileTransformer(n_quantiles=200, subsample=100000, random_state=0), SplineTransformer(n_knots=6, degree=3, sparse_output=True),
     LogisticRegression(C=0.05, max_iter=500))
+# day 14: the two families that keep doing best, averaged: careful extra trees (the best on crypto 1h in both samples) and
+# the gradient boosting used now. Averaging two different kinds of model cancels part of each one's mistakes
+# (model averaging: Breiman 1996; extra trees: Geurts, Ernst, Wehenkel 2006).
+KINDS["extra trees + boosting blend"] = lambda: VotingClassifier([("et", KINDS["careful extra trees"]()), ("gb", new_model())], voting="soft")
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend"]
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
 SPLITS = {SHARED: lambda tf, code: "all", "one per market": lambda tf, code: code, "one per candle size": lambda tf, code: tf,
