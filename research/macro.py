@@ -220,12 +220,51 @@ def download_fed_words(days: list[str]) -> pd.DataFrame:
     return D
 
 
+# Day 14 · GOLD'S COUSINS: daily prices of markets that move with gold (Yahoo Finance chart data, free, no key): silver,
+# gold-mining shares, copper, the gold fund GLD (price and how much of it traded) and the gold fear index. Used from the next day.
+COUSINS = {"silver": "SI=F", "miners": "GDX", "copper": "HG=F", "goldfund": "GLD", "goldfear": "^GVZ"}
+COUSINS_PATH = store.NEWS / "gold_cousins.parquet"
+COUSINS_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=1356998400&period2={end}&interval=1d"
+
+
+def download_cousins() -> pd.DataFrame:
+    import time
+    from urllib.parse import quote
+    import requests
+    cols = {}
+    for name, tick in COUSINS.items():
+        for wait in (0, 5, 20, 60):
+            time.sleep(wait)
+            try:
+                r = requests.get(COUSINS_URL.format(t=quote(tick), end=int(time.time())), timeout=60, headers={"User-Agent": "research-script/1.0"})
+                if r.status_code != 200:
+                    continue
+                res = r.json()["chart"]["result"][0]
+                day = pd.to_datetime(res["timestamp"], unit="s").normalize()
+                q = res["indicators"]["quote"][0]
+                cols[name] = pd.Series(q["close"], index=day, dtype="float64")
+                if name == "goldfund":
+                    cols["goldfund_traded"] = np.log1p(pd.Series(q["volume"], index=day, dtype="float64"))
+                print(f"   {name}: {cols[name].notna().sum():,} days, up to {day.max().date()}", flush=True)
+                break
+            except Exception:
+                continue
+    if not cols:
+        return pd.DataFrame()
+    D = pd.DataFrame({k: v[~v.index.duplicated()] for k, v in cols.items()}).sort_index().dropna(how="all")
+    COUSINS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    D.to_parquet(COUSINS_PATH)
+    return D
+
+
 if __name__ == "__main__":
     print("⬇️  daily US rates and fear index from FRED", flush=True)
     D = download()
     print(f"💾 saved {PATH}  ({len(D):,} days)")
     W = download_wiki()
     print(f"📖 wikipedia readers: {len(W):,} days" if len(W) else "📖 wikipedia readers: could not be downloaded here")
+    C = download_cousins()
+    print(f"🥈 gold's cousins: {len(C):,} days" if len(C) else "🥈 gold's cousins: could not be downloaded here")
     from .idea_lab import FOMC
     F = download_fed_words(FOMC)
     print(f"🏛️  Fed statements: {len(F):,} meetings" if len(F) else "🏛️  Fed statements: could not be downloaded here")

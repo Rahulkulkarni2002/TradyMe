@@ -915,6 +915,12 @@ def _fed_words(df, V):
                          "fedw_against": z(against), "fedw_fresh_step": np.where(ok & (ago <= 24), np.clip(np.nan_to_num(step[kk]), -3, 3), 0.0)}, index=t)
 
 
+@idea("gold_cousins", "markets that move with gold, yesterday's close: silver, gold-mining shares, copper, the gold fund GLD (price and how much traded) and the gold fear index: where each stands and its change over 1, 5 and 20 days")
+def _cousins(df, V):
+    from . import macro
+    return macro.inputs(df.index, list(macro.COUSINS) + ["goldfund_traded"], macro.COUSINS_PATH)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
