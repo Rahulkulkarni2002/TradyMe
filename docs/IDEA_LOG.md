@@ -18,10 +18,23 @@ buy_sell_pressure, trend_or_chop, market_structure, pivot_points, order_block, d
 regression_channel, fib_pullback, candles_bigger, expectations_daily, news_tone,
 volume_profile, wick_pressure, news_volume, ichimoku, candles_exhaustion, wiki_attention,
 renko_bricks, candles_three_bar_4, fed_decision,
-volatility_contraction, candles_failed, fed_words,
+volatility_contraction, candles_failed, fed_words, gold_cousins,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
 similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM).
+
+## Rahul's idea · 2026-12-19 · a different kind of model for each candle size (`python -m research.model_choice --test tf`)
+
+Each kind of model learns from ONE candle size only and is scored on that candle size only (most-sure 10% of calls, 4 runs).
+- CRYPTO (cloud), 1h: now 52.5% / 51.7%. `extra trees` 53.5% / 52.9% (3 of 4, 4 of 4) ✅; `careful extra trees` 53.3% / 52.8%
+  (3 of 4, 4 of 4) ✅. Nothing else wins on both years.
+- CRYPTO (cloud), 3h: now 54.2% / 53.1%. `careful extra trees` 55.6% / 54.2% (4 of 4, 4 of 4) ✅; `extra trees` 54.8% / 54.7%
+  (3 of 4, 4 of 4) ✅; `smooth additive curves (GAM)` 55.1% / 53.5% (3 of 4, 3 of 4) ✅; `second opinion` 54.1% / 55.0% (3 of 4, 4 of 4).
+- So the same family (extra trees) wins on both candle sizes, by about 1 point. Gold and forex: waiting for the Mac.
+  Nothing changed in the app.
+- Also added the same day: `gold_cousins` (yesterday's silver, gold-mining shares, copper, the gold fund GLD and the gold
+  fear index; Yahoo Finance chart data, free, no key; download in `research/macro.py`; no-future check 0 of 28; in the
+  12-year check). Gold and forex: waiting for the Mac.
 
 ## Day 13 · 2026-12-18 · models, chart patterns, candle patterns, news
 
