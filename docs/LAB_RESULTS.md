@@ -1,6 +1,6 @@
 # Idea lab scoreboard (written by the automatic tester)
 
-Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 2026.
+Last update: 2026-12-18 20:48 PST. ✅ = better in most runs on BOTH 2025 and 2026.
 
 ## Kinds of model
 
@@ -23,6 +23,7 @@ Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 20
    similar past moments (nearest neighbours)  53.4%  (52.6 – 54.5)      50.1%  (49.0 – 52.0)      2025: 2 of 4 · 2026: 1 of 4       1,906
    additive boosting (no interactions)        55.4%  (41.8 – 62.5)      59.4%  (55.4 – 65.9)      2025: 3 of 4 · 2026: 4 of 4       581
    curved border (kernel machine)             55.4%  (53.9 – 57.2)      52.0%  (49.0 – 56.3)      2025: 4 of 4 · 2026: 2 of 4       455
+   smooth additive curves (GAM)               48.5%  (46.8 – 51.1)      55.5%  (52.5 – 58.2)      2025: 0 of 4 · 2026: 3 of 4       739
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -44,6 +45,7 @@ Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 20
    similar past moments (nearest neighbours)  50.8%  (50.0 – 51.4)      49.7%  (49.1 – 50.7)      2025: 1 of 4 · 2026: 0 of 4       2,011
    additive boosting (no interactions)        36.3%  (0.0 – 50.0)       64.6%  (50.0 – 91.7)      2025: 0 of 4 · 2026: 2 of 4       11
    curved border (kernel machine)             42.8%  (0.0 – 75.0)       49.0%  (46.2 – 50.0)      2025: 2 of 4 · 2026: 0 of 4       3
+   smooth additive curves (GAM)               57.3%  (48.7 – 75.0)      34.4%  (0.0 – 60.0)       2025: 2 of 4 · 2026: 1 of 4       10
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -65,6 +67,7 @@ Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 20
    similar past moments (nearest neighbours)  49.9%  (49.2 – 50.7)      51.9%  (51.1 – 53.0)      2025: 0 of 4 · 2026: 4 of 4       5,857
    additive boosting (no interactions)        49.6%  (47.2 – 52.9)      56.1%  (50.0 – 61.0)      2025: 1 of 4 · 2026: 3 of 4       199
    curved border (kernel machine)             50.2%  (48.6 – 51.4)      51.6%  (43.9 – 59.8)      2025: 0 of 4 · 2026: 3 of 4       2,008
+   smooth additive curves (GAM)               52.3%  (51.2 – 53.7)      49.1%  (48.4 – 49.7)      2025: 1 of 4 · 2026: 0 of 4       3,260
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 🧠 MODEL CHOICE · GOLD
@@ -82,6 +85,7 @@ Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 20
    similar past moments (nearest neighbours)  53.5%  (52.4 – 55.3)    50.1%  (49.4 – 51.6)    52.3%  (51.7 – 52.7)    49.5%  (48.0 – 50.6)    2025: 2 of 4 · 2026: 0 of 4
    additive boosting (no interactions)        53.3%  (51.9 – 54.6)    56.1%  (54.1 – 57.0)    52.6%  (51.5 – 53.3)    52.0%  (51.2 – 52.6)    2025: 2 of 4 · 2026: 4 of 4
    curved border (kernel machine)             53.8%  (52.7 – 54.3)    51.1%  (50.1 – 53.1)    51.7%  (51.5 – 51.9)    50.0%  (49.6 – 50.5)    2025: 1 of 4 · 2026: 1 of 4
+   smooth additive curves (GAM)               50.1%  (48.8 – 51.1)    52.8%  (52.2 – 53.2)    51.1%  (50.5 – 52.5)    50.3%  (50.1 – 50.7)    2025: 0 of 4 · 2026: 2 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -100,6 +104,7 @@ Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 20
    similar past moments (nearest neighbours)  50.7%  (49.8 – 51.7)    50.4%  (49.0 – 51.2)    50.2%  (49.8 – 50.4)    51.0%  (50.3 – 51.5)    2025: 1 of 4 · 2026: 0 of 4
    additive boosting (no interactions)        48.8%  (47.8 – 49.8)    50.3%  (48.5 – 52.3)    49.4%  (49.2 – 49.6)    50.8%  (49.8 – 51.3)    2025: 0 of 4 · 2026: 1 of 4
    curved border (kernel machine)             48.5%  (47.7 – 49.7)    51.7%  (50.0 – 52.8)    49.6%  (49.0 – 50.0)    51.4%  (50.5 – 51.9)    2025: 0 of 4 · 2026: 3 of 4
+   smooth additive curves (GAM)               49.9%  (49.3 – 50.6)    51.9%  (50.3 – 53.1)    49.8%  (49.4 – 50.1)    52.1%  (51.2 – 52.8)    2025: 0 of 4 · 2026: 4 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -118,6 +123,7 @@ Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 20
    similar past moments (nearest neighbours)  50.6%  (50.4 – 51.3)    51.3%  (50.6 – 52.2)    51.4%  (51.2 – 51.9)    51.0%  (50.5 – 51.4)    2025: 0 of 4 · 2026: 3 of 4
    additive boosting (no interactions)        51.5%  (50.5 – 52.1)    50.0%  (49.1 – 50.5)    52.0%  (51.8 – 52.3)    50.9%  (50.7 – 51.2)    2025: 0 of 4 · 2026: 1 of 4
    curved border (kernel machine)             52.4%  (51.7 – 53.8)    51.3%  (50.4 – 52.0)    52.5%  (52.2 – 52.7)    51.1%  (50.3 – 51.3)    2025: 1 of 4 · 2026: 3 of 4
+   smooth additive curves (GAM)               52.7%  (52.4 – 53.2)    49.5%  (49.3 – 49.7)    52.5%  (52.2 – 52.6)    50.6%  (50.3 – 50.7)    2025: 1 of 4 · 2026: 0 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 ```
@@ -142,6 +148,7 @@ Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 20
    regression_channel          ➖ no real difference    +0.43   4 of 6                +1.51   6 of 6                
    trend_averages              ➖ no real difference    +0.10   4 of 6                +1.80   5 of 6                
    candle_streak               ✅ HELPS                 +0.27   5 of 6                +1.60   6 of 6                
+   volatility_contraction      ✅ HELPS                 +1.06   6 of 6                +0.80   5 of 6                
    multi_day_momentum          ➖ no real difference    +0.80   5 of 6                +0.99   4 of 6                
    market_structure            ➖ no real difference    +0.33   4 of 6                +1.42   6 of 6                
    abcd_harmonic               ➖ no real difference    +0.01   3 of 6                +1.55   5 of 6                
@@ -161,6 +168,7 @@ Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 20
    realized_variance           ➖ no real difference    +0.04   4 of 6                +0.68   5 of 6                
    macro_daily                 ➖ no real difference    -0.33   2 of 6                +0.98   5 of 6                
    ichimoku                    ➖ no real difference    -0.54   1 of 6                +1.09   5 of 6                
+   candles_failed              ➖ no real difference    +0.13   4 of 6                +0.36   5 of 6                
    quasimodo                   ➖ no real difference    +0.13   5 of 6                -0.03   2 of 6                
    volume_spike                ➖ no real difference    -0.22   3 of 6                +0.21   4 of 6                
    narrow_range                ➖ no real difference    -0.39   1 of 6                +0.22   5 of 6                
@@ -207,12 +215,14 @@ Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 20
    market_structure            ➖ no real difference    -0.07   2 of 6                -0.38   3 of 6                
    renko_bricks                ➖ no real difference    +0.39   4 of 6                -1.33   1 of 6                
    round_numbers               ➖ no real difference    +1.34   5 of 6                -2.46   1 of 6                
+   candles_failed              ➖ no real difference    +0.00   3 of 6                -1.22   1 of 6                
    bollinger                   ➖ no real difference    +1.56   5 of 6                -2.78   0 of 6                
    chart_12                    ❌ worse                 -0.60   0 of 3                -0.71   0 of 3                
    liquidity_sweep             ➖ no real difference    +0.71   3 of 6                -2.10   1 of 6                
    candles_rare_5              ➖ no real difference    -0.05   3 of 6                -1.39   0 of 6                
    candles_exhaustion          ➖ no real difference    -1.69   0 of 6                +0.10   3 of 6                
    candles_three_bar_4         ➖ no real difference    -0.90   1 of 6                -0.76   2 of 6                
+   volatility_contraction      ➖ no real difference    -0.51   1 of 6                -1.18   2 of 6                
    news_uncertainty            ➖ no real difference    +0.23   4 of 6                -1.95   1 of 6                
    candles_price_action_3      ➖ no real difference    -0.41   2 of 6                -1.40   1 of 6                
    trend_averages              ➖ no real difference    -0.73   2 of 6                -1.33   3 of 6                
@@ -262,6 +272,7 @@ Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 20
    chart_new_8                 ➖ no real difference    +0.79   4 of 6                -0.20   3 of 6                
    liquidity_sweep             ➖ no real difference    -0.49   1 of 6                +1.03   4 of 6                
    volume_profile              ➖ no real difference    +0.45   3 of 6                -0.09   3 of 6                
+   candles_failed              ➖ no real difference    -0.96   1 of 6                +1.28   4 of 6                
    realized_variance           ➖ no real difference    -0.00   2 of 6                +0.23   2 of 6                
    chart_12                    ➖ no real difference    +0.44   3 of 6                -0.41   3 of 6                
    quasimodo                   ➖ no real difference    -0.78   2 of 6                +0.60   3 of 6                
@@ -278,6 +289,7 @@ Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 20
    candles_three_bar_4         ➖ no real difference    -0.97   2 of 6                +0.00   4 of 6                
    market_structure            ➖ no real difference    -0.32   3 of 6                -1.06   2 of 6                
    breakout_20                 ➖ no real difference    -0.83   2 of 6                -0.59   2 of 6                
+   volatility_contraction      ➖ no real difference    +0.43   3 of 6                -2.26   0 of 6                
    candles_with_volume         ➖ no real difference    -1.18   2 of 6                -0.75   3 of 6                
    fear_greed_yesterday        ➖ no real difference    -1.53   2 of 6                -0.48   2 of 6                
    macro_daily                 ➖ no real difference    -2.65   1 of 6                +0.46   3 of 6                
@@ -403,5 +415,77 @@ Last update: 2026-12-18 10:40 PST. ✅ = better in most runs on BOTH 2025 and 20
    2026   50.0%  (10,617)           51.0%  (6,286)            50.8%  (9,850)            52.3%  (618)                      50.7%  (1,561)
    ALL    50.1%  (212,213)          50.3%  (116,642)          50.0%  (204,635)          49.8%  (45,610)                   49.7%  (76,014)           
           > 50% in 6 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years            > 50% in 7 of 12 years    
+   In the last year the second half may not be finished yet, so it has fewer calls.
+
+📅 6 MONTHS → NEXT 6 MONTHS · GOLD · GOLD · 1h, 3h · right when ≥ 55% sure (number of sure calls)
+   year   support / resistance      candle patterns           both                      both, EVERYTHING before July      both + fed_decision, EVERYTHING before July
+   2015   49.9%  (8,603)            54.1%  (5,792)            51.9%  (8,404)            51.9%  (8,404)                    52.0%  (10,124)
+   2016   49.0%  (9,159)            48.5%  (4,274)            49.9%  (8,818)            53.0%  (5,144)                    53.6%  (6,287)
+   2017   52.4%  (8,916)            50.6%  (6,053)            51.7%  (9,018)            51.0%  (4,028)                    48.6%  (5,127)
+   2018   48.1%  (9,042)            50.8%  (5,985)            47.8%  (9,212)            51.0%  (3,513)                    51.1%  (3,833)
+   2019   50.7%  (9,115)            51.7%  (5,001)            49.5%  (9,044)            50.0%  (3,363)                    51.0%  (2,994)
+   2020   50.4%  (8,956)            49.4%  (5,582)            51.3%  (9,108)            50.5%  (2,798)                    50.9%  (5,543)
+   2021   48.1%  (8,430)            49.6%  (5,375)            49.5%  (8,432)            48.2%  (2,840)                    47.9%  (5,279)
+   2022   48.6%  (9,086)            49.8%  (5,172)            48.6%  (8,549)            48.9%  (1,840)                    50.0%  (9,234)
+   2023   50.5%  (8,542)            49.6%  (4,761)            52.5%  (8,403)            51.4%  (1,459)                    54.0%  (1,178)
+   2024   51.3%  (9,384)            50.5%  (5,752)            52.2%  (9,187)            54.0%  (1,126)                    53.5%  (2,035)
+   2025   52.0%  (9,169)            52.2%  (6,603)            52.9%  (9,526)            52.9%  (1,251)                    51.7%  (3,035)
+   2026   50.5%  (6,463)            51.7%  (3,770)            52.3%  (5,810)            50.0%  (792)                      49.3%  (753)
+   ALL    50.1%  (104,865)          50.8%  (64,120)           50.8%  (103,511)          51.2%  (36,558)                   51.0%  (55,422)           
+          > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 8 of 12 years            > 50% in 8 of 12 years    
+   In the last year the second half may not be finished yet, so it has fewer calls.
+
+📅 6 MONTHS → NEXT 6 MONTHS · FOREX · EURUSD, GBPUSD, USDJPY · 1h, 3h · right when ≥ 55% sure (number of sure calls)
+   year   support / resistance      candle patterns           both                      both, EVERYTHING before July      both + fed_decision, EVERYTHING before July
+   2015   49.6%  (16,408)           49.8%  (10,712)           49.6%  (16,023)           49.6%  (16,023)                   48.6%  (21,922)
+   2016   51.2%  (19,607)           49.9%  (9,778)            51.8%  (18,471)           50.2%  (8,569)                    49.5%  (10,905)
+   2017   50.3%  (17,822)           50.7%  (7,217)            50.3%  (16,974)           50.1%  (5,244)                    51.1%  (24,364)
+   2018   49.9%  (19,732)           50.6%  (9,776)            49.5%  (17,948)           49.0%  (4,052)                    45.7%  (3,803)
+   2019   50.3%  (18,067)           50.5%  (9,820)            49.3%  (16,688)           51.2%  (2,982)                    46.6%  (2,498)
+   2020   50.9%  (17,997)           49.4%  (8,899)            50.2%  (19,641)           51.7%  (1,845)                    50.5%  (2,615)
+   2021   49.6%  (18,783)           49.6%  (9,792)            50.2%  (18,000)           46.3%  (1,891)                    49.4%  (6,591)
+   2022   50.9%  (18,285)           49.7%  (10,926)           50.1%  (17,121)           50.7%  (1,172)                    50.0%  (7,424)
+   2023   49.4%  (19,573)           50.6%  (12,242)           48.8%  (19,010)           48.9%  (1,256)                    52.4%  (2,728)
+   2024   48.3%  (17,432)           51.1%  (11,713)           48.5%  (17,806)           50.6%  (1,047)                    49.8%  (1,621)
+   2025   50.8%  (17,890)           50.4%  (9,481)            51.7%  (17,103)           46.9%  (911)                      48.6%  (2,123)
+   2026   50.0%  (10,617)           51.0%  (6,286)            50.8%  (9,850)            52.3%  (618)                      50.7%  (379)
+   ALL    50.1%  (212,213)          50.3%  (116,642)          50.0%  (204,635)          49.8%  (45,610)                   49.6%  (86,973)           
+          > 50% in 6 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years            > 50% in 5 of 12 years    
+   In the last year the second half may not be finished yet, so it has fewer calls.
+
+📅 6 MONTHS → NEXT 6 MONTHS · GOLD · GOLD · 1h, 3h · right when ≥ 55% sure (number of sure calls)
+   year   support / resistance      candle patterns           both                      both, EVERYTHING before July      both, additive boosting (no interactions), EVERYTHING before July
+   2015   49.9%  (8,603)            54.1%  (5,792)            51.9%  (8,404)            51.9%  (8,404)                    52.6%  (4,831)
+   2016   49.0%  (9,159)            48.5%  (4,274)            49.9%  (8,818)            53.0%  (5,144)                    53.5%  (1,171)
+   2017   52.4%  (8,916)            50.6%  (6,053)            51.7%  (9,018)            51.0%  (4,028)                    58.1%  (863)
+   2018   48.1%  (9,042)            50.8%  (5,985)            47.8%  (9,212)            51.0%  (3,513)                    49.6%  (770)
+   2019   50.7%  (9,115)            51.7%  (5,001)            49.5%  (9,044)            50.0%  (3,363)                    47.0%  (1,042)
+   2020   50.4%  (8,956)            49.4%  (5,582)            51.3%  (9,108)            50.5%  (2,798)                    58.4%  (493)
+   2021   48.1%  (8,430)            49.6%  (5,375)            49.5%  (8,432)            48.2%  (2,840)                    51.3%  (460)
+   2022   48.6%  (9,086)            49.8%  (5,172)            48.6%  (8,549)            48.9%  (1,840)                    49.1%  (220)
+   2023   50.5%  (8,542)            49.6%  (4,761)            52.5%  (8,403)            51.4%  (1,459)                    54.4%  (296)
+   2024   51.3%  (9,384)            50.5%  (5,752)            52.2%  (9,187)            54.0%  (1,126)                    48.1%  (185)
+   2025   52.0%  (9,169)            52.2%  (6,603)            52.9%  (9,526)            52.9%  (1,251)                    60.2%  (83)
+   2026   50.5%  (6,463)            51.7%  (3,770)            52.3%  (5,810)            50.0%  (792)                      45.2%  (84)
+   ALL    50.1%  (104,865)          50.8%  (64,120)           50.8%  (103,511)          51.2%  (36,558)                   52.5%  (10,498)           
+          > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 8 of 12 years            > 50% in 7 of 12 years    
+   In the last year the second half may not be finished yet, so it has fewer calls.
+
+📅 6 MONTHS → NEXT 6 MONTHS · FOREX · EURUSD, GBPUSD, USDJPY · 1h, 3h · right when ≥ 55% sure (number of sure calls)
+   year   support / resistance      candle patterns           both                      both, EVERYTHING before July      both, additive boosting (no interactions), EVERYTHING before July
+   2015   49.6%  (16,408)           49.8%  (10,712)           49.6%  (16,023)           49.6%  (16,023)                   49.6%  (7,193)
+   2016   51.2%  (19,607)           49.9%  (9,778)            51.8%  (18,471)           50.2%  (8,569)                    51.1%  (593)
+   2017   50.3%  (17,822)           50.7%  (7,217)            50.3%  (16,974)           50.1%  (5,244)                    48.8%  (252)
+   2018   49.9%  (19,732)           50.6%  (9,776)            49.5%  (17,948)           49.0%  (4,052)                    51.9%  (108)
+   2019   50.3%  (18,067)           50.5%  (9,820)            49.3%  (16,688)           51.2%  (2,982)                    never sure
+   2020   50.9%  (17,997)           49.4%  (8,899)            50.2%  (19,641)           51.7%  (1,845)                    80.0%  (5)
+   2021   49.6%  (18,783)           49.6%  (9,792)            50.2%  (18,000)           46.3%  (1,891)                    63.8%  (58)
+   2022   50.9%  (18,285)           49.7%  (10,926)           50.1%  (17,121)           50.7%  (1,172)                    0.0%  (5)
+   2023   49.4%  (19,573)           50.6%  (12,242)           48.8%  (19,010)           48.9%  (1,256)                    69.2%  (13)
+   2024   48.3%  (17,432)           51.1%  (11,713)           48.5%  (17,806)           50.6%  (1,047)                    never sure
+   2025   50.8%  (17,890)           50.4%  (9,481)            51.7%  (17,103)           46.9%  (911)                      never sure
+   2026   50.0%  (10,617)           51.0%  (6,286)            50.8%  (9,850)            52.3%  (618)                      100.0%  (3)
+   ALL    50.1%  (212,213)          50.3%  (116,642)          50.0%  (204,635)          49.8%  (45,610)                   49.8%  (8,230)            
+          > 50% in 6 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years            > 50% in 6 of 12 years    
    In the last year the second half may not be finished yet, so it has fewer calls.
 ```
