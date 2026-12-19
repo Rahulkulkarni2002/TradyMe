@@ -44,6 +44,19 @@ from .universal import GAP, T25, targets, with_extra
 
 EXAMS = {"2025": (T25, HOLDOUT_START), "2026": (HOLDOUT_START, None)}
 NOW = "gradient boosting (now)"
+class _Bag(BaggingClassifier):
+    """Bagging that also works when there are fewer learning examples than the sample size asked for (a small market)."""
+
+    def fit(self, X, y, **kw):
+        cap = self.max_samples
+        if isinstance(cap, int) and cap > len(X):
+            self.max_samples = len(X)
+        try:
+            return super().fit(X, y, **kw)
+        finally:
+            self.max_samples = cap
+
+
 KINDS = {
     NOW: new_model,
     "logistic regression": lambda: make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(C=0.1, max_iter=300)),
@@ -91,7 +104,7 @@ KINDS["second opinion (two models)"] = SecondOpinion
 KINDS["calibrated gradient boosting"] = lambda: CalibratedClassifierCV(new_model(), method="isotonic", cv=3)
 # day 10: a different family: "find the most similar past moments and see what happened next" (k-nearest neighbours;
 # Hastie, Tibshirani, Friedman, The Elements of Statistical Learning, ch. 13). Five of them, each on 20,000 past examples.
-KINDS["similar past moments (nearest neighbours)"] = lambda: BaggingClassifier(make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
+KINDS["similar past moments (nearest neighbours)"] = lambda: _Bag(make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
     KNeighborsClassifier(n_neighbors=300, weights="distance")), n_estimators=5, max_samples=20000, bootstrap=False, n_jobs=1, random_state=0)
 # day 11: an ADDITIVE model: every input gets its own curve and the curves are added up; no input may change the
 # meaning of another ("explainable boosting": Lou, Caruana, Gehrke 2012). Much less room to memorise noise.
@@ -100,7 +113,7 @@ KINDS["additive boosting (no interactions)"] = lambda: HistGradientBoostingClass
 # day 12: a KERNEL machine (the idea behind support vector machines: Hastie, Tibshirani, Friedman, The Elements of
 # Statistical Learning, ch. 12; fast version: Williams and Seeger 2001, scikit-learn's Nystroem). It compares each moment
 # with 300 landmark moments and draws a smooth curved border between UP and DOWN. Five of them, each on 40,000 examples.
-KINDS["curved border (kernel machine)"] = lambda: BaggingClassifier(make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
+KINDS["curved border (kernel machine)"] = lambda: _Bag(make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
     Nystroem(kernel="rbf", n_components=300, random_state=0), LogisticRegression(C=0.1, max_iter=300)), n_estimators=5, max_samples=40000,
     bootstrap=False, n_jobs=1, random_state=0)
 # day 13: SMOOTH additive curves ("generalized additive model": Hastie and Tibshirani 1990). Like day 11's additive
@@ -129,6 +142,8 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
     prog.parent.mkdir(parents=True, exist_ok=True)
     done = json.loads(prog.read_text()) if prog.exists() else {}
     tests = [(t, names) for t, names in (("kinds", list(KINDS)), ("split", list(SPLITS)), ("fair", FAIR)) if which in ("both", t)]
+    if which == "tf":                                        # test D (Rahul, 19 Dec): a different kind of model for each candle size?
+        tests = [("tf", [f"{n}@{tf}" for tf in tfs for n in FAIR])]
     need = [f"{t}|{n}|{r}|{e}" for t, names in tests for n in names for r in range(runs) for e in EXAMS]
     if any(k not in done for k in need):
         data = []
@@ -154,7 +169,8 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
                     parts.append((tf, code, with_extra(M.iloc[pick], tf, kind, Hn, barrier), y.iloc[pick].astype(int).to_numpy(),
                                   with_extra(M[m], tf, kind, Hn, barrier), y[m].astype(int).to_numpy()))
 
-                def fair(make):                              # right on the most-sure 10% / 25% of calls, same count for every model
+                def fair(make, only_tf=None):                # right on the most-sure 10% / 25% of calls, same count for every model
+                    parts = [p for p in all_parts if only_tf is None or p[0] == only_tf]
                     Xtr = pd.concat([p[2] for p in parts], ignore_index=True).astype("float32")
                     model = make().fit(Xtr, np.concatenate([p[3] for p in parts]))
                     pr = np.concatenate([model.predict_proba(p[4][Xtr.columns].astype("float32"))[:, 1] for p in parts if len(p[5])])
@@ -165,6 +181,8 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
                         top = order[:max(1, int(share * len(y)))]
                         out += [int(((pr[top] >= 0.5) == (y[top] == 1)).sum()), int(len(top))]
                     return out
+
+                all_parts = parts
 
                 def score(make, key_of):
                     tot = np.zeros(4, dtype=int)
@@ -184,6 +202,8 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
                             continue
                         if t == "fair":
                             done[k] = fair(KINDS[n])
+                        elif t == "tf":
+                            done[k] = fair(KINDS[n.split("@")[0]], n.split("@")[1])
                         elif t == "split" and n == SHARED and f"kinds|{NOW}|{r}|{exam}" in done:
                             done[k] = done[f"kinds|{NOW}|{r}|{exam}"]          # the very same model: no need to train it twice
                         else:
@@ -191,6 +211,18 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
                         prog.write_text(json.dumps(done))
                 print(f"   … run {r + 1} of {runs}, exam {exam} done", flush=True)
     for t, names in tests:
+        if t == "tf":
+            fa = lambda n, r, e, i: (lambda v: v[2 * i] / v[2 * i + 1] * 100)(done[f"tf|{n}|{r}|{e}"])
+            for tf in tfs:
+                print(f"\n🧠 D · A MODEL PER CANDLE SIZE · {kind.upper()} · {', '.join(codes)} · {tf} candles only · every model learns and is scored on {tf} alone · {runs} runs")
+                print(f"   {'':<43}{'most-sure 10% · 2025':<24}{'most-sure 10% · 2026':<24}{'most-sure 25% · 2025':<24}{'most-sure 25% · 2026':<24}better than now at 10% (runs)")
+                for n in FAIR:
+                    m = f"{n}@{tf}"
+                    cells = "".join((lambda g: f"{g.mean():.1f}%  ({g.min():.1f} – {g.max():.1f})")(np.array([fa(m, r, e, i) for r in range(runs)])).ljust(24)
+                                    for i in range(len(SHARES)) for e in EXAMS)
+                    wins = [int(sum(fa(m, r, e, 0) > fa(f"{NOW}@{tf}", r, e, 0) for r in range(runs))) for e in EXAMS]
+                    print(f"   {n:<43}{cells}" + ("—" if n == NOW else f"2025: {wins[0]} of {runs} · 2026: {wins[1]} of {runs}"))
+            continue
         if t == "fair":
             print(f"\n🧠 C · THE FAIR COMPARISON · {kind.upper()} · {', '.join(codes)} · {', '.join(tfs)} · every model scored on the SAME number of calls · {runs} runs")
             print(f"   {'':<43}{'most-sure 10% · 2025':<24}{'most-sure 10% · 2026':<24}{'most-sure 25% · 2025':<24}{'most-sure 25% · 2026':<24}better than now at 10% (runs)")
@@ -221,7 +253,7 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", choices=["crypto", "gold", "forex"], help="one kind of market")
-    ap.add_argument("--test", choices=["both", "kinds", "split", "fair"], default="both", help="both = all tests")
+    ap.add_argument("--test", choices=["both", "kinds", "split", "fair", "tf"], default="both", help="both = all tests")
     ap.add_argument("--group", choices=list(GROUPS), default="long", help="long = 1h and 3h (default), short = 5m to 30m")
     ap.add_argument("--runs", type=int, default=4)
     ap.add_argument("--rows", type=int, default=20000, help="learning examples per market × candle size × look-ahead")

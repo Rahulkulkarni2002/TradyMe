@@ -67,7 +67,8 @@ def one_round(test: bool = True, push: bool = True) -> None:
             say("1 of 2 · testing every new KIND OF MODEL on all markets (gold first)…")
             code, out = sh(sys.executable, "-m", "research.model_choice", "--test", "kinds")
             code2, out2 = sh(sys.executable, "-m", "research.model_choice", "--test", "fair")
-            code, out = code or code2, out + out2
+            code3, out3 = sh(sys.executable, "-m", "research.model_choice", "--test", "tf")      # a kind of model per candle size (Rahul, 19 Dec)
+            code, out = code or code2 or code3, out + out2 + out3
             say("models finished" if code == 0 else f"models stopped with an error:\n{out[-1500:]}")
             say("2 of 2 · testing every new INPUT (chart patterns, candle patterns, news, other ideas) on all markets (gold first)…")
             code, out = sh(sys.executable, "-m", "research.idea_lab")
@@ -75,6 +76,7 @@ def one_round(test: bool = True, push: bool = True) -> None:
         _, models = sh(sys.executable, "-m", "research.model_choice", "--test", "kinds") if test else (0, "")
         if test:
             models += "\n" + sh(sys.executable, "-m", "research.model_choice", "--test", "fair")[1]
+            models += "\n" + sh(sys.executable, "-m", "research.model_choice", "--test", "tf")[1]
         walk = ""
         for name in (WALK if test else []):                  # the 12-year check (learn up to June, predict July to December) for chosen inputs
             keep = LOGS / f"walk_{name}.txt"
