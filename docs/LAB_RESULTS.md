@@ -1,6 +1,6 @@
 # Idea lab scoreboard (written by the automatic tester)
 
-Last update: 2026-12-18 20:48 PST. ✅ = better in most runs on BOTH 2025 and 2026.
+Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 2026.
 
 ## Kinds of model
 
@@ -124,6 +124,107 @@ Last update: 2026-12-18 20:48 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        51.5%  (50.5 – 52.1)    50.0%  (49.1 – 50.5)    52.0%  (51.8 – 52.3)    50.9%  (50.7 – 51.2)    2025: 0 of 4 · 2026: 1 of 4
    curved border (kernel machine)             52.4%  (51.7 – 53.8)    51.3%  (50.4 – 52.0)    52.5%  (52.2 – 52.7)    51.1%  (50.3 – 51.3)    2025: 1 of 4 · 2026: 3 of 4
    smooth additive curves (GAM)               52.7%  (52.4 – 53.2)    49.5%  (49.3 – 49.7)    52.5%  (52.2 – 52.6)    50.6%  (50.3 – 50.7)    2025: 1 of 4 · 2026: 0 of 4
+
+   average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
+🧠 MODEL CHOICE · GOLD
+
+🧠 D · A MODEL PER CANDLE SIZE · GOLD · GOLD · 1h candles only · every model learns and is scored on 1h alone · 4 runs
+                                              most-sure 10% · 2025    most-sure 10% · 2026    most-sure 25% · 2025    most-sure 25% · 2026    better than now at 10% (runs)
+   gradient boosting (now)                    51.9%  (50.4 – 53.0)    55.0%  (53.7 – 56.4)    52.6%  (51.7 – 53.5)    50.3%  (49.0 – 51.4)    —
+   random forest                              56.5%  (54.6 – 58.4)    53.6%  (52.6 – 54.8)    54.2%  (53.6 – 54.6)    50.4%  (49.9 – 50.9)    2025: 4 of 4 · 2026: 1 of 4
+   extra trees                                57.5%  (55.8 – 58.5)    54.5%  (53.5 – 55.4)    54.6%  (54.0 – 55.1)    51.8%  (51.3 – 52.5)    2025: 4 of 4 · 2026: 1 of 4
+   careful gradient boosting                  55.1%  (51.5 – 57.1)    51.6%  (49.4 – 54.6)    54.0%  (53.1 – 54.6)    50.0%  (49.0 – 50.9)    2025: 3 of 4 · 2026: 0 of 4
+   forest + careful boosting blend            56.5%  (53.5 – 58.0)    53.7%  (51.5 – 57.3)    54.2%  (54.0 – 54.4)    50.3%  (49.8 – 51.1)    2025: 4 of 4 · 2026: 1 of 4
+   careful extra trees                        56.9%  (55.3 – 59.4)    54.2%  (53.1 – 55.9)    53.9%  (53.4 – 54.6)    51.2%  (50.7 – 51.8)    2025: 4 of 4 · 2026: 1 of 4
+   second opinion (two models)                50.4%  (48.8 – 52.1)    52.8%  (50.7 – 55.1)    51.6%  (50.6 – 52.7)    50.2%  (49.2 – 51.7)    2025: 0 of 4 · 2026: 0 of 4
+   calibrated gradient boosting               52.4%  (51.0 – 54.1)    54.7%  (53.0 – 56.0)    52.7%  (51.7 – 53.8)    51.0%  (49.2 – 52.1)    2025: 3 of 4 · 2026: 1 of 4
+   similar past moments (nearest neighbours)  53.4%  (50.8 – 55.5)    51.7%  (51.0 – 53.3)    52.8%  (52.3 – 53.3)    50.3%  (49.4 – 52.2)    2025: 3 of 4 · 2026: 0 of 4
+   additive boosting (no interactions)        55.5%  (52.6 – 58.4)    54.0%  (51.3 – 56.2)    54.1%  (53.4 – 55.4)    51.0%  (50.2 – 52.6)    2025: 3 of 4 · 2026: 1 of 4
+   curved border (kernel machine)             55.0%  (53.8 – 56.6)    51.9%  (51.2 – 52.7)    53.2%  (52.4 – 54.0)    51.6%  (50.0 – 52.3)    2025: 4 of 4 · 2026: 0 of 4
+   smooth additive curves (GAM)               51.2%  (48.6 – 54.5)    51.6%  (51.0 – 52.5)    51.9%  (50.9 – 52.5)    50.6%  (50.0 – 51.7)    2025: 2 of 4 · 2026: 0 of 4
+
+🧠 D · A MODEL PER CANDLE SIZE · GOLD · GOLD · 3h candles only · every model learns and is scored on 3h alone · 4 runs
+                                              most-sure 10% · 2025    most-sure 10% · 2026    most-sure 25% · 2025    most-sure 25% · 2026    better than now at 10% (runs)
+   gradient boosting (now)                    51.3%  (49.8 – 54.5)    43.0%  (40.1 – 47.2)    51.3%  (50.9 – 51.8)    49.4%  (47.6 – 51.5)    —
+   random forest                              52.2%  (50.4 – 54.3)    46.0%  (40.1 – 51.0)    49.0%  (46.5 – 51.3)    48.0%  (46.2 – 49.4)    2025: 3 of 4 · 2026: 3 of 4
+   extra trees                                43.9%  (42.9 – 45.2)    46.4%  (42.1 – 50.6)    46.8%  (46.3 – 47.4)    46.7%  (45.9 – 47.2)    2025: 0 of 4 · 2026: 2 of 4
+   careful gradient boosting                  50.8%  (47.2 – 53.2)    46.9%  (42.5 – 50.8)    51.8%  (49.2 – 54.3)    49.3%  (46.9 – 52.4)    2025: 1 of 4 · 2026: 4 of 4
+   forest + careful boosting blend            50.2%  (45.4 – 52.8)    46.7%  (44.1 – 50.6)    49.8%  (47.3 – 51.6)    48.6%  (46.4 – 51.7)    2025: 2 of 4 · 2026: 4 of 4
+   careful extra trees                        43.9%  (42.9 – 45.7)    47.6%  (44.3 – 51.2)    47.1%  (46.3 – 47.6)    46.5%  (45.8 – 48.1)    2025: 0 of 4 · 2026: 4 of 4
+   second opinion (two models)                52.5%  (50.7 – 55.8)    43.8%  (39.6 – 47.0)    51.5%  (50.7 – 52.6)    48.0%  (46.8 – 49.1)    2025: 3 of 4 · 2026: 1 of 4
+   calibrated gradient boosting               51.4%  (48.9 – 52.6)    44.9%  (42.5 – 47.2)    51.2%  (50.6 – 52.0)    48.6%  (48.0 – 49.6)    2025: 2 of 4 · 2026: 3 of 4
+   similar past moments (nearest neighbours)  47.8%  (45.7 – 49.4)    46.8%  (45.7 – 48.1)    47.2%  (46.1 – 48.1)    47.8%  (46.9 – 49.6)    2025: 0 of 4 · 2026: 4 of 4
+   additive boosting (no interactions)        49.9%  (46.8 – 54.6)    48.1%  (45.4 – 53.0)    50.8%  (50.0 – 51.8)    50.4%  (49.6 – 52.0)    2025: 1 of 4 · 2026: 4 of 4
+   curved border (kernel machine)             47.5%  (47.0 – 48.1)    41.1%  (40.1 – 42.3)    46.9%  (45.3 – 48.2)    43.9%  (42.8 – 45.6)    2025: 0 of 4 · 2026: 1 of 4
+   smooth additive curves (GAM)               46.4%  (44.1 – 48.0)    51.8%  (48.1 – 55.9)    47.3%  (46.5 – 48.0)    50.6%  (48.4 – 52.0)    2025: 0 of 4 · 2026: 4 of 4
+
+   average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
+
+🧠 MODEL CHOICE · FOREX
+
+🧠 D · A MODEL PER CANDLE SIZE · FOREX · EURUSD, GBPUSD, USDJPY · 1h candles only · every model learns and is scored on 1h alone · 4 runs
+                                              most-sure 10% · 2025    most-sure 10% · 2026    most-sure 25% · 2025    most-sure 25% · 2026    better than now at 10% (runs)
+   gradient boosting (now)                    51.0%  (50.4 – 51.4)    50.4%  (50.0 – 51.1)    51.2%  (49.9 – 52.5)    50.0%  (49.8 – 50.2)    —
+   random forest                              50.7%  (50.0 – 51.5)    50.4%  (50.0 – 51.2)    50.4%  (50.2 – 50.7)    50.6%  (50.1 – 51.1)    2025: 1 of 4 · 2026: 3 of 4
+   extra trees                                50.9%  (49.1 – 52.4)    51.3%  (50.9 – 52.2)    50.5%  (49.8 – 50.8)    50.9%  (50.4 – 51.6)    2025: 3 of 4 · 2026: 3 of 4
+   careful gradient boosting                  50.9%  (49.9 – 52.1)    50.0%  (49.5 – 50.6)    50.7%  (50.3 – 51.4)    50.0%  (49.7 – 50.3)    2025: 2 of 4 · 2026: 2 of 4
+   forest + careful boosting blend            51.1%  (50.9 – 51.4)    51.0%  (50.3 – 51.9)    50.6%  (50.1 – 50.9)    50.3%  (50.1 – 50.6)    2025: 2 of 4 · 2026: 4 of 4
+   careful extra trees                        51.1%  (50.5 – 52.0)    51.0%  (50.3 – 51.7)    50.6%  (50.3 – 51.1)    50.6%  (50.0 – 50.9)    2025: 2 of 4 · 2026: 3 of 4
+   second opinion (two models)                51.1%  (50.3 – 51.9)    50.7%  (49.7 – 51.5)    50.9%  (50.1 – 51.5)    50.0%  (49.1 – 51.0)    2025: 2 of 4 · 2026: 2 of 4
+   calibrated gradient boosting               51.9%  (50.9 – 52.7)    49.9%  (47.8 – 52.0)    51.0%  (50.0 – 52.1)    49.7%  (48.5 – 50.7)    2025: 3 of 4 · 2026: 2 of 4
+   similar past moments (nearest neighbours)  51.1%  (50.8 – 51.3)    50.0%  (49.2 – 50.9)    50.6%  (50.3 – 51.3)    50.0%  (49.2 – 50.8)    2025: 2 of 4 · 2026: 1 of 4
+   additive boosting (no interactions)        49.8%  (48.6 – 51.6)    49.5%  (48.5 – 50.5)    50.1%  (49.4 – 50.5)    49.6%  (48.9 – 50.6)    2025: 1 of 4 · 2026: 1 of 4
+   curved border (kernel machine)             50.2%  (49.8 – 50.8)    51.3%  (50.5 – 52.1)    49.6%  (49.0 – 49.9)    51.2%  (50.1 – 51.7)    2025: 1 of 4 · 2026: 4 of 4
+   smooth additive curves (GAM)               50.5%  (50.0 – 51.0)    50.3%  (48.8 – 51.0)    49.8%  (49.3 – 50.1)    50.2%  (49.7 – 50.7)    2025: 0 of 4 · 2026: 3 of 4
+
+🧠 D · A MODEL PER CANDLE SIZE · FOREX · EURUSD, GBPUSD, USDJPY · 3h candles only · every model learns and is scored on 3h alone · 4 runs
+                                              most-sure 10% · 2025    most-sure 10% · 2026    most-sure 25% · 2025    most-sure 25% · 2026    better than now at 10% (runs)
+   gradient boosting (now)                    49.3%  (47.4 – 50.9)    47.9%  (46.4 – 50.0)    48.9%  (46.9 – 51.1)    48.5%  (46.9 – 49.9)    —
+   random forest                              48.9%  (48.2 – 49.6)    50.9%  (49.7 – 52.4)    48.6%  (48.2 – 48.9)    51.2%  (50.1 – 52.7)    2025: 1 of 4 · 2026: 3 of 4
+   extra trees                                49.2%  (48.2 – 50.2)    55.1%  (55.0 – 55.4)    49.6%  (49.1 – 50.1)    52.9%  (52.5 – 53.5)    2025: 1 of 4 · 2026: 4 of 4
+   careful gradient boosting                  49.8%  (49.0 – 50.8)    51.6%  (49.7 – 53.1)    48.0%  (47.1 – 48.8)    51.0%  (50.0 – 52.1)    2025: 2 of 4 · 2026: 4 of 4
+   forest + careful boosting blend            49.5%  (47.5 – 51.8)    50.7%  (48.8 – 51.7)    48.2%  (47.5 – 48.8)    51.4%  (50.1 – 52.4)    2025: 3 of 4 · 2026: 4 of 4
+   careful extra trees                        47.9%  (47.1 – 49.8)    55.1%  (54.6 – 56.0)    48.9%  (48.4 – 50.1)    53.7%  (52.2 – 55.4)    2025: 1 of 4 · 2026: 4 of 4
+   second opinion (two models)                49.2%  (48.7 – 49.4)    49.8%  (48.0 – 51.2)    49.4%  (48.9 – 50.5)    49.7%  (48.1 – 51.2)    2025: 1 of 4 · 2026: 4 of 4
+   calibrated gradient boosting               48.4%  (44.8 – 51.9)    50.3%  (48.9 – 51.7)    48.5%  (47.0 – 49.7)    49.6%  (49.0 – 50.9)    2025: 1 of 4 · 2026: 3 of 4
+   similar past moments (nearest neighbours)  49.9%  (48.1 – 52.2)    51.5%  (48.3 – 54.2)    49.6%  (48.6 – 50.6)    52.0%  (50.3 – 53.3)    2025: 2 of 4 · 2026: 4 of 4
+   additive boosting (no interactions)        49.9%  (48.2 – 51.2)    52.5%  (51.5 – 53.5)    49.1%  (48.8 – 49.5)    52.6%  (51.6 – 53.3)    2025: 3 of 4 · 2026: 4 of 4
+   curved border (kernel machine)             50.8%  (49.8 – 52.0)    54.8%  (53.8 – 55.6)    50.9%  (50.3 – 51.4)    52.5%  (51.3 – 53.1)    2025: 3 of 4 · 2026: 4 of 4
+   smooth additive curves (GAM)               50.7%  (49.7 – 51.3)    54.2%  (52.8 – 55.1)    49.3%  (48.8 – 49.8)    54.2%  (53.4 – 54.9)    2025: 4 of 4 · 2026: 4 of 4
+
+   average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
+
+🧠 MODEL CHOICE · CRYPTO
+
+🧠 D · A MODEL PER CANDLE SIZE · CRYPTO · BTC, ETH, SOL, XRP · 1h candles only · every model learns and is scored on 1h alone · 4 runs
+                                              most-sure 10% · 2025    most-sure 10% · 2026    most-sure 25% · 2025    most-sure 25% · 2026    better than now at 10% (runs)
+   gradient boosting (now)                    51.8%  (50.8 – 52.7)    51.0%  (50.0 – 51.8)    52.4%  (52.1 – 52.9)    51.3%  (50.8 – 51.6)    —
+   random forest                              52.4%  (51.9 – 52.9)    51.3%  (51.0 – 51.6)    52.3%  (52.2 – 52.5)    51.3%  (51.0 – 51.9)    2025: 3 of 4 · 2026: 1 of 4
+   extra trees                                53.5%  (53.3 – 53.6)    51.6%  (51.2 – 52.3)    53.1%  (53.0 – 53.2)    51.7%  (51.4 – 52.1)    2025: 4 of 4 · 2026: 4 of 4
+   careful gradient boosting                  52.0%  (51.5 – 52.5)    50.3%  (49.9 – 51.1)    52.5%  (52.2 – 52.8)    51.2%  (50.9 – 51.7)    2025: 2 of 4 · 2026: 0 of 4
+   forest + careful boosting blend            52.5%  (51.9 – 53.0)    50.6%  (50.4 – 50.8)    52.4%  (52.2 – 52.6)    51.2%  (50.7 – 51.7)    2025: 3 of 4 · 2026: 1 of 4
+   careful extra trees                        53.7%  (53.4 – 54.1)    52.0%  (51.3 – 52.5)    53.1%  (52.8 – 53.2)    51.6%  (51.3 – 52.0)    2025: 4 of 4 · 2026: 4 of 4
+   second opinion (two models)                51.8%  (51.1 – 52.6)    50.6%  (50.0 – 51.4)    52.2%  (51.8 – 52.5)    51.1%  (50.5 – 51.5)    2025: 1 of 4 · 2026: 1 of 4
+   calibrated gradient boosting               52.3%  (51.5 – 53.0)    50.9%  (50.3 – 51.5)    52.5%  (51.8 – 53.1)    51.3%  (51.0 – 52.1)    2025: 3 of 4 · 2026: 2 of 4
+   similar past moments (nearest neighbours)  50.7%  (50.3 – 51.2)    52.3%  (51.6 – 52.7)    51.9%  (51.6 – 52.0)    51.6%  (51.3 – 52.3)    2025: 1 of 4 · 2026: 4 of 4
+   additive boosting (no interactions)        51.4%  (50.5 – 51.9)    49.9%  (49.3 – 50.3)    51.6%  (51.4 – 52.1)    50.8%  (50.2 – 51.1)    2025: 1 of 4 · 2026: 0 of 4
+   curved border (kernel machine)             52.8%  (52.6 – 53.2)    50.6%  (49.8 – 51.8)    52.9%  (52.8 – 53.0)    50.8%  (50.0 – 51.7)    2025: 4 of 4 · 2026: 2 of 4
+   smooth additive curves (GAM)               52.0%  (51.9 – 52.1)    49.8%  (49.1 – 50.2)    52.3%  (52.2 – 52.4)    50.6%  (50.0 – 51.0)    2025: 2 of 4 · 2026: 0 of 4
+
+🧠 D · A MODEL PER CANDLE SIZE · CRYPTO · BTC, ETH, SOL, XRP · 3h candles only · every model learns and is scored on 3h alone · 4 runs
+                                              most-sure 10% · 2025    most-sure 10% · 2026    most-sure 25% · 2025    most-sure 25% · 2026    better than now at 10% (runs)
+   gradient boosting (now)                    53.3%  (52.5 – 54.5)    54.5%  (53.4 – 55.5)    51.8%  (51.4 – 52.2)    52.9%  (52.5 – 53.2)    —
+   random forest                              53.2%  (52.0 – 54.1)    55.1%  (54.2 – 55.9)    52.6%  (51.8 – 53.5)    53.6%  (52.6 – 54.5)    2025: 1 of 4 · 2026: 3 of 4
+   extra trees                                53.9%  (52.7 – 54.6)    54.4%  (53.7 – 55.7)    53.5%  (53.1 – 53.8)    53.7%  (53.6 – 54.1)    2025: 3 of 4 · 2026: 2 of 4
+   careful gradient boosting                  52.8%  (51.5 – 54.4)    54.0%  (53.6 – 54.2)    52.5%  (52.0 – 52.9)    52.5%  (52.0 – 53.0)    2025: 1 of 4 · 2026: 2 of 4
+   forest + careful boosting blend            52.7%  (51.4 – 53.7)    55.0%  (54.5 – 55.4)    52.6%  (52.0 – 53.3)    53.1%  (52.3 – 53.9)    2025: 1 of 4 · 2026: 3 of 4
+   careful extra trees                        53.5%  (52.8 – 54.2)    53.2%  (52.4 – 54.3)    53.6%  (52.9 – 54.5)    53.4%  (53.2 – 53.7)    2025: 3 of 4 · 2026: 1 of 4
+   second opinion (two models)                54.2%  (53.6 – 54.6)    54.6%  (54.0 – 55.2)    52.4%  (51.5 – 52.9)    53.5%  (53.0 – 54.6)    2025: 4 of 4 · 2026: 1 of 4
+   calibrated gradient boosting               53.4%  (52.0 – 54.3)    53.7%  (52.6 – 55.1)    52.9%  (52.1 – 53.9)    52.8%  (52.6 – 53.2)    2025: 1 of 4 · 2026: 1 of 4
+   similar past moments (nearest neighbours)  51.9%  (51.0 – 52.8)    51.9%  (47.9 – 53.8)    51.9%  (51.4 – 52.4)    51.9%  (50.5 – 53.0)    2025: 1 of 4 · 2026: 0 of 4
+   additive boosting (no interactions)        53.0%  (52.3 – 54.1)    54.6%  (54.2 – 55.0)    52.6%  (51.6 – 53.7)    53.3%  (52.4 – 53.6)    2025: 2 of 4 · 2026: 2 of 4
+   curved border (kernel machine)             52.2%  (50.8 – 52.9)    53.9%  (53.2 – 54.1)    52.8%  (51.8 – 53.3)    52.5%  (51.7 – 53.0)    2025: 0 of 4 · 2026: 0 of 4
+   smooth additive curves (GAM)               53.9%  (53.5 – 54.5)    52.8%  (51.6 – 53.8)    53.9%  (53.4 – 54.3)    52.3%  (51.6 – 52.6)    2025: 3 of 4 · 2026: 0 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 ```
@@ -451,6 +552,42 @@ Last update: 2026-12-18 20:48 PST. ✅ = better in most runs on BOTH 2025 and 20
    2026   50.0%  (10,617)           51.0%  (6,286)            50.8%  (9,850)            52.3%  (618)                      50.7%  (379)
    ALL    50.1%  (212,213)          50.3%  (116,642)          50.0%  (204,635)          49.8%  (45,610)                   49.6%  (86,973)           
           > 50% in 6 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years            > 50% in 5 of 12 years    
+   In the last year the second half may not be finished yet, so it has fewer calls.
+
+📅 6 MONTHS → NEXT 6 MONTHS · GOLD · GOLD · 1h, 3h · right when ≥ 55% sure (number of sure calls)
+   year   support / resistance      candle patterns           both                      both, EVERYTHING before July      both + gold_cousins, EVERYTHING before July
+   2015   49.9%  (8,603)            54.1%  (5,792)            51.9%  (8,404)            51.9%  (8,404)                    51.9%  (8,404)
+   2016   49.0%  (9,159)            48.5%  (4,274)            49.9%  (8,818)            53.0%  (5,144)                    53.0%  (5,144)
+   2017   52.4%  (8,916)            50.6%  (6,053)            51.7%  (9,018)            51.0%  (4,028)                    51.0%  (4,028)
+   2018   48.1%  (9,042)            50.8%  (5,985)            47.8%  (9,212)            51.0%  (3,513)                    51.0%  (3,513)
+   2019   50.7%  (9,115)            51.7%  (5,001)            49.5%  (9,044)            50.0%  (3,363)                    50.0%  (3,363)
+   2020   50.4%  (8,956)            49.4%  (5,582)            51.3%  (9,108)            50.5%  (2,798)                    50.5%  (2,798)
+   2021   48.1%  (8,430)            49.6%  (5,375)            49.5%  (8,432)            48.2%  (2,840)                    48.2%  (2,840)
+   2022   48.6%  (9,086)            49.8%  (5,172)            48.6%  (8,549)            48.9%  (1,840)                    49.1%  (1,797)
+   2023   50.5%  (8,542)            49.6%  (4,761)            52.5%  (8,403)            51.4%  (1,459)                    50.3%  (1,374)
+   2024   51.3%  (9,384)            50.5%  (5,752)            52.2%  (9,187)            54.0%  (1,126)                    56.9%  (1,262)
+   2025   52.0%  (9,169)            52.2%  (6,603)            52.9%  (9,526)            52.9%  (1,251)                    57.6%  (1,335)
+   2026   50.5%  (6,463)            51.7%  (3,770)            52.3%  (5,810)            50.0%  (792)                      50.4%  (832)
+   ALL    50.1%  (104,865)          50.8%  (64,120)           50.8%  (103,511)          51.2%  (36,558)                   51.4%  (36,690)           
+          > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 8 of 12 years            > 50% in 9 of 12 years    
+   In the last year the second half may not be finished yet, so it has fewer calls.
+
+📅 6 MONTHS → NEXT 6 MONTHS · FOREX · EURUSD, GBPUSD, USDJPY · 1h, 3h · right when ≥ 55% sure (number of sure calls)
+   year   support / resistance      candle patterns           both                      both, EVERYTHING before July      both + gold_cousins, EVERYTHING before July
+   2015   49.6%  (16,408)           49.8%  (10,712)           49.6%  (16,023)           49.6%  (16,023)                   49.6%  (16,023)
+   2016   51.2%  (19,607)           49.9%  (9,778)            51.8%  (18,471)           50.2%  (8,569)                    50.2%  (8,569)
+   2017   50.3%  (17,822)           50.7%  (7,217)            50.3%  (16,974)           50.1%  (5,244)                    50.1%  (5,244)
+   2018   49.9%  (19,732)           50.6%  (9,776)            49.5%  (17,948)           49.0%  (4,052)                    49.0%  (4,052)
+   2019   50.3%  (18,067)           50.5%  (9,820)            49.3%  (16,688)           51.2%  (2,982)                    51.2%  (2,982)
+   2020   50.9%  (17,997)           49.4%  (8,899)            50.2%  (19,641)           51.7%  (1,845)                    51.7%  (1,845)
+   2021   49.6%  (18,783)           49.6%  (9,792)            50.2%  (18,000)           46.3%  (1,891)                    48.8%  (1,888)
+   2022   50.9%  (18,285)           49.7%  (10,926)           50.1%  (17,121)           50.7%  (1,172)                    46.1%  (1,396)
+   2023   49.4%  (19,573)           50.6%  (12,242)           48.8%  (19,010)           48.9%  (1,256)                    48.6%  (1,184)
+   2024   48.3%  (17,432)           51.1%  (11,713)           48.5%  (17,806)           50.6%  (1,047)                    49.2%  (919)
+   2025   50.8%  (17,890)           50.4%  (9,481)            51.7%  (17,103)           46.9%  (911)                      51.6%  (910)
+   2026   50.0%  (10,617)           51.0%  (6,286)            50.8%  (9,850)            52.3%  (618)                      54.5%  (583)
+   ALL    50.1%  (212,213)          50.3%  (116,642)          50.0%  (204,635)          49.8%  (45,610)                   49.8%  (45,595)           
+          > 50% in 6 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years            > 50% in 6 of 12 years    
    In the last year the second half may not be finished yet, so it has fewer calls.
 
 📅 6 MONTHS → NEXT 6 MONTHS · GOLD · GOLD · 1h, 3h · right when ≥ 55% sure (number of sure calls)
