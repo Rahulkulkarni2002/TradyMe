@@ -19,9 +19,63 @@ regression_channel, fib_pullback, candles_bigger, expectations_daily, news_tone,
 volume_profile, wick_pressure, news_volume, ichimoku, candles_exhaustion, wiki_attention,
 renko_bricks, candles_three_bar_4, fed_decision,
 volatility_contraction, candles_failed, fed_words, gold_cousins,
+v_reversal, candles_outside_bar, fed_surprise,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
-similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM).
+similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend.
+
+## Day 14 · 2026-12-19 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard (2026-12-18 20:48 and 2026-12-19 11:20 PST)
+- GOLD, Rahul's idea (a kind of model per candle size, most-sure 10%): 1h: now 51.9% / 55.0%; `extra trees` 57.5% / 54.5%
+  (4 of 4, 1 of 4): better on 2025 only, like every other kind. 3h: now 51.3% / 43.0%; `random forest` 52.2% / 46.0%
+  (3 of 4, 3 of 4) but still under 50% on 2026. No kind of model wins on gold on both years.
+- GOLD, 12-year check of `additive boosting`: 52.5% of sure calls right against 51.2% now, but 10,498 calls against 36,558
+  and above 50% in 7 of 12 years against 8 of 12. Slightly better, not a clear win.
+- GOLD, 12-year check of `gold_cousins`: 51.4% against 51.2%. BUT the Mac's download only had data from about 2021, so
+  2015 to 2021 are identical to now. In the five years with data: 2022 +0.2, 2023 −1.1, 2024 +2.9, 2025 +4.7, 2026 +0.4
+  points. A possible sign. The download is now done in 2-year pieces and the check runs again with the full history.
+- GOLD, day 13: `smooth additive curves (GAM)` fair test 50.1% / 52.8% against 54.3% / 53.0% ❌; `volatility_contraction` ➖
+  −0.51 / −1.18; `candles_failed` ➖ 0.00 / −1.22. `fed_words` and `gold_cousins` not on the 2025 / 2026 board yet.
+- FOREX, model per candle size: 1h: nothing clear (all about 50 to 51%). 3h: now 49.3% / 47.9%; `smooth additive curves (GAM)`
+  50.7% / 54.2% (4 of 4, 4 of 4) ✅; `curved border (kernel machine)` 50.8% / 54.8% (3 of 4, 4 of 4) ✅; `additive boosting`
+  49.9% / 52.5% (3 of 4, 4 of 4) ✅. Better than now, but 2025 is still a coin flip.
+- FOREX, day 13: GAM fair test 49.9% / 51.9% (0 of 4, 4 of 4) ➖; `volatility_contraction` ➖; `candles_failed` ➖.
+  12-year check of `gold_cousins`: 49.8% against 49.8%.
+- CRYPTO (Mac sample), model per candle size: 1h: now 51.8% / 51.0%; `careful extra trees` 53.7% / 52.0% (4 of 4, 4 of 4) ✅;
+  `extra trees` 53.5% / 51.6% (4 of 4, 4 of 4) ✅. The cloud sample said the same, so crypto 1h is confirmed in both samples.
+  3h: nothing passes on the Mac (`extra trees` 3 of 4, 2 of 4), the cloud said ✅: mixed.
+- CRYPTO (Mac sample), day 13: `volatility_contraction` ✅ +1.06 / +0.80 (6 of 6, 5 of 6), the cloud said ❌: mixed.
+  `candles_failed` ➖; GAM ❌.
+
+### 1 · Models
+- `extra trees + boosting blend`: the average of careful extra trees (best on crypto 1h in both samples) and the gradient
+  boosting used now (model averaging: Breiman 1996; extra trees: Geurts, Ernst, Wehenkel 2006).
+
+### 2 · Chart patterns
+- `v_reversal`: V-shaped turn (Bulkowski, Encyclopedia of Chart Patterns: V bottoms and V tops): a sharp fall straight
+  into a sharp recovery, low in the middle of the last 12 or 24 candles. No-future check: 0 of 28 changed.
+
+### 3 · Candle patterns
+- `candles_outside_bar`: outside bar (high higher AND low lower than the candle before), which way it closed, an
+  outside bar after an inside bar, two in a row (Larry Williams, Long-Term Secrets to Short-Term Trading). No-future check: 0 of 28.
+
+### 4 · News
+- `fed_surprise`: how surprised the market was by the last rate decision: the jump in the 2-year interest rate on the
+  decision day (Kuttner 2001; Gürkaynak, Sack, Swanson 2005). Uses the daily 2-year rate already downloaded; used from
+  the day after. No-future check: 0 of 28.
+- Tried and stopped: the European central bank's rate for forex. FRED refused the cloud today (403), so it could not be checked.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+- `extra trees + boosting blend` ➖: when ≥ 55% sure 54.2% / 54.3% against 53.9% / 53.9% (4 of 4, 3 of 4), but the fair test
+  (most-sure 10%) says 53.5% / 52.7% against 53.0% / 52.7% (3 of 4, 2 of 4). Per candle size: 1h 52.9% / 51.9% against
+  52.5% / 51.7% (3 of 4, 3 of 4); 3h 54.1% / 53.4% against 54.2% / 53.1% (2 of 4, 3 of 4). A hair better at most;
+  `careful extra trees` alone is better per candle size (1h 53.3% / 52.8%, 3h 55.6% / 54.2%).
+- `v_reversal` ❌ −0.86 / −1.11 (stopped after 3 runs).
+- `candles_outside_bar` ➖ −0.14 / −0.95 (2 of 6, 0 of 6).
+- `fed_surprise` ❌ −4.77 / −3.91 (stopped after 3 runs).
+- `gold_cousins` on crypto ❌ −2.50 / −4.43 (stopped after 3 runs). It was made for gold; that result comes from the Mac.
+- Gold and forex: waiting for the Mac.
 
 ## Rahul's idea · 2026-12-19 · a different kind of model for each candle size (`python -m research.model_choice --test tf`)
 
