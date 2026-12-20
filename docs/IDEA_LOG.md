@@ -19,10 +19,47 @@ regression_channel, fib_pullback, candles_bigger, expectations_daily, news_tone,
 volume_profile, wick_pressure, news_volume, ichimoku, candles_exhaustion, wiki_attention,
 renko_bricks, candles_three_bar_4, fed_decision,
 volatility_contraction, candles_failed, fed_words, gold_cousins,
-v_reversal, candles_outside_bar, fed_surprise,
+v_reversal, candles_outside_bar, fed_surprise, darvas_box, three_line_break, fed_expected,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
-similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend.
+similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights).
+
+## Day 15 · 2026-12-20 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard since yesterday
+- Nothing new (last update 2026-12-19 11:20 PST). A round now also runs the model-per-candle-size test, so it takes longer.
+  Still to come from the Mac: day 14 on gold and forex, and the 12-year check of `gold_cousins` with its full history.
+
+### 1 · Models
+- `stacking (three models, learned weights)`: stacked generalization (Wolpert 1992). Careful extra trees, gradient boosting
+  and smooth additive curves each answer on examples they did not learn from; a small fourth model learns how much to
+  trust each one. Day 14's blend used fixed equal weights.
+
+### 2 · Chart patterns
+- `darvas_box`: Darvas box (Nicolas Darvas, How I Made $2,000,000 in the Stock Market): a new high that holds for 3
+  candles, then a low that holds for 3 candles, make a box; where price sits in it, its height and age, and a close out
+  of the top or bottom. No-future check: 0 of 28 changed.
+
+### 3 · Candle patterns
+- `three_line_break`: three-line break chart (Nison, Beyond Candlesticks): built from closes only; the direction flips
+  only when the close passes the last three lines. Direction, lines in a row, time since the flip, room to the flip
+  level. No-future check: 0 of 28 changed.
+
+### 4 · News
+- `fed_expected`: what the market EXPECTS the Fed to do: the rate priced by Fed funds futures (100 minus the price), the
+  3-month US bill rate and the gap between them, with changes over 1, 5 and 20 days (the idea behind CME FedWatch;
+  Kuttner 2001). Yahoo Finance chart data, free, no key; download in `research/macro.py`; used from the next day.
+  No-future check: 0 of 28. Also added to the 12-year check on the Mac.
+- FRED still refuses the cloud (403), so the European central bank's rate could not be added here.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+- `stacking (three models, learned weights)` ➖: when ≥ 55% sure 56.8% / 53.6% against 53.9% / 53.9% (4 of 4, 1 of 4).
+  Fair test (most-sure 10%): 53.8% / 51.9% against 53.0% / 52.7% (4 of 4, 0 of 4). Better on 2025 only. It is also about
+  ten times slower to train, so the per-candle-size test was not run for it in the cloud.
+- `darvas_box` ❌ −1.65 / −0.41 (stopped after 3 runs).
+- `three_line_break` ❌ −0.95 / −1.22 (stopped after 3 runs).
+- `fed_expected` ❌ −1.67 / −4.23 (stopped after 3 runs).
+- Gold and forex: waiting for the Mac.
 
 ## Day 14 · 2026-12-19 · models, chart patterns, candle patterns, news
 
