@@ -135,6 +135,7 @@ KINDS["stacking (three models, learned weights)"] = lambda: StackingClassifier(
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
 FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend", "stacking (three models, learned weights)"]
+TF_KINDS = [n for n in FAIR if not n.startswith("stacking")]      # stacking is about ten times slower: left out of the per-candle-size test
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
 SPLITS = {SHARED: lambda tf, code: "all", "one per market": lambda tf, code: code, "one per candle size": lambda tf, code: tf,
@@ -153,7 +154,7 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
     done = json.loads(prog.read_text()) if prog.exists() else {}
     tests = [(t, names) for t, names in (("kinds", list(KINDS)), ("split", list(SPLITS)), ("fair", FAIR)) if which in ("both", t)]
     if which == "tf":                                        # test D (Rahul, 19 Dec): a different kind of model for each candle size?
-        tests = [("tf", [f"{n}@{tf}" for tf in tfs for n in FAIR])]
+        tests = [("tf", [f"{n}@{tf}" for tf in tfs for n in TF_KINDS])]
     need = [f"{t}|{n}|{r}|{e}" for t, names in tests for n in names for r in range(runs) for e in EXAMS]
     if any(k not in done for k in need):
         data = []
@@ -226,7 +227,7 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
             for tf in tfs:
                 print(f"\n🧠 D · A MODEL PER CANDLE SIZE · {kind.upper()} · {', '.join(codes)} · {tf} candles only · every model learns and is scored on {tf} alone · {runs} runs")
                 print(f"   {'':<43}{'most-sure 10% · 2025':<24}{'most-sure 10% · 2026':<24}{'most-sure 25% · 2025':<24}{'most-sure 25% · 2026':<24}better than now at 10% (runs)")
-                for n in FAIR:
+                for n in TF_KINDS:
                     m = f"{n}@{tf}"
                     cells = "".join((lambda g: f"{g.mean():.1f}%  ({g.min():.1f} – {g.max():.1f})")(np.array([fa(m, r, e, i) for r in range(runs)])).ljust(24)
                                     for i in range(len(SHARES)) for e in EXAMS)
