@@ -227,14 +227,15 @@ COUSINS_PATH = store.NEWS / "gold_cousins.parquet"
 COUSINS_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1={start}&period2={end}&interval=1d"
 
 
-def download_cousins() -> pd.DataFrame:
+def download_cousins(tickers: dict | None = None, path=None) -> pd.DataFrame:
     """Fetched in 2-year pieces (one long request can come back shortened) and merged with what is already saved."""
     import time
     from urllib.parse import quote
     import requests
+    tickers, path = tickers or COUSINS, path or COUSINS_PATH
     cols, now = {}, int(time.time())
     starts = list(range(1356998400, now, 2 * 365 * 86400))
-    for name, tick in COUSINS.items():
+    for name, tick in tickers.items():
         close, vol = [], []
         for a in starts:
             for wait in (0, 5, 20, 60):
@@ -261,11 +262,21 @@ def download_cousins() -> pd.DataFrame:
     if not cols:
         return pd.DataFrame()
     D = pd.DataFrame(cols).sort_index().dropna(how="all")
-    if COUSINS_PATH.exists():                               # keep older days that are already saved
-        D = D.combine_first(pd.read_parquet(COUSINS_PATH))
-    COUSINS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    D.to_parquet(COUSINS_PATH)
+    if path.exists():                                       # keep older days that are already saved
+        D = D.combine_first(pd.read_parquet(path))
+    if "fedfutures" in D.columns:                            # the price is 100 minus the interest rate the market expects
+        D["expected_rate"] = 100 - D["fedfutures"]
+        if "bill3m" in D.columns:
+            D["expected_gap"] = D["bill3m"] - D["expected_rate"]     # 3 months ahead against this month: above 0 = rises expected
+    path.parent.mkdir(parents=True, exist_ok=True)
+    D.to_parquet(path)
     return D
+
+
+# Day 15 · WHAT THE MARKET EXPECTS FROM THE FED (Yahoo Finance chart data, free, no key): the Fed funds future (its price
+# is 100 minus the rate traders expect this month) and the 3-month US bill rate. Used from the next day.
+EXPECTED = {"fedfutures": "ZQ=F", "bill3m": "^IRX"}
+EXPECTED_PATH = store.NEWS / "fed_expected.parquet"
 
 
 if __name__ == "__main__":
@@ -276,6 +287,8 @@ if __name__ == "__main__":
     print(f"📖 wikipedia readers: {len(W):,} days" if len(W) else "📖 wikipedia readers: could not be downloaded here")
     C = download_cousins()
     print(f"🥈 gold's cousins: {len(C):,} days" if len(C) else "🥈 gold's cousins: could not be downloaded here")
+    E = download_cousins(EXPECTED, EXPECTED_PATH)
+    print(f"🔭 expected Fed rate: {len(E):,} days" if len(E) else "🔭 expected Fed rate: could not be downloaded here")
     from .idea_lab import FOMC
     F = download_fed_words(FOMC)
     print(f"🏛️  Fed statements: {len(F):,} meetings" if len(F) else "🏛️  Fed statements: could not be downloaded here")

@@ -24,7 +24,7 @@ import json
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import VotingClassifier, BaggingClassifier, ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.ensemble import StackingClassifier, VotingClassifier, BaggingClassifier, ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.kernel_approximation import Nystroem
 from sklearn.linear_model import LogisticRegression
@@ -126,9 +126,15 @@ KINDS["smooth additive curves (GAM)"] = lambda: make_pipeline(SimpleImputer(stra
 # the gradient boosting used now. Averaging two different kinds of model cancels part of each one's mistakes
 # (model averaging: Breiman 1996; extra trees: Geurts, Ernst, Wehenkel 2006).
 KINDS["extra trees + boosting blend"] = lambda: VotingClassifier([("et", KINDS["careful extra trees"]()), ("gb", new_model())], voting="soft")
+# day 15: STACKING (Wolpert 1992, "stacked generalization"). Three different kinds of model (careful extra trees,
+# gradient boosting, smooth additive curves) each give their answer on examples they did not learn from, and a small
+# fourth model learns how much to trust each one. Day 14's blend used fixed equal weights; here the weights are learned.
+KINDS["stacking (three models, learned weights)"] = lambda: StackingClassifier(
+    [("et", KINDS["careful extra trees"]()), ("gb", new_model()), ("gam", KINDS["smooth additive curves (GAM)"]())],
+    final_estimator=LogisticRegression(C=1.0, max_iter=300), cv=3, stack_method="predict_proba")
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend", "stacking (three models, learned weights)"]
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
 SPLITS = {SHARED: lambda tf, code: "all", "one per market": lambda tf, code: code, "one per candle size": lambda tf, code: tf,

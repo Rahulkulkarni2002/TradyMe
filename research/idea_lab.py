@@ -982,6 +982,75 @@ def _fed_surprise(df, V):
                          "fs_days": np.where(ok, np.clip(ago, 0, 60), 60)}, index=t)
 
 
+@idea("darvas_box", "Darvas box: after a new high that holds for 3 candles and then a low that holds for 3 candles, price is 'in a box': where it sits in the box, how tall and old the box is, and a close out of the top or the bottom")
+def _darvas(df, V):
+    h, l, c = (df[x].to_numpy(float) for x in ("high", "low", "close"))
+    a = _atr(df).replace(0, np.nan).to_numpy(float)
+    n = len(c)
+    inbox, pos, tall, age_o, brk = (np.zeros(n) for _ in range(5))
+    state, cand, cnt, top, bot, age = 0, h[0] if n else 0.0, 0, np.nan, np.nan, 0
+    for i in range(1, n):
+        if state == 0:                                       # looking for a high that holds
+            if h[i] > cand:
+                cand, cnt = h[i], 0
+            else:
+                cnt += 1
+            if cnt >= 3:
+                top, state, cand, cnt = cand, 1, l[i], 0
+        elif state == 1:                                     # looking for a low that holds
+            if h[i] > top:
+                state, cand, cnt = 0, h[i], 0
+            elif l[i] < cand:
+                cand, cnt = l[i], 0
+            else:
+                cnt += 1
+            if state == 1 and cnt >= 3:
+                bot, state, age = cand, 2, 0
+        else:                                                # in the box
+            age += 1
+            if c[i] > top or c[i] < bot:
+                brk[i] = 1.0 if c[i] > top else -1.0
+                state, cand, cnt = 0, h[i], 0
+            elif top > bot:
+                inbox[i], pos[i], age_o[i] = 1.0, (c[i] - bot) / (top - bot), min(age, 100)
+                tall[i] = min((top - bot) / a[i], 20) if a[i] == a[i] else 0.0
+    out = pd.DataFrame({"box_in": inbox, "box_pos": pos, "box_tall": tall, "box_age": age_o, "box_break": brk}, index=df.index)
+    out["box_break"] = out["box_break"].rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    return out
+
+
+@idea("three_line_break", "three-line break (a Japanese chart built from closes only): a new line is drawn only when the close passes the last line, and the direction flips only when the close passes the last THREE lines: direction, lines in a row, time since the flip, room to the flip level")
+def _three_line(df, V):
+    c = df["close"].to_numpy(float)
+    a = _atr(df).replace(0, np.nan).to_numpy(float)
+    n = len(c)
+    way, run_o, since_line, since_flip, room = (np.zeros(n) for _ in range(5))
+    lines, d, run, last, flip = [(c[0], c[0])] if n else [], 0, 0, 0, 0
+    for i in range(1, n):
+        lo_last, hi_last = lines[-1]
+        lo3, hi3 = min(x[0] for x in lines), max(x[1] for x in lines)
+        if d >= 0 and c[i] > hi_last:
+            lines.append((hi_last, c[i])); run, d, last = (run + 1 if d == 1 else 1), 1, i
+        elif d <= 0 and c[i] < lo_last:
+            lines.append((c[i], lo_last)); run, d, last = (run + 1 if d == -1 else 1), -1, i
+        elif d == 1 and c[i] < lo3:
+            lines.append((c[i], lo_last)); run, d, last, flip = 1, -1, i, i
+        elif d == -1 and c[i] > hi3:
+            lines.append((hi_last, c[i])); run, d, last, flip = 1, 1, i, i
+        lines = lines[-3:]
+        lo3, hi3 = min(x[0] for x in lines), max(x[1] for x in lines)
+        way[i], run_o[i], since_line[i], since_flip[i] = d, d * min(run, 10), min(i - last, 50), min(i - flip, 200)
+        if a[i] == a[i] and d != 0:
+            room[i] = min(((c[i] - lo3) if d == 1 else (hi3 - c[i])) / a[i], 20)
+    return pd.DataFrame({"tlb_way": way, "tlb_run": run_o, "tlb_quiet": since_line, "tlb_since_flip": since_flip, "tlb_room": room}, index=df.index)
+
+
+@idea("fed_expected", "news: what the market EXPECTS the US central bank to do: the interest rate that Fed funds futures are pricing, the 3-month US bill rate, and the gap between them (rises or cuts expected), each with its change over 1, 5 and 20 days")
+def _fed_expected(df, V):
+    from . import macro
+    return macro.inputs(df.index, ["expected_rate", "bill3m", "expected_gap"], macro.EXPECTED_PATH)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
