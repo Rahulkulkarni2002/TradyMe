@@ -20,9 +20,57 @@ volume_profile, wick_pressure, news_volume, ichimoku, candles_exhaustion, wiki_a
 renko_bricks, candles_three_bar_4, fed_decision,
 volatility_contraction, candles_failed, fed_words, gold_cousins,
 v_reversal, candles_outside_bar, fed_surprise, darvas_box, three_line_break, fed_expected,
+week_open, candles_tower, gold_clock,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
-similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights).
+similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive).
+
+## Day 16 · 2026-12-21 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard (2026-12-20 21:12 PST): day 14 on all markets
+- GOLD: `extra trees + boosting blend` is the FIRST model to pass the both-years rule on gold. Fair test (most-sure 10%):
+  55.7% / 54.1% against 54.3% / 53.0% now (4 of 4, 4 of 4) ✅. When ≥ 55% sure: 56.4% / 55.0% against 53.3% / 52.1%
+  (4 of 4, 3 of 4; 1,309 calls against 2,717). Per candle size: 1h 54.1% / 55.7% against 51.9% / 55.0% (3 of 4, 3 of 4);
+  3h 50.1% / 43.2% against 51.3% / 43.0% (0 of 4, 1 of 4): on 3h candles gold is bad on 2026 for every model.
+  The gain is about 1 point on two years, so the 12-year check decides: the blend is now in it (Mac, next round).
+  `v_reversal` ➖ −0.22 / −1.86; `candles_outside_bar` ➖ −1.19 / −0.97; `fed_surprise` ❌ −3.42 / −2.66.
+- GOLD, 12-year check of `gold_cousins`: still the first run (data from 2021 only); the re-run with full history is to come.
+- FOREX: blend fair test 50.9% / 52.5% against 51.0% / 51.1% (2 of 4, 4 of 4) ➖. Per candle size: 1h 51.8% / 50.7% against
+  51.0% / 50.4% (3 of 4, 4 of 4); 3h 50.5% / 50.7% against 49.3% / 47.9% (4 of 4, 4 of 4): better than now, still a coin flip.
+  `candles_outside_bar` ➖ −0.22 / +2.93; `fed_surprise` ➖ +0.99 / −1.67; `v_reversal` ➖ −1.85 / +0.55.
+- CRYPTO (Mac sample): blend fair test 53.8% / 51.4% against 53.1% / 51.0% (4 of 4, 3 of 4) ✅ small; per candle size 1h
+  53.2% / 51.3% against 51.8% / 51.0% (4 of 4, 4 of 4) ✅; 3h (2 of 4, 4 of 4) ➖. The cloud sample said ➖ for the blend.
+  `v_reversal` ➖ +0.28 / +0.47; `candles_outside_bar` ➖; `fed_surprise` ❌ −4.00 / −2.18.
+- `fed_words`, `gold_cousins` and day 15 are not on the 2025 / 2026 boards yet.
+
+### 1 · Models
+- `three-way blend (extra trees, boosting, additive)`: day 14's blend plus a third voice, additive boosting (the model
+  that did best on gold 2026). Equal weights (model averaging: Breiman 1996).
+
+### 2 · Chart patterns
+- `week_open`: the weekend gap (gold and forex close for the weekend): gap between Friday's close and the week's first
+  price, whether it has been filled, and the move since the week opened ("gaps get filled": Bulkowski, Encyclopedia of
+  Chart Patterns, gaps). On crypto there is no gap, only the move since Monday's open. No-future check: 0 of 28 changed.
+
+### 3 · Candle patterns
+- `candles_tower`: tower top / bottom (Nison, Japanese Candlestick Charting Techniques: a tall candle, 1 to 3 small ones,
+  a tall candle the other way) and railroad tracks (two tall opposite candles side by side). No-future check: 0 of 28.
+
+### 4 · News
+- `gold_clock`: SCHEDULED times that matter for gold, all known years ahead: the two London gold price auctions (10:30 am
+  and 3 pm London; LBMA; price behaviour around the fix: Caminschi and Heaney 2014), the New York gold futures session,
+  the weekly US jobless numbers (Thursday 8:30 am New York), the monthly options day, the last days of the month.
+  No data to download. No-future check: 0 of 28.
+- FRED still refuses the cloud, and there is still no source for past inflation-report dates.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+- `three-way blend (extra trees, boosting, additive)` ➖: when ≥ 55% sure 55.9% / 54.1% against 53.9% / 53.9% (4 of 4, 3 of 4),
+  but on 2,479 calls against 6,987. Fair test (most-sure 10%): 53.3% / 52.3% against 53.0% / 52.7% (3 of 4, 0 of 4).
+  Per candle size: 1h 52.9% / 51.6% against 52.5% / 51.7% (3 of 4, 2 of 4); 3h 54.1% / 54.3% against 54.2% / 53.1% (2 of 4, 4 of 4).
+- `week_open` ➖ +0.30 / −1.04 (no weekend gap on crypto, so only the move since Monday's open was tested here).
+- `candles_tower` ❌ −0.93 / −0.30.
+- `gold_clock` ❌ −0.77 / −1.33 (stopped after 3 runs). It was made for gold; that result comes from the Mac.
+- Gold and forex: waiting for the Mac.
 
 ## Day 15 · 2026-12-20 · models, chart patterns, candle patterns, news
 
