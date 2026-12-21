@@ -1051,6 +1051,67 @@ def _fed_expected(df, V):
     return macro.inputs(df.index, ["expected_rate", "bill3m", "expected_gap"], macro.EXPECTED_PATH)
 
 
+@idea("week_open", "the week's open: the gap between Friday's close and the new week's first price (gold and forex close for the weekend), whether that gap has been filled yet, and how far price has moved since the week opened")
+def _week_open(df, V):
+    o, h, l, c = (df[x].to_numpy(float) for x in ("open", "high", "low", "close"))
+    a = _atr(df).replace(0, np.nan).to_numpy(float)
+    t = df.index
+    utc = t.tz_convert("UTC").tz_localize(None) if t.tz is not None else t
+    wk = np.asarray(utc.to_period("W-SUN").start_time.asi8)   # weeks run Monday to Sunday
+    hole = np.r_[0.0, (utc[1:] - utc[:-1]).total_seconds() / 3600.0]      # hours between this candle's start and the one before
+    n = len(c)
+    gap, filled, since, moved = (np.zeros(n) for _ in range(4))
+    w_open, ref, g, f, start = np.nan, np.nan, 0.0, 1.0, 0
+    for i in range(n):
+        if i == 0 or wk[i] != wk[i - 1]:                     # first candle of a new week
+            w_open, start = o[i], i
+            ref = c[i - 1] if i > 0 else np.nan              # last week's final close
+            g = (o[i] - ref) / a[i] if (i > 0 and hole[i] > 24 and a[i] == a[i]) else 0.0     # a real gap only after a closed weekend
+            f = 0.0 if g != 0 else 1.0
+        if f == 0.0 and ref == ref and l[i] <= ref <= h[i]:
+            f = 1.0
+        gap[i], filled[i], since[i] = np.clip(g, -10, 10), f, min(i - start, 200)
+        moved[i] = np.clip((c[i] - w_open) / a[i], -30, 30) if a[i] == a[i] else 0.0
+    return pd.DataFrame({"wk_gap": gap, "wk_gap_open": gap * (1 - filled), "wk_candles": since, "wk_moved": moved}, index=df.index)
+
+
+@idea("candles_tower", "tower tops and bottoms: a tall candle, then 1 to 3 small candles, then a tall candle the other way (the move stalls and turns), and railroad tracks: two tall opposite candles side by side")
+def _tower(df, V):
+    o, c = df["open"], df["close"]
+    body, way = (c - o).abs(), np.sign(c - o)
+    avg = body.rolling(20).mean().shift(1)
+    tall, small = body > 1.5 * avg, body < 0.6 * avg
+    rail = (tall & tall.shift(1, fill_value=False) & (way == -way.shift(1)) & ((body / body.shift(1)).between(0.7, 1.4))).astype(float) * way
+    tower = pd.Series(0.0, index=df.index)
+    for k in (1, 2, 3):                                      # k small candles between the two tall ones
+        mid = small.shift(1, fill_value=False)
+        for j in range(2, k + 1):
+            mid = mid & small.shift(j, fill_value=False)
+        hit = tall & tall.shift(k + 1, fill_value=False) & mid & (way == -way.shift(k + 1)) & (way != 0)
+        tower = tower.where(~hit | (tower != 0), way)
+    D = pd.DataFrame({"railroad": rail, "tower": tower}, index=df.index).fillna(0.0)
+    D = D.rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    return D.add_prefix("cdl9_")
+
+
+@idea("gold_clock", "scheduled times that matter for gold: the two daily London gold price auctions (10:30 am and 3 pm London), the New York gold futures session, the weekly US jobless numbers (Thursday 8:30 am New York), the monthly options day and the last days of the month")
+def _gold_clock(df, V):
+    t = df.index
+    utc = t.tz_convert("UTC") if t.tz is not None else t.tz_localize("UTC")
+    dur = int(((t[1] - t[0]) if len(t) > 1 else pd.Timedelta(hours=1)).total_seconds() // 60)
+    lon, ny = utc.tz_convert("Europe/London"), utc.tz_convert("America/New_York")
+    lon_m, ny_m = np.asarray(lon.hour * 60 + lon.minute), np.asarray(ny.hour * 60 + ny.minute)
+    holds = lambda start, at: (((at - start) % 1440) < dur).astype(float)          # the clock time falls inside this candle
+    to = lambda start, at: np.minimum(((at - (start + dur)) % 1440) / 60.0, 24.0)  # hours from the candle's close to the next such time
+    end_ny = (utc + pd.Timedelta(minutes=dur)).tz_convert("America/New_York")
+    day = pd.DatetimeIndex(end_ny.tz_localize(None).normalize())
+    left = np.asarray(np.busday_count(day.values.astype("datetime64[D]"), (day + pd.offsets.MonthEnd(0) + pd.Timedelta(days=1)).values.astype("datetime64[D]")))
+    third_fri = np.asarray((day.weekday == 4) & (day.day >= 15) & (day.day <= 21))
+    return pd.DataFrame({"gc_am_fix": holds(lon_m, 630), "gc_pm_fix": holds(lon_m, 900), "gc_to_pm_fix": to(lon_m, 900), "gc_after_pm_fix": np.minimum(((lon_m + dur - 900) % 1440) / 60.0, 24.0),
+                         "gc_comex": ((ny_m >= 500) & (ny_m < 810) & (ny.weekday < 5)).astype(float), "gc_claims": holds(ny_m, 510) * np.asarray(ny.weekday == 3),
+                         "gc_options_day": third_fri.astype(float), "gc_month_end": (left <= 2).astype(float), "gc_days_left": np.clip(left, 0, 23)}, index=t)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)

@@ -32,7 +32,7 @@ LABEL = "com.tradyme.autolab"
 PLIST = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
 WALK = ["macro_daily", "news_uncertainty", "expectations_daily", "news_tone", "wiki_attention", "fed_decision", "gold_cousins", "fed_expected"]                                    # inputs that also get the 12-year check
 WALK_AGAIN = {"gold_cousins": "_2"}                       # run the 12-year check again: the first one had data from 2021 only
-WALK_MODELS = ["additive boosting (no interactions)"]      # kinds of model that also get the 12-year check (day 12: a sign on gold 2026)
+WALK_MODELS = ["additive boosting (no interactions)", "extra trees + boosting blend"]      # kinds of model that also get the 12-year check (day 12: a sign on gold 2026)
 PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 
