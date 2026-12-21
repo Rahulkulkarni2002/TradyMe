@@ -1,6 +1,6 @@
 # Idea lab scoreboard (written by the automatic tester)
 
-Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 2026.
+Last update: 2026-12-20 21:12 PST. ✅ = better in most runs on BOTH 2025 and 2026.
 
 ## Kinds of model
 
@@ -24,6 +24,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        55.4%  (41.8 – 62.5)      59.4%  (55.4 – 65.9)      2025: 3 of 4 · 2026: 4 of 4       581
    curved border (kernel machine)             55.4%  (53.9 – 57.2)      52.0%  (49.0 – 56.3)      2025: 4 of 4 · 2026: 2 of 4       455
    smooth additive curves (GAM)               48.5%  (46.8 – 51.1)      55.5%  (52.5 – 58.2)      2025: 0 of 4 · 2026: 3 of 4       739
+   extra trees + boosting blend               56.4%  (54.3 – 59.3)      55.0%  (52.0 – 57.5)      2025: 4 of 4 · 2026: 3 of 4       1,309
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -46,6 +47,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        36.3%  (0.0 – 50.0)       64.6%  (50.0 – 91.7)      2025: 0 of 4 · 2026: 2 of 4       11
    curved border (kernel machine)             42.8%  (0.0 – 75.0)       49.0%  (46.2 – 50.0)      2025: 2 of 4 · 2026: 0 of 4       3
    smooth additive curves (GAM)               57.3%  (48.7 – 75.0)      34.4%  (0.0 – 60.0)       2025: 2 of 4 · 2026: 1 of 4       10
+   extra trees + boosting blend               50.7%  (47.0 – 57.6)      57.8%  (53.3 – 62.2)      2025: 1 of 4 · 2026: 3 of 4       614
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -68,6 +70,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        49.6%  (47.2 – 52.9)      56.1%  (50.0 – 61.0)      2025: 1 of 4 · 2026: 3 of 4       199
    curved border (kernel machine)             50.2%  (48.6 – 51.4)      51.6%  (43.9 – 59.8)      2025: 0 of 4 · 2026: 3 of 4       2,008
    smooth additive curves (GAM)               52.3%  (51.2 – 53.7)      49.1%  (48.4 – 49.7)      2025: 1 of 4 · 2026: 0 of 4       3,260
+   extra trees + boosting blend               53.4%  (52.3 – 54.2)      51.3%  (51.2 – 51.4)      2025: 3 of 4 · 2026: 4 of 4       6,217
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 🧠 MODEL CHOICE · GOLD
@@ -86,6 +89,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        53.3%  (51.9 – 54.6)    56.1%  (54.1 – 57.0)    52.6%  (51.5 – 53.3)    52.0%  (51.2 – 52.6)    2025: 2 of 4 · 2026: 4 of 4
    curved border (kernel machine)             53.8%  (52.7 – 54.3)    51.1%  (50.1 – 53.1)    51.7%  (51.5 – 51.9)    50.0%  (49.6 – 50.5)    2025: 1 of 4 · 2026: 1 of 4
    smooth additive curves (GAM)               50.1%  (48.8 – 51.1)    52.8%  (52.2 – 53.2)    51.1%  (50.5 – 52.5)    50.3%  (50.1 – 50.7)    2025: 0 of 4 · 2026: 2 of 4
+   extra trees + boosting blend               55.7%  (53.9 – 57.3)    54.1%  (53.6 – 54.5)    53.6%  (53.4 – 54.1)    50.7%  (50.1 – 51.2)    2025: 4 of 4 · 2026: 4 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -105,6 +109,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        48.8%  (47.8 – 49.8)    50.3%  (48.5 – 52.3)    49.4%  (49.2 – 49.6)    50.8%  (49.8 – 51.3)    2025: 0 of 4 · 2026: 1 of 4
    curved border (kernel machine)             48.5%  (47.7 – 49.7)    51.7%  (50.0 – 52.8)    49.6%  (49.0 – 50.0)    51.4%  (50.5 – 51.9)    2025: 0 of 4 · 2026: 3 of 4
    smooth additive curves (GAM)               49.9%  (49.3 – 50.6)    51.9%  (50.3 – 53.1)    49.8%  (49.4 – 50.1)    52.1%  (51.2 – 52.8)    2025: 0 of 4 · 2026: 4 of 4
+   extra trees + boosting blend               50.9%  (50.3 – 51.8)    52.5%  (51.6 – 53.6)    50.5%  (50.0 – 50.6)    51.5%  (50.9 – 52.2)    2025: 2 of 4 · 2026: 4 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -124,6 +129,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        51.5%  (50.5 – 52.1)    50.0%  (49.1 – 50.5)    52.0%  (51.8 – 52.3)    50.9%  (50.7 – 51.2)    2025: 0 of 4 · 2026: 1 of 4
    curved border (kernel machine)             52.4%  (51.7 – 53.8)    51.3%  (50.4 – 52.0)    52.5%  (52.2 – 52.7)    51.1%  (50.3 – 51.3)    2025: 1 of 4 · 2026: 3 of 4
    smooth additive curves (GAM)               52.7%  (52.4 – 53.2)    49.5%  (49.3 – 49.7)    52.5%  (52.2 – 52.6)    50.6%  (50.3 – 50.7)    2025: 1 of 4 · 2026: 0 of 4
+   extra trees + boosting blend               53.8%  (53.2 – 54.2)    51.4%  (50.9 – 51.8)    53.2%  (53.0 – 53.4)    51.7%  (51.4 – 52.0)    2025: 4 of 4 · 2026: 3 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 🧠 MODEL CHOICE · GOLD
@@ -142,6 +148,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        55.5%  (52.6 – 58.4)    54.0%  (51.3 – 56.2)    54.1%  (53.4 – 55.4)    51.0%  (50.2 – 52.6)    2025: 3 of 4 · 2026: 1 of 4
    curved border (kernel machine)             55.0%  (53.8 – 56.6)    51.9%  (51.2 – 52.7)    53.2%  (52.4 – 54.0)    51.6%  (50.0 – 52.3)    2025: 4 of 4 · 2026: 0 of 4
    smooth additive curves (GAM)               51.2%  (48.6 – 54.5)    51.6%  (51.0 – 52.5)    51.9%  (50.9 – 52.5)    50.6%  (50.0 – 51.7)    2025: 2 of 4 · 2026: 0 of 4
+   extra trees + boosting blend               54.1%  (52.7 – 55.8)    55.7%  (54.0 – 58.2)    53.4%  (52.3 – 54.7)    51.3%  (50.0 – 52.6)    2025: 3 of 4 · 2026: 3 of 4
 
 🧠 D · A MODEL PER CANDLE SIZE · GOLD · GOLD · 3h candles only · every model learns and is scored on 3h alone · 4 runs
                                               most-sure 10% · 2025    most-sure 10% · 2026    most-sure 25% · 2025    most-sure 25% · 2026    better than now at 10% (runs)
@@ -157,6 +164,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        49.9%  (46.8 – 54.6)    48.1%  (45.4 – 53.0)    50.8%  (50.0 – 51.8)    50.4%  (49.6 – 52.0)    2025: 1 of 4 · 2026: 4 of 4
    curved border (kernel machine)             47.5%  (47.0 – 48.1)    41.1%  (40.1 – 42.3)    46.9%  (45.3 – 48.2)    43.9%  (42.8 – 45.6)    2025: 0 of 4 · 2026: 1 of 4
    smooth additive curves (GAM)               46.4%  (44.1 – 48.0)    51.8%  (48.1 – 55.9)    47.3%  (46.5 – 48.0)    50.6%  (48.4 – 52.0)    2025: 0 of 4 · 2026: 4 of 4
+   extra trees + boosting blend               50.1%  (49.1 – 53.0)    43.2%  (40.8 – 46.3)    50.3%  (49.4 – 51.0)    48.5%  (46.4 – 49.6)    2025: 0 of 4 · 2026: 1 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -176,6 +184,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        49.8%  (48.6 – 51.6)    49.5%  (48.5 – 50.5)    50.1%  (49.4 – 50.5)    49.6%  (48.9 – 50.6)    2025: 1 of 4 · 2026: 1 of 4
    curved border (kernel machine)             50.2%  (49.8 – 50.8)    51.3%  (50.5 – 52.1)    49.6%  (49.0 – 49.9)    51.2%  (50.1 – 51.7)    2025: 1 of 4 · 2026: 4 of 4
    smooth additive curves (GAM)               50.5%  (50.0 – 51.0)    50.3%  (48.8 – 51.0)    49.8%  (49.3 – 50.1)    50.2%  (49.7 – 50.7)    2025: 0 of 4 · 2026: 3 of 4
+   extra trees + boosting blend               51.8%  (50.9 – 52.4)    50.7%  (50.0 – 51.3)    51.0%  (50.4 – 51.4)    50.4%  (50.0 – 50.8)    2025: 3 of 4 · 2026: 4 of 4
 
 🧠 D · A MODEL PER CANDLE SIZE · FOREX · EURUSD, GBPUSD, USDJPY · 3h candles only · every model learns and is scored on 3h alone · 4 runs
                                               most-sure 10% · 2025    most-sure 10% · 2026    most-sure 25% · 2025    most-sure 25% · 2026    better than now at 10% (runs)
@@ -191,6 +200,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        49.9%  (48.2 – 51.2)    52.5%  (51.5 – 53.5)    49.1%  (48.8 – 49.5)    52.6%  (51.6 – 53.3)    2025: 3 of 4 · 2026: 4 of 4
    curved border (kernel machine)             50.8%  (49.8 – 52.0)    54.8%  (53.8 – 55.6)    50.9%  (50.3 – 51.4)    52.5%  (51.3 – 53.1)    2025: 3 of 4 · 2026: 4 of 4
    smooth additive curves (GAM)               50.7%  (49.7 – 51.3)    54.2%  (52.8 – 55.1)    49.3%  (48.8 – 49.8)    54.2%  (53.4 – 54.9)    2025: 4 of 4 · 2026: 4 of 4
+   extra trees + boosting blend               50.5%  (48.4 – 52.1)    50.7%  (50.2 – 51.5)    48.9%  (47.1 – 50.6)    49.8%  (49.1 – 50.6)    2025: 4 of 4 · 2026: 4 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 
@@ -210,6 +220,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        51.4%  (50.5 – 51.9)    49.9%  (49.3 – 50.3)    51.6%  (51.4 – 52.1)    50.8%  (50.2 – 51.1)    2025: 1 of 4 · 2026: 0 of 4
    curved border (kernel machine)             52.8%  (52.6 – 53.2)    50.6%  (49.8 – 51.8)    52.9%  (52.8 – 53.0)    50.8%  (50.0 – 51.7)    2025: 4 of 4 · 2026: 2 of 4
    smooth additive curves (GAM)               52.0%  (51.9 – 52.1)    49.8%  (49.1 – 50.2)    52.3%  (52.2 – 52.4)    50.6%  (50.0 – 51.0)    2025: 2 of 4 · 2026: 0 of 4
+   extra trees + boosting blend               53.2%  (52.4 – 53.9)    51.3%  (50.4 – 52.0)    53.0%  (52.5 – 53.4)    51.6%  (51.1 – 52.0)    2025: 4 of 4 · 2026: 4 of 4
 
 🧠 D · A MODEL PER CANDLE SIZE · CRYPTO · BTC, ETH, SOL, XRP · 3h candles only · every model learns and is scored on 3h alone · 4 runs
                                               most-sure 10% · 2025    most-sure 10% · 2026    most-sure 25% · 2025    most-sure 25% · 2026    better than now at 10% (runs)
@@ -225,6 +236,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    additive boosting (no interactions)        53.0%  (52.3 – 54.1)    54.6%  (54.2 – 55.0)    52.6%  (51.6 – 53.7)    53.3%  (52.4 – 53.6)    2025: 2 of 4 · 2026: 2 of 4
    curved border (kernel machine)             52.2%  (50.8 – 52.9)    53.9%  (53.2 – 54.1)    52.8%  (51.8 – 53.3)    52.5%  (51.7 – 53.0)    2025: 0 of 4 · 2026: 0 of 4
    smooth additive curves (GAM)               53.9%  (53.5 – 54.5)    52.8%  (51.6 – 53.8)    53.9%  (53.4 – 54.3)    52.3%  (51.6 – 52.6)    2025: 3 of 4 · 2026: 0 of 4
+   extra trees + boosting blend               53.4%  (52.8 – 54.4)    55.4%  (54.6 – 56.2)    52.9%  (52.5 – 53.3)    53.6%  (53.3 – 54.0)    2025: 2 of 4 · 2026: 4 of 4
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 ```
@@ -266,6 +278,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    price_gap                   ➖ no real difference    +0.20   3 of 6                +0.79   6 of 6                
    fib_pullback                ➖ no real difference    +0.40   5 of 6                +0.43   4 of 6                
    news_tone                   ➖ no real difference    -1.80   1 of 6                +2.62   5 of 6                
+   v_reversal                  ➖ no real difference    +0.28   4 of 6                +0.47   5 of 6                
    realized_variance           ➖ no real difference    +0.04   4 of 6                +0.68   5 of 6                
    macro_daily                 ➖ no real difference    -0.33   2 of 6                +0.98   5 of 6                
    ichimoku                    ➖ no real difference    -0.54   1 of 6                +1.09   5 of 6                
@@ -279,6 +292,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    liquidity_sweep             ➖ no real difference    -0.18   2 of 6                -0.12   3 of 6                
    news_times                  ➖ no real difference    -0.51   0 of 6                +0.19   4 of 6                
    candles_price_action_3      ➖ no real difference    -0.05   3 of 6                -0.27   2 of 6                
+   candles_outside_bar         ➖ no real difference    -0.01   2 of 6                -0.72   1 of 6                
    chart_12                    ❌ worse                 -0.33   1 of 6                -0.62   1 of 6                
    expectations_daily          ➖ no real difference    +0.36   5 of 6                -1.58   0 of 6                
    session                     ➖ no real difference    -1.20   0 of 6                -0.16   3 of 6                
@@ -288,6 +302,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    wiki_attention              ➖ no real difference    -1.83   0 of 6                -1.25   2 of 6                
    fear_greed_yesterday        ❌ worse                 -2.43   0 of 3                -1.54   0 of 3                
    news_volume                 ❌ worse                 -2.94   0 of 3                -1.76   0 of 3                
+   fed_surprise                ❌ worse                 -4.00   0 of 3                -2.18   0 of 3                
 
 🏆 SCOREBOARD · GOLD · 1h, 3h · the model now: 53.6% on 2025, 52.2% on 2026
    idea                        result                  2025 (points, runs better)    2026 (points, runs better)    
@@ -327,6 +342,8 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    news_uncertainty            ➖ no real difference    +0.23   4 of 6                -1.95   1 of 6                
    candles_price_action_3      ➖ no real difference    -0.41   2 of 6                -1.40   1 of 6                
    trend_averages              ➖ no real difference    -0.73   2 of 6                -1.33   3 of 6                
+   v_reversal                  ➖ no real difference    -0.22   4 of 6                -1.86   1 of 6                
+   candles_outside_bar         ➖ no real difference    -1.19   1 of 6                -0.97   3 of 6                
    breakout_20                 ➖ no real difference    -2.19   1 of 6                -0.18   3 of 6                
    order_block                 ➖ no real difference    -2.00   1 of 6                -0.73   4 of 6                
    price_gap                   ❌ worse                 -1.11   1 of 6                -1.93   0 of 6                
@@ -338,6 +355,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    vwap_distance               ❌ worse                 -1.54   0 of 3                -3.24   0 of 3                
    candles_bigger              ❌ worse                 -2.36   0 of 3                -2.89   0 of 3                
    regression_channel          ❌ worse                 -2.54   0 of 3                -2.78   0 of 3                
+   fed_surprise                ❌ worse                 -3.42   0 of 3                -2.66   0 of 3                
    dollar_strength             ❌ worse                 -2.57   0 of 3                -3.71   0 of 3                
    rsi                         ❌ worse                 -3.28   0 of 3                -3.27   0 of 3                
    multi_day_momentum          ❌ worse                 -4.10   0 of 3                -2.97   0 of 3                
@@ -351,6 +369,7 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    session                     ➖ no real difference    +2.63   6 of 6                +1.14   3 of 6                
    trend_or_chop               ➖ no real difference    +1.26   3 of 6                +1.58   6 of 6                
    volume_spike                ➖ no real difference    +0.40   4 of 6                +2.42   6 of 6                
+   candles_outside_bar         ➖ no real difference    -0.22   4 of 6                +2.93   5 of 6                
    trend_averages              ➖ no real difference    +3.42   6 of 6                -0.76   2 of 6                
    yesterday_levels            ➖ no real difference    +0.65   3 of 6                +1.91   5 of 6                
    crypto_winners_5            ✅ HELPS                 +1.61   5 of 6                +0.90   5 of 6                
@@ -382,12 +401,14 @@ Last update: 2026-12-19 11:20 PST. ✅ = better in most runs on BOTH 2025 and 20
    session_moves               ➖ no real difference    +1.05   4 of 6                -1.56   2 of 6                
    candles_trap_2              ➖ no real difference    -1.02   1 of 6                +0.40   4 of 6                
    dollar_strength             ➖ no real difference    -0.49   2 of 6                -0.16   3 of 6                
+   fed_surprise                ➖ no real difference    +0.99   4 of 6                -1.67   3 of 6                
    divergence                  ➖ no real difference    +0.69   4 of 6                -1.40   1 of 6                
    fed_decision                ➖ no real difference    -1.43   2 of 6                +0.69   4 of 6                
    candles_rare_5              ➖ no real difference    -0.60   2 of 6                -0.33   2 of 6                
    macd                        ➖ no real difference    +0.77   3 of 6                -1.73   2 of 6                
    price_gap                   ➖ no real difference    -0.50   3 of 6                -0.47   1 of 6                
    candles_three_bar_4         ➖ no real difference    -0.97   2 of 6                +0.00   4 of 6                
+   v_reversal                  ➖ no real difference    -1.85   2 of 6                +0.55   4 of 6                
    market_structure            ➖ no real difference    -0.32   3 of 6                -1.06   2 of 6                
    breakout_20                 ➖ no real difference    -0.83   2 of 6                -0.59   2 of 6                
    volatility_contraction      ➖ no real difference    +0.43   3 of 6                -2.26   0 of 6                
