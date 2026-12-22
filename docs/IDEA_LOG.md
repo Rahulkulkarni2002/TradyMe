@@ -21,9 +21,48 @@ renko_bricks, candles_three_bar_4, fed_decision,
 volatility_contraction, candles_failed, fed_words, gold_cousins,
 v_reversal, candles_outside_bar, fed_surprise, darvas_box, three_line_break, fed_expected,
 week_open, candles_tower, gold_clock,
+week_month_levels, candles_wide_range, fed_minutes,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
-similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive).
+similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive), boosting on random halves of the inputs.
+
+## Day 17 · 2026-12-22 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard
+- No new scoreboard since 2026-12-20 21:12 PST (a round takes about a day). Days 15 and 16, and the 12-year gold check
+  of `extra trees + boosting blend`, are still to come.
+
+### 1 · Models
+- `boosting on random halves of the inputs`: six gradient boostings, each sees only a random half of the inputs and 70% of
+  the examples, then averaged (random subspace method: Ho 1998). Different from "5 gradient boostings averaged", which
+  only varied the examples.
+
+### 2 · Chart patterns
+- `week_month_levels`: distance to LAST WEEK's high, low and close and LAST MONTH's high and low, the place inside last
+  week's range, and whether this week already broke last week's high or low (previous week / month levels as support
+  and resistance: Murphy, Technical Analysis of the Financial Markets, ch. 4). The model so far only had levels from
+  recent candles and the day. No-future check: 0 of 28 changed.
+
+### 3 · Candle patterns
+- `candles_wide_range`: wide-range candles (Crabel, Day Trading with Short Term Price Patterns: the widest of 7, the
+  opposite of NR7), how unusual the candle's size is against the last 100, and whether the next candle followed or
+  rejected it. No-future check: 0 of 28.
+
+### 4 · News
+- `fed_minutes`: SCHEDULED news. The day the Fed publishes the detailed notes of its last meeting (2 pm New York, three
+  weeks after each meeting). Dates from the Fed's own calendar pages (federalreserve.gov, free, no key): 98 days,
+  2015 to 2026; download added to `research/macro.py` (`fed_minutes.parquet`), so the Mac fetches it by itself.
+  Hours until the next, hours since the last, move since it. No-future check: 0 of 28.
+- FRED still refuses the cloud; still no source for past inflation-report dates.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+- `boosting on random halves of the inputs` ➖: when ≥ 55% sure 56.6% / 52.1% against 53.9% / 53.9% (4 of 4, 0 of 4; 1,602 calls
+  against 6,987). Fair test (most-sure 10%): 53.4% / 52.7% against 53.0% / 52.7% (3 of 4, 2 of 4).
+  Per candle size: 1h 52.7% / 51.8% against 52.5% / 51.7% (2 of 4, 2 of 4); 3h 52.7% / 54.1% against 54.2% / 53.1% (0 of 4, 4 of 4).
+- `week_month_levels` ❌ −1.29 / −3.29 (stopped after 3 runs).
+- `candles_wide_range` ➖ +0.52 / −1.33.
+- `fed_minutes` ❌ −1.08 / −1.76 (stopped after 3 runs).
+- Gold and forex: waiting for the Mac.
 
 ## Day 16 · 2026-12-21 · models, chart patterns, candle patterns, news
 
