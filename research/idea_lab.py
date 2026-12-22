@@ -1112,6 +1112,69 @@ def _gold_clock(df, V):
                          "gc_options_day": third_fri.astype(float), "gc_month_end": (left <= 2).astype(float), "gc_days_left": np.clip(left, 0, 23)}, index=t)
 
 
+@idea("week_month_levels", "bigger levels: distance to LAST WEEK's high, low and close and to LAST MONTH's high and low, where price sits inside last week's range, and whether this week has already broken last week's high or low")
+def _big_levels(df, V):
+    h, l, c = df["high"], df["low"], df["close"]
+    a = _atr(df).replace(0, np.nan)
+    t = df.index
+    naive = t.tz_convert("UTC").tz_localize(None) if t.tz is not None else t
+    out = {}
+    for tag, key in (("wk", naive.to_period("W-SUN")), ("mo", naive.to_period("M"))):
+        key = np.asarray(key.astype(str))
+        g = pd.DataFrame({"h": h.to_numpy(), "l": l.to_numpy(), "c": c.to_numpy()}).groupby(key, sort=False).agg(h=("h", "max"), l=("l", "min"), c=("c", "last"))
+        prev = g.shift(1).reindex(key)                      # the week (month) BEFORE the one this candle is in: finished and known
+        ph, pl, pc = (pd.Series(prev[x].to_numpy(), index=t) for x in ("h", "l", "c"))
+        out[f"{tag}_to_high"] = ((ph - c) / a).clip(-30, 30)
+        out[f"{tag}_to_low"] = ((c - pl) / a).clip(-30, 30)
+        if tag == "wk":
+            out["wk_to_close"] = ((c - pc) / a).clip(-30, 30)
+            out["wk_place"] = ((c - pl) / (ph - pl).replace(0, np.nan)).clip(-1, 2)
+            so_far_h = h.groupby(key).cummax()
+            so_far_l = l.groupby(key).cummin()
+            out["wk_broke"] = (so_far_h > ph).astype(float) - (so_far_l < pl).astype(float)
+    return pd.DataFrame(out, index=t).fillna(0.0)
+
+
+@idea("candles_wide_range", "wide-range candles (the opposite of the quiet NR7 candle): the widest candle of the last 7, how unusual the candle's size is against the last 100, which way it closed, and whether the next candle followed through")
+def _wide(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    rng, body, way = (h - l), (c - o).abs(), np.sign(c - o)
+    wr7 = (rng >= rng.rolling(7).max()).astype(float) * way
+    rank = rng.rolling(100).rank(pct=True)                   # 1.0 = the biggest candle of the last 100
+    body_rank = body.rolling(100).rank(pct=True)
+    big = (rank >= 0.95)
+    follow = (big.shift(1, fill_value=False) & (way == way.shift(1)) & (way != 0)).astype(float) * way
+    reject = (big.shift(1, fill_value=False) & (way == -way.shift(1)) & (way != 0)).astype(float) * way
+    D = pd.DataFrame({"wr7": wr7, "follow": follow, "reject": reject}, index=df.index).fillna(0.0)
+    D = D.rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    D["rank"] = (rank * way).fillna(0.0)
+    D["body_rank"] = (body_rank * way).fillna(0.0)
+    return D.add_prefix("cdl10_")
+
+
+@idea("fed_minutes", "scheduled news: the day the US central bank publishes the detailed notes of its last meeting (2 pm New York, about three weeks after each meeting): hours until the next one, hours since the last one, and the move since it")
+def _fed_minutes(df, V):
+    from . import macro
+    if not macro.MINUTES_PATH.exists():
+        return pd.DataFrame(index=df.index)
+    days = pd.read_parquet(macro.MINUTES_PATH)["day"]
+    known = set(pd.DatetimeIndex(days).strftime("%Y-%m-%d"))
+    plan = {(pd.Timestamp(d) + pd.Timedelta(days=21)).strftime("%Y-%m-%d") for d in FOMC}       # the usual plan: three weeks after the meeting
+    near = lambda d: any((pd.Timestamp(d) + pd.Timedelta(days=k)).strftime("%Y-%m-%d") in known for k in range(-10, 11))
+    alld = sorted(known | {d for d in plan if not near(d)})                                        # real dates, and the plan where no real date is listed yet
+    ev = pd.DatetimeIndex([pd.Timestamp(f"{d} 14:00", tz="America/New_York") for d in alld]).tz_convert("UTC")
+    t, c, a = df.index, df["close"], _atr(df).replace(0, np.nan)
+    end = t + ((t[1] - t[0]) if len(t) > 1 else pd.Timedelta(hours=1))
+    ev = ev.tz_convert(t.tz) if t.tz is not None else ev.tz_localize(None)
+    nxt = ev.searchsorted(end, side="left")
+    to = np.array([(ev[i] - e).total_seconds() / 3600 if i < len(ev) else 999 for i, e in zip(nxt, end)])
+    since = np.array([(e - ev[i - 1]).total_seconds() / 3600 if i > 0 else 999 for i, e in zip(nxt, end)])
+    last = pd.Series(nxt, index=t)
+    ref = c.shift(1).where(last != last.shift(1)).groupby(last).transform("first")                 # the price just before the notes came out
+    return pd.DataFrame({"min_in": np.clip(to, 0, 96), "min_ago": np.clip(since, 0, 96),
+                         "min_move": ((c - ref) / a).where(since <= 24, 0.0).fillna(0.0).clip(-15, 15)}, index=t)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)

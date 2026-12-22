@@ -136,9 +136,14 @@ KINDS["stacking (three models, learned weights)"] = lambda: StackingClassifier(
 # voice is added: additive boosting, which was the one that did best on gold 2026. Equal weights (model averaging: Breiman 1996).
 KINDS["three-way blend (extra trees, boosting, additive)"] = lambda: VotingClassifier([("et", KINDS["careful extra trees"]()), ("gb", new_model()),
     ("add", KINDS["additive boosting (no interactions)"]())], voting="soft")
+# day 17: RANDOM SUBSPACES (Ho 1998, "The random subspace method"). Six gradient boostings, each allowed to see only a
+# random HALF of the inputs (and 70% of the examples), then averaged. No single input can dominate, which is how extra
+# trees get their edge. "5 gradient boostings averaged" only varied the examples, not the inputs.
+KINDS["boosting on random halves of the inputs"] = lambda: _Bag(new_model(), n_estimators=6, max_samples=0.7, max_features=0.5, bootstrap=False,
+                                                                 n_jobs=1, random_state=0)
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend", "stacking (three models, learned weights)", "three-way blend (extra trees, boosting, additive)"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend", "stacking (three models, learned weights)", "three-way blend (extra trees, boosting, additive)", "boosting on random halves of the inputs"]
 TF_KINDS = [n for n in FAIR if not n.startswith("stacking")]      # stacking is about ten times slower: left out of the per-candle-size test
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"

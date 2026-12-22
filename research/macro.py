@@ -279,6 +279,37 @@ EXPECTED = {"fedfutures": "ZQ=F", "bill3m": "^IRX"}
 EXPECTED_PATH = store.NEWS / "fed_expected.parquet"
 
 
+# Day 17 · FED MINUTES: the days the Fed published the detailed notes of each rate meeting (2 pm New York, about three
+# weeks after the meeting; the dates are on the Fed's own calendar pages, free, no key). A scheduled news event.
+MINUTES_PATH = store.NEWS / "fed_minutes.parquet"
+MINUTES_URLS = ["https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"] + [
+    f"https://www.federalreserve.gov/monetarypolicy/fomchistorical{y}.htm" for y in range(2015, 2021)]
+
+
+def download_fed_minutes() -> pd.DataFrame:
+    import html
+    import re
+    import time
+    import requests
+    days = set(pd.read_parquet(MINUTES_PATH)["day"]) if MINUTES_PATH.exists() else set()
+    for url in MINUTES_URLS:
+        try:
+            r = requests.get(url, timeout=60, headers={"User-Agent": "research-script/1.0"})
+            if r.status_code == 200:
+                t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", r.content.decode("utf-8", errors="ignore"))))
+                for d in re.findall(r"[Rr]eleased\s+([A-Z][a-z]+ \d{1,2}, \d{4})", t):
+                    days.add(pd.Timestamp(d))
+        except Exception:
+            pass
+        time.sleep(0.5)
+    if not days:
+        return pd.DataFrame()
+    D = pd.DataFrame({"day": sorted(days)})
+    MINUTES_PATH.parent.mkdir(parents=True, exist_ok=True)
+    D.to_parquet(MINUTES_PATH)
+    return D
+
+
 if __name__ == "__main__":
     print("⬇️  daily US rates and fear index from FRED", flush=True)
     D = download()
@@ -289,6 +320,8 @@ if __name__ == "__main__":
     print(f"🥈 gold's cousins: {len(C):,} days" if len(C) else "🥈 gold's cousins: could not be downloaded here")
     E = download_cousins(EXPECTED, EXPECTED_PATH)
     print(f"🔭 expected Fed rate: {len(E):,} days" if len(E) else "🔭 expected Fed rate: could not be downloaded here")
+    M = download_fed_minutes()
+    print(f"🗒️  Fed minutes: {len(M):,} release days" if len(M) else "🗒️  Fed minutes: could not be downloaded here")
     from .idea_lab import FOMC
     F = download_fed_words(FOMC)
     print(f"🏛️  Fed statements: {len(F):,} meetings" if len(F) else "🏛️  Fed statements: could not be downloaded here")
