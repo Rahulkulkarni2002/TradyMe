@@ -24,6 +24,7 @@ import json
 
 import numpy as np
 import pandas as pd
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.ensemble import StackingClassifier, VotingClassifier, BaggingClassifier, ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.kernel_approximation import Nystroem
@@ -141,9 +142,14 @@ KINDS["three-way blend (extra trees, boosting, additive)"] = lambda: VotingClass
 # trees get their edge. "5 gradient boostings averaged" only varied the examples, not the inputs.
 KINDS["boosting on random halves of the inputs"] = lambda: _Bag(new_model(), n_estimators=6, max_samples=0.7, max_features=0.5, bootstrap=False,
                                                                  n_jobs=1, random_state=0)
+# day 18: SHRINKAGE DISCRIMINANT (linear discriminant analysis with Ledoit-Wolf shrinkage: Ledoit and Wolf 2004). One straight
+# border like logistic regression, but drawn from the average "up" and "down" example and a deliberately smoothed picture of
+# how the inputs move together: made for many noisy, related inputs.
+KINDS["shrinkage discriminant (LDA)"] = lambda: make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
+                                                             LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto"))
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend", "stacking (three models, learned weights)", "three-way blend (extra trees, boosting, additive)", "boosting on random halves of the inputs"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend", "stacking (three models, learned weights)", "three-way blend (extra trees, boosting, additive)", "boosting on random halves of the inputs", "shrinkage discriminant (LDA)"]
 TF_KINDS = [n for n in FAIR if not n.startswith("stacking")]      # stacking is about ten times slower: left out of the per-candle-size test
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"

@@ -1175,6 +1175,71 @@ def _fed_minutes(df, V):
                          "min_move": ((c - ref) / a).where(since <= 24, 0.0).fillna(0.0).clip(-15, 15)}, index=t)
 
 
+@idea("heikin_ashi", "Heikin-Ashi (smoothed candles): the colour of the smoothed candle, how many in a row have the same colour, strong-trend candles with no wick against the move, and the candle where the colour flips")
+def _heikin(df, V):
+    o, h, l, c = (df[x].to_numpy(float) for x in ("open", "high", "low", "close"))
+    a = _atr(df).replace(0, np.nan).to_numpy(float)
+    hc = (o + h + l + c) / 4
+    n = len(c)
+    ho = np.empty(n)
+    ho[0] = (o[0] + c[0]) / 2
+    for i in range(1, n):
+        ho[i] = (ho[i - 1] + hc[i - 1]) / 2                  # each smoothed open is built only from earlier candles
+    hh, hl = np.maximum.reduce([h, ho, hc]), np.minimum.reduce([l, ho, hc])
+    way = np.sign(hc - ho)
+    run = np.zeros(n)
+    for i in range(n):
+        run[i] = way[i] if (i == 0 or way[i] != way[i - 1]) else run[i - 1] + way[i]
+    rng = np.where(hh - hl > 0, hh - hl, np.nan)
+    strong = ((way > 0) & ((ho - hl) < 0.02 * rng)).astype(float) - ((way < 0) & ((hh - ho) < 0.02 * rng)).astype(float)
+    flip = np.r_[0.0, (way[1:] != way[:-1]) * way[1:]]
+    doji = (np.abs(hc - ho) < 0.1 * rng).astype(float)
+    D = pd.DataFrame({"ha_way": way, "ha_run": np.clip(run, -30, 30), "ha_strong": strong, "ha_flip": flip, "ha_doji": doji,
+                      "ha_body": np.clip((hc - ho) / a, -5, 5), "ha_gap": np.clip((c - hc) / a, -5, 5)}, index=df.index)
+    D["ha_strong_run"] = D["ha_strong"].rolling(5, min_periods=1).sum()
+    return D.fillna(0.0)
+
+
+@idea("candles_marubozu", "marubozu candles (all body, no wick): a full marubozu, one that opens at its extreme, one that closes at its extreme, and a marubozu that breaks the last 20 candles' high or low")
+def _marubozu(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    rng, body, way = (h - l).replace(0, np.nan), (c - o).abs(), np.sign(c - o)
+    big = body > body.rolling(20).mean().shift(1)
+    up_w, dn_w = (h - np.maximum(o, c)) / rng, (np.minimum(o, c) - l) / rng
+    open_w = pd.Series(np.where(way > 0, dn_w, up_w), index=df.index)        # the wick on the side the candle opened
+    close_w = pd.Series(np.where(way > 0, up_w, dn_w), index=df.index)       # the wick on the side the candle closed
+    full = (big & (open_w < 0.05) & (close_w < 0.05)).astype(float) * way
+    opening = (big & (open_w < 0.03) & (close_w >= 0.05)).astype(float) * way
+    closing = (big & (close_w < 0.03) & (open_w >= 0.05)).astype(float) * way
+    hi20, lo20 = h.rolling(20).max().shift(1), l.rolling(20).min().shift(1)
+    brk = ((full + closing).clip(-1, 1) * (((way > 0) & (c > hi20)) | ((way < 0) & (c < lo20)))).astype(float)
+    D = pd.DataFrame({"full": full, "opening": opening, "closing": closing, "breaks": brk}, index=df.index).fillna(0.0)
+    D = D.rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    D["count10"] = (full.abs() + closing.abs()).clip(0, 1).rolling(10, min_periods=1).sum() * 1.0
+    return D.add_prefix("cdl11_")
+
+
+@idea("us_holidays", "scheduled: US public holidays (known years ahead): the day before a holiday, the holiday itself, the day after, days until the next one, and the quiet weeks around Christmas and New Year")
+def _us_holidays(df, V):
+    from pandas.tseries.holiday import USFederalHolidayCalendar
+    t = df.index
+    utc = t.tz_convert("UTC") if t.tz is not None else t.tz_localize("UTC")
+    dur = (t[1] - t[0]) if len(t) > 1 else pd.Timedelta(hours=1)
+    day = pd.DatetimeIndex((utc + dur).tz_convert("America/New_York").tz_localize(None).normalize())   # the New York day the NEXT candle belongs to
+    hol = USFederalHolidayCalendar().holidays(start="2009-01-01", end="2040-12-31")      # a fixed list: the same whatever data is loaded
+    hv = hol.values.astype("datetime64[D]")
+    d = day.values.astype("datetime64[D]")
+    nxt = np.clip(np.searchsorted(hv, d, side="left"), 0, len(hv) - 1)
+    prv = np.clip(np.searchsorted(hv, d, side="right") - 1, 0, len(hv) - 1)
+    to = (hv[nxt] - d).astype(int)
+    since = (d - hv[prv]).astype(int)
+    b_to = np.busday_count(d, hv[nxt], holidays=hv)          # trading days until the next holiday
+    doy_m, doy_d = np.asarray(day.month), np.asarray(day.day)
+    return pd.DataFrame({"hol_today": (to == 0).astype(float), "hol_tomorrow": ((b_to <= 1) & (to > 0)).astype(float), "hol_yesterday": ((since >= 1) & (since <= 3) & (np.busday_count(hv[prv], d, holidays=hv) <= 1)).astype(float),
+                         "hol_days_to": np.clip(to, 0, 30), "hol_days_since": np.clip(since, 0, 30),
+                         "hol_year_end": (((doy_m == 12) & (doy_d >= 22)) | ((doy_m == 1) & (doy_d <= 3))).astype(float)}, index=t)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
