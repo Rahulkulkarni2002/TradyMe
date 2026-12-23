@@ -22,9 +22,47 @@ volatility_contraction, candles_failed, fed_words, gold_cousins,
 v_reversal, candles_outside_bar, fed_surprise, darvas_box, three_line_break, fed_expected,
 week_open, candles_tower, gold_clock,
 week_month_levels, candles_wide_range, fed_minutes,
+heikin_ashi, candles_marubozu, us_holidays,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
-similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive), boosting on random halves of the inputs.
+similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive), boosting on random halves of the inputs, shrinkage discriminant (LDA).
+
+## Day 18 · 2026-12-23 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard
+- Still no new scoreboard since 2026-12-20 21:12 PST: more than 2 days, so the automatic tester looks stopped. Rahul was
+  given the restart command (`python -m research.auto_lab --install`). Days 15 to 18 and the 12-year gold check of
+  `extra trees + boosting blend` are waiting for it.
+
+### 1 · Models
+- `shrinkage discriminant (LDA)`: linear discriminant analysis with Ledoit-Wolf shrinkage (Ledoit and Wolf 2004, "A
+  well-conditioned estimator for large-dimensional covariance matrices"). One straight border, made for many noisy,
+  related inputs.
+
+### 2 · Chart patterns
+- `heikin_ashi`: Heikin-Ashi smoothed candles (Valcu 2004, "Using the Heikin-Ashi technique", Technical Analysis of
+  Stocks & Commodities): colour, how many in a row, strong-trend candles with no wick against the move, the colour flip.
+  No-future check: 0 of 28 changed.
+
+### 3 · Candle patterns
+- `candles_marubozu`: marubozu candles (Nison; Morris, Candlestick Charting Explained): full, opening and closing
+  marubozu, and a marubozu that breaks the last 20 candles' high or low. No-future check: 0 of 28.
+
+### 4 · News
+- `us_holidays`: SCHEDULED. US public holidays, known years ahead (pandas' US federal holiday calendar, no download):
+  day before, the day, day after, days to the next one, the Christmas / New Year weeks (holiday effect: Ariel 1990).
+  The first version failed the no-future check (5 of 28: the holiday list depended on how much data was loaded); fixed
+  to a fixed list, then 0 of 28.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+- `shrinkage discriminant (LDA)` ❌ on both candle sizes together: when ≥ 55% sure 56.8% / 48.9% against 53.9% / 53.9%
+  (4 of 4, 0 of 4). Fair test (most-sure 10%): 53.4% / 51.1% against 53.0% / 52.7% (2 of 4, 0 of 4).
+  Per candle size: 1h 52.7% / 50.7% against 52.5% / 51.7% (3 of 4, 0 of 4); 3h 54.9% / 53.9% against 54.2% / 53.1%
+  (3 of 4, 4 of 4) ✅ small, on 3h alone. Simple models keep doing a little better on 3h crypto (cloud sample).
+- `heikin_ashi` ➖ +0.42 / −1.37.
+- `candles_marubozu` ➖ +0.10 / −1.31.
+- `us_holidays` ❌ −0.61 / −1.04.
+- Gold and forex: waiting for the Mac.
 
 ## Day 17 · 2026-12-22 · models, chart patterns, candle patterns, news
 
