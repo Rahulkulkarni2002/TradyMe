@@ -23,9 +23,43 @@ v_reversal, candles_outside_bar, fed_surprise, darvas_box, three_line_break, fed
 week_open, candles_tower, gold_clock,
 week_month_levels, candles_wide_range, fed_minutes,
 heikin_ashi, candles_marubozu, us_holidays,
+trailing_stops, candles_neck_lines, fed_speakers,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
-similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive), boosting on random halves of the inputs, shrinkage discriminant (LDA).
+similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive), boosting on random halves of the inputs, shrinkage discriminant (LDA), totally random trees.
+
+## Day 19 · 2026-12-24 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard
+- Still no new scoreboard since 2026-12-20 21:12 PST (4 days): the automatic tester is stopped. Days 15 to 19 and the
+  12-year gold check of `extra trees + boosting blend` are waiting for it.
+
+### 1 · Models
+- `totally random trees`: extra trees where every split uses ONE randomly picked input (Geurts, Ernst and Wehenkel 2006,
+  "Extremely randomized trees", the max_features = 1 case). 300 trees. Extra trees, the best kind so far, taken to the limit.
+
+### 2 · Chart patterns
+- `trailing_stops`: Supertrend (ATR 10, 3 times) and Parabolic SAR (Wilder 1978, New Concepts in Technical Trading
+  Systems): side, how long, distance, the cross, and whether the two agree. No-future check: 0 of 28 changed.
+
+### 3 · Candle patterns
+- `candles_neck_lines`: on-neck, in-neck, thrusting and separating lines (Nison; Bulkowski, Encyclopedia of Candlestick
+  Charts): continuation pairs. Separating lines need a price gap, so they never happen on crypto. No-future check: 0 of 28.
+
+### 4 · News
+- `fed_speakers`: every public speech of a Fed governor with date and time, from the Fed's own list (federalreserve.gov,
+  free, no key): 1,361 speeches, 2006 to 2026; download added to `research/macro.py` (`fed_speeches.parquet`). Speeches
+  in the last day and 5 days, hours since the chair last spoke (a speech counts 2 hours after its start), and the
+  SCHEDULED quiet period before each rate meeting. No-future check: 0 of 28.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+- `totally random trees` ➖: it is never 55% sure (0 calls), so only the fair test says anything. Fair test (most-sure 10%):
+  53.3% / 52.9% against 53.0% / 52.7% (2 of 4, 2 of 4). Per candle size: 1h 52.8% / 52.1% against 52.5% / 51.7%
+  (2 of 4, 3 of 4); 3h 52.1% / 56.6% against 54.2% / 53.1% (0 of 4, 4 of 4).
+- `trailing_stops` ➖ +0.48 / −1.60.
+- `candles_neck_lines` ➖ −0.31 / −0.36.
+- `fed_speakers` ❌ −1.74 / −3.27 (stopped after 3 runs).
+- Gold and forex: waiting for the Mac.
 
 ## Day 18 · 2026-12-23 · models, chart patterns, candle patterns, news
 
