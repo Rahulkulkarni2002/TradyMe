@@ -310,6 +310,48 @@ def download_fed_minutes() -> pd.DataFrame:
     return D
 
 
+# Day 19 · FED SPEECHES: when each Fed governor spoke in public (date and time, from the Fed's own list; free, no key).
+SPEECH_PATH = store.NEWS / "fed_speeches.parquet"
+
+
+def download_fed_speeches() -> pd.DataFrame:
+    import json
+    import re
+    import time
+    import requests
+    H = {"User-Agent": "research-script/1.0"}
+    rows = []
+    try:                                                     # the full list with times (New York time)
+        r = requests.get("https://www.federalreserve.gov/json/ne-speeches.json", timeout=60, headers=H)
+        for x in json.loads(r.content.decode("utf-8-sig")):
+            if isinstance(x, dict) and x.get("d") and x.get("l"):
+                who = str(x.get("s", ""))
+                rows.append({"when": pd.Timestamp(x["d"]), "link": x["l"], "chair": float(bool(re.search(r"(?<!Vice )Chair(man)? ", who)) and "Vice Chair" not in who)})
+    except Exception:
+        pass
+    have = {x["link"] for x in rows}
+    first = min([x["when"].year for x in rows], default=2027)
+    for y in range(2015, first + 1):                         # older years: the yearly pages give the day only (noon is assumed)
+        try:
+            r = requests.get(f"https://www.federalreserve.gov/newsevents/speech/{y}-speeches.htm", timeout=60, headers=H)
+            for name, d, k in re.findall(r"/newsevents/speech/([a-z]+)(\d{8})([a-z])\.htm", r.content.decode("utf-8", errors="ignore")):
+                link = f"/newsevents/speech/{name}{d}{k}.htm"
+                if link not in have:
+                    have.add(link)
+                    rows.append({"when": pd.Timestamp(d) + pd.Timedelta(hours=12), "link": link, "chair": float(name == "yellen")})
+        except Exception:
+            pass
+        time.sleep(0.5)
+    if not rows:
+        return pd.DataFrame()
+    D = pd.DataFrame(rows).drop_duplicates("link").sort_values("when").reset_index(drop=True)
+    if SPEECH_PATH.exists():
+        D = pd.concat([pd.read_parquet(SPEECH_PATH), D]).drop_duplicates("link", keep="last").sort_values("when").reset_index(drop=True)
+    SPEECH_PATH.parent.mkdir(parents=True, exist_ok=True)
+    D.to_parquet(SPEECH_PATH)
+    return D
+
+
 if __name__ == "__main__":
     print("⬇️  daily US rates and fear index from FRED", flush=True)
     D = download()
@@ -322,6 +364,8 @@ if __name__ == "__main__":
     print(f"🔭 expected Fed rate: {len(E):,} days" if len(E) else "🔭 expected Fed rate: could not be downloaded here")
     M = download_fed_minutes()
     print(f"🗒️  Fed minutes: {len(M):,} release days" if len(M) else "🗒️  Fed minutes: could not be downloaded here")
+    P = download_fed_speeches()
+    print(f"🎙️  Fed speeches: {len(P):,} speeches" if len(P) else "🎙️  Fed speeches: could not be downloaded here")
     from .idea_lab import FOMC
     F = download_fed_words(FOMC)
     print(f"🏛️  Fed statements: {len(F):,} meetings" if len(F) else "🏛️  Fed statements: could not be downloaded here")

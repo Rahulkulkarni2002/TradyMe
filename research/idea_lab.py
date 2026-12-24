@@ -1240,6 +1240,105 @@ def _us_holidays(df, V):
                          "hol_year_end": (((doy_m == 12) & (doy_d >= 22)) | ((doy_m == 1) & (doy_d <= 3))).astype(float)}, index=t)
 
 
+@idea("trailing_stops", "trailing stop lines: Supertrend and Parabolic SAR: which side of the line price is on, for how many candles, how far away the line is, and the candle where price crosses it")
+def _trailing(df, V):
+    h, l, c = (df[x].to_numpy(float) for x in ("high", "low", "close"))
+    a = _atr(df, 10).bfill().to_numpy(float)
+    n = len(c)
+    mid = (h + l) / 2
+    up, dn = mid + 3 * a, mid - 3 * a
+    st, sway = np.zeros(n), np.ones(n)
+    fu, fd = up.copy(), dn.copy()
+    for i in range(1, n):                                    # Supertrend (ATR 10, 3 times)
+        fu[i] = up[i] if (up[i] < fu[i - 1] or c[i - 1] > fu[i - 1]) else fu[i - 1]
+        fd[i] = dn[i] if (dn[i] > fd[i - 1] or c[i - 1] < fd[i - 1]) else fd[i - 1]
+        sway[i] = 1 if c[i] > fu[i - 1] else (-1 if c[i] < fd[i - 1] else sway[i - 1])
+        st[i] = fd[i] if sway[i] > 0 else fu[i]
+    sar, pway = np.zeros(n), np.ones(n)
+    sar[0], ep, af = l[0], h[0], 0.02
+    for i in range(1, n):                                    # Wilder's Parabolic SAR (0.02 step, 0.2 max)
+        s_ = sar[i - 1] + af * (ep - sar[i - 1])
+        if pway[i - 1] > 0:
+            s_ = min(s_, l[i - 1], l[i - 2] if i > 1 else l[i - 1])
+            if l[i] < s_:
+                pway[i], s_, ep, af = -1, ep, l[i], 0.02
+            else:
+                pway[i] = 1
+                if h[i] > ep:
+                    ep, af = h[i], min(af + 0.02, 0.2)
+        else:
+            s_ = max(s_, h[i - 1], h[i - 2] if i > 1 else h[i - 1])
+            if h[i] > s_:
+                pway[i], s_, ep, af = 1, ep, h[i], 0.02
+            else:
+                pway[i] = -1
+                if l[i] < ep:
+                    ep, af = l[i], min(af + 0.02, 0.2)
+        sar[i] = s_
+
+    def run(w):
+        r = np.zeros(n)
+        for i in range(n):
+            r[i] = w[i] if (i == 0 or w[i] != w[i - 1]) else r[i - 1] + w[i]
+        return np.clip(r, -100, 100)
+    an = np.where(a > 0, a, np.nan)
+    D = pd.DataFrame({"st_way": sway, "st_run": run(sway), "st_far": np.clip((c - st) / an, -15, 15), "st_flip": np.r_[0.0, (sway[1:] != sway[:-1]) * sway[1:]],
+                      "sar_way": pway, "sar_run": run(pway), "sar_far": np.clip((c - sar) / an, -15, 15), "sar_flip": np.r_[0.0, (pway[1:] != pway[:-1]) * pway[1:]],
+                      "stops_agree": (sway == pway) * sway}, index=df.index)
+    return D.iloc[:, :].fillna(0.0)
+
+
+@idea("candles_neck_lines", "four continuation candle pairs: on-neck, in-neck and thrusting (after a big candle, a small candle the other way that fails to get back into its body: the move goes on) and separating lines (an opposite candle that opens where the last one opened)")
+def _neck(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    a = _atr(df).replace(0, np.nan)
+    body, way = (c - o).abs(), np.sign(c - o)
+    big1 = body.shift(1) > body.rolling(20).mean().shift(2)
+    w1, o1, c1, b1 = way.shift(1), o.shift(1), c.shift(1), body.shift(1)
+    opp = (way == -w1) & (w1 != 0) & big1
+    back = ((c - c1) * -w1) / b1.replace(0, np.nan)          # how far the second candle climbed back into the first one's body (0 = none, 1 = all)
+    small = body < 0.6 * b1
+    on_neck = (opp & small & (back.abs() <= 0.05)).astype(float) * w1
+    in_neck = (opp & small & (back > 0.05) & (back <= 0.2)).astype(float) * w1
+    thrust = (opp & (back > 0.2) & (back < 0.5)).astype(float) * w1
+    separating = ((way == -w1) & (way != 0) & ((o - o1).abs() < 0.1 * a) & (body > 0.5 * a) & (body.shift(1) > 0.5 * a)).astype(float) * way
+    D = pd.DataFrame({"on_neck": on_neck, "in_neck": in_neck, "thrusting": thrust, "separating": separating}, index=df.index).fillna(0.0)
+    D = D.rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    return D.add_prefix("cdl12_")
+
+
+@idea("fed_speakers", "Fed speeches: how many Fed governors spoke in the last day and the last 5 days, hours since the Fed chair last spoke, and the scheduled quiet period before each rate meeting when they are not allowed to speak")
+def _fed_speakers(df, V):
+    from . import macro
+    if not macro.SPEECH_PATH.exists():
+        return pd.DataFrame(index=df.index)
+    P = pd.read_parquet(macro.SPEECH_PATH)
+    t = df.index
+    dur = (t[1] - t[0]) if len(t) > 1 else pd.Timedelta(hours=1)
+    end = (t + dur).tz_convert("UTC") if t.tz is not None else (t + dur).tz_localize("UTC")
+    when = pd.DatetimeIndex(P["when"]).tz_localize("America/New_York", ambiguous="NaT", nonexistent="NaT").tz_convert("UTC") + pd.Timedelta(hours=2)   # counted 2 hours after its start: by then it has been given
+    ok = ~when.isna()
+    when, chair = when[ok], P["chair"].to_numpy(float)[ok]
+    hours = lambda x: np.asarray((x - pd.Timestamp("2000-01-01", tz="UTC")).total_seconds() / 3600.0)
+    w = hours(when)
+    order = np.argsort(w)
+    w, ch = w[order], chair[order]
+    e, unit = hours(end), 1.0
+    upto = np.searchsorted(w, e, side="right")               # speeches given before this candle closed
+    day1 = upto - np.searchsorted(w, e - 24 * unit, side="right")
+    day5 = upto - np.searchsorted(w, e - 120 * unit, side="right")
+    cw = w[ch > 0]
+    ci = np.searchsorted(cw, e, side="right")
+    since_chair = np.where(ci > 0, (e - cw[np.clip(ci - 1, 0, max(len(cw) - 1, 0))]) / unit, 999) if len(cw) else np.full(len(e), 999.0)
+    meet = pd.DatetimeIndex([pd.Timestamp(f"{d} 14:00", tz="America/New_York") for d in FOMC]).tz_convert("UTC")
+    start = (meet - pd.Timedelta(days=11)).normalize()       # the quiet period starts the second Saturday before the meeting
+    q = np.zeros(len(e))
+    endn = end.tz_convert("UTC")
+    for s0, m in zip(start, meet):
+        q[(endn >= s0) & (endn <= m)] = 1.0
+    return pd.DataFrame({"spk_day": np.clip(day1, 0, 10), "spk_5days": np.clip(day5, 0, 30), "spk_chair_ago": np.clip(since_chair, 0, 240), "spk_quiet": q}, index=t)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)
