@@ -352,6 +352,32 @@ def download_fed_speeches() -> pd.DataFrame:
     return D
 
 
+# Day 20 · FED TESTIMONY: when a Fed governor answered questions in Congress (date and time, from the Fed's own list; free, no key).
+TESTIMONY_PATH = store.NEWS / "fed_testimony.parquet"
+
+
+def download_fed_testimony() -> pd.DataFrame:
+    import json
+    import re
+    import requests
+    try:
+        r = requests.get("https://www.federalreserve.gov/json/ne-testimony.json", timeout=60, headers={"User-Agent": "research-script/1.0"})
+        rows = [{"when": pd.Timestamp(x["d"]), "link": x["l"], "chair": float(bool(re.match(r"Chair(man)? ", str(x.get("s", ""))))),
+                 "report": float("Monetary Policy Report" in str(x.get("t", "")))}
+                for x in json.loads(r.content.decode("utf-8-sig")) if isinstance(x, dict) and x.get("d") and x.get("l")]
+    except Exception:
+        rows = []
+    if not rows:
+        return pd.DataFrame()
+    D = pd.DataFrame(rows)
+    if TESTIMONY_PATH.exists():
+        D = pd.concat([pd.read_parquet(TESTIMONY_PATH), D])
+    D = D.drop_duplicates("link", keep="last").sort_values("when").reset_index(drop=True)
+    TESTIMONY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    D.to_parquet(TESTIMONY_PATH)
+    return D
+
+
 if __name__ == "__main__":
     print("⬇️  daily US rates and fear index from FRED", flush=True)
     D = download()
@@ -366,6 +392,8 @@ if __name__ == "__main__":
     print(f"🗒️  Fed minutes: {len(M):,} release days" if len(M) else "🗒️  Fed minutes: could not be downloaded here")
     P = download_fed_speeches()
     print(f"🎙️  Fed speeches: {len(P):,} speeches" if len(P) else "🎙️  Fed speeches: could not be downloaded here")
+    T = download_fed_testimony()
+    print(f"🏛️  Fed testimony: {len(T):,} hearings" if len(T) else "🏛️  Fed testimony: could not be downloaded here")
     from .idea_lab import FOMC
     F = download_fed_words(FOMC)
     print(f"🏛️  Fed statements: {len(F):,} meetings" if len(F) else "🏛️  Fed statements: could not be downloaded here")

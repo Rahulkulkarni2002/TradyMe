@@ -1339,6 +1339,86 @@ def _fed_speakers(df, V):
     return pd.DataFrame({"spk_day": np.clip(day1, 0, 10), "spk_5days": np.clip(day5, 0, 30), "spk_chair_ago": np.clip(since_chair, 0, 240), "spk_quiet": q}, index=t)
 
 
+@idea("pitchfork", "Andrews pitchfork: a middle line drawn from the third-last swing through the middle of the last two swings, with a parallel line through each of them: where price sits between the lines, how steep the fork is, and whether price has left it")
+def _pitchfork(df, V):
+    h, l, c = (df[x].to_numpy(float) for x in ("high", "low", "close"))
+    a = _atr(df).replace(0, np.nan).to_numpy(float)
+    k, n = 3, len(c)
+    hi = (df["high"] == df["high"].rolling(2 * k + 1, center=True).max()).to_numpy()
+    lo = (df["low"] == df["low"].rolling(2 * k + 1, center=True).min()).to_numpy()
+    sw: list[list] = []                                      # the swings as they are KNOWN at each candle: [where, kind, price]
+    pos, slope, out, mid, age = (np.zeros(n) for _ in range(5))
+    for t in range(n):
+        j = t - k                                            # a swing at candle j is only known k candles later
+        if j >= k:
+            for kind, flag, px in ((1, hi[j], h[j]), (-1, lo[j], l[j])):
+                if flag:
+                    if sw and sw[-1][1] == kind:
+                        if (px - sw[-1][2]) * kind > 0:
+                            sw[-1] = [j, kind, px]
+                    else:
+                        sw.append([j, kind, px])
+            if len(sw) > 4:
+                del sw[0]
+        if len(sw) >= 3 and a[t] == a[t]:
+            (ja, _, pa), (jb, _, pb), (jc, _, pc) = sw[-3:]
+            jm, pm = (jb + jc) / 2, (pb + pc) / 2
+            half = abs(pc - pb) / 2
+            if jm > ja and half > 0:
+                sl = (pm - pa) / (jm - ja)
+                line = pa + sl * (t - ja)
+                pos[t] = np.clip((c[t] - line) / half, -4, 4)
+                slope[t] = np.clip(sl / a[t], -2, 2)
+                out[t] = 1.0 if pos[t] > 1 else (-1.0 if pos[t] < -1 else 0.0)
+                mid[t] = 1.0 if abs(pos[t]) < 0.15 else 0.0
+                age[t] = min(t - jc, 60)
+    return pd.DataFrame({"pf_pos": pos, "pf_slope": slope, "pf_outside": out, "pf_at_middle": mid, "pf_age": age}, index=df.index)
+
+
+@idea("candles_matching", "three rarer candle pairs: matching low / matching high (two candles in a row close at the same price after a run: a floor or a ceiling), homing pigeon (a small candle of the SAME colour inside the last one) and stick sandwich (two same-colour candles with the same close around an opposite one)")
+def _matching(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    a = _atr(df).replace(0, np.nan)
+    body, way = (c - o).abs(), np.sign(c - o)
+    run = (c.shift(1) - c.shift(6)) / a                      # the move over the 5 candles before the pair
+    same_close = (c - c.shift(1)).abs() < 0.05 * a
+    big1 = body.shift(1) > body.rolling(20).mean().shift(2)
+    match = (same_close & (way == way.shift(1)) & (way != 0) & big1 & (run * way > 1)).astype(float) * -way      # two down closes at one price after a fall: a floor (+1)
+    top, bot = np.maximum(o, c), np.minimum(o, c)
+    pigeon = ((way == way.shift(1)) & (way != 0) & big1 & (top <= top.shift(1) + 0.15 * a) & (bot >= bot.shift(1) - 0.15 * a) & (body < 0.6 * body.shift(1)) & (run * way > 1)).astype(float) * -way
+    sandwich = ((way == way.shift(2)) & (way.shift(1) == -way) & (way != 0) & ((c - c.shift(2)).abs() < 0.05 * a) & (body > 0.5 * a)).astype(float) * -way
+    D = pd.DataFrame({"matching": match, "homing_pigeon": pigeon, "stick_sandwich": sandwich}, index=df.index).fillna(0.0)
+    D = D.rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    return D.add_prefix("cdl13_")
+
+
+@idea("fed_testimony", "scheduled news: the Fed chair answering questions in Congress (the twice-a-year Monetary Policy Report and other hearings): hours until the next hearing (announced ahead), hours since the last, and the move since it started")
+def _fed_testimony(df, V):
+    from . import macro
+    if not macro.TESTIMONY_PATH.exists():
+        return pd.DataFrame(index=df.index)
+    P = pd.read_parquet(macro.TESTIMONY_PATH)
+    P = P[P["chair"] > 0]
+    t, c, a = df.index, df["close"], _atr(df).replace(0, np.nan)
+    dur = (t[1] - t[0]) if len(t) > 1 else pd.Timedelta(hours=1)
+    end = (t + dur).tz_convert("UTC") if t.tz is not None else (t + dur).tz_localize("UTC")
+    when = pd.DatetimeIndex(P["when"]).tz_localize("America/New_York", ambiguous="NaT", nonexistent="NaT").tz_convert("UTC")
+    ok = ~when.isna()
+    hours = lambda x: np.asarray((x - pd.Timestamp("2000-01-01", tz="UTC")).total_seconds() / 3600.0)
+    w, rep = hours(when[ok]), P["report"].to_numpy(float)[ok]
+    order = np.argsort(w)
+    w, rep = w[order], rep[order]
+    e = hours(end)
+    nxt = np.searchsorted(w, e, side="left")                 # the first hearing that starts at or after this candle's close
+    to = np.where(nxt < len(w), w[np.clip(nxt, 0, len(w) - 1)] - e, 999.0)
+    since = np.where(nxt > 0, e - w[np.clip(nxt - 1, 0, len(w) - 1)], 999.0)
+    big = np.where((nxt < len(w)) & (to <= 48), rep[np.clip(nxt, 0, len(w) - 1)], 0.0) + np.where((nxt > 0) & (since <= 24), rep[np.clip(nxt - 1, 0, len(w) - 1)], 0.0)
+    last = pd.Series(nxt, index=t)
+    ref = c.shift(1).where(last != last.shift(1)).groupby(last).transform("first")
+    return pd.DataFrame({"tst_in": np.clip(to, 0, 48), "tst_ago": np.clip(since, 0, 96), "tst_report": np.clip(big, 0, 1),
+                         "tst_move": ((c - ref) / a).where(since <= 24, 0.0).fillna(0.0).clip(-15, 15)}, index=t)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)

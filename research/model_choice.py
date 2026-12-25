@@ -152,9 +152,12 @@ KINDS["shrinkage discriminant (LDA)"] = lambda: make_pipeline(SimpleImputer(stra
 # noise; only the averaging of 300 of them finds what is real. Extra trees, the best kind so far, taken to the limit.
 KINDS["totally random trees"] = lambda: make_pipeline(SimpleImputer(strategy="median"), ExtraTreesClassifier(300, max_features=1, min_samples_leaf=100, max_samples=0.3,
                                                                                                     bootstrap=True, n_jobs=-1, random_state=0))
+# day 20: made for GOLD. On gold's fair test extra trees were the best kind on 2025 and additive boosting the best on 2026.
+# This blend averages just those two (the three-way blend of day 16 also had the model now in it).
+KINDS["extra trees + additive blend"] = lambda: VotingClassifier([("et", KINDS["careful extra trees"]()), ("add", KINDS["additive boosting (no interactions)"]())], voting="soft")
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend", "stacking (three models, learned weights)", "three-way blend (extra trees, boosting, additive)", "boosting on random halves of the inputs", "shrinkage discriminant (LDA)", "totally random trees"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend", "stacking (three models, learned weights)", "three-way blend (extra trees, boosting, additive)", "boosting on random halves of the inputs", "shrinkage discriminant (LDA)", "totally random trees", "extra trees + additive blend"]
 TF_KINDS = [n for n in FAIR if not n.startswith("stacking")]      # stacking is about ten times slower: left out of the per-candle-size test
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
