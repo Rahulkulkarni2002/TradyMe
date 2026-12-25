@@ -24,9 +24,44 @@ week_open, candles_tower, gold_clock,
 week_month_levels, candles_wide_range, fed_minutes,
 heikin_ashi, candles_marubozu, us_holidays,
 trailing_stops, candles_neck_lines, fed_speakers,
+pitchfork, candles_matching, fed_testimony,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
-similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive), boosting on random halves of the inputs, shrinkage discriminant (LDA), totally random trees.
+similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive), boosting on random halves of the inputs, shrinkage discriminant (LDA), totally random trees, extra trees + additive blend.
+
+## Day 20 · 2026-12-25 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard
+- Rahul restarted the automatic tester (after 24 Dec 22:00 UTC). No new scoreboard yet: it has days 15 to 20 and the
+  12-year gold check of `extra trees + boosting blend` to catch up on.
+
+### 1 · Models
+- `extra trees + additive blend`: made for GOLD. On gold's fair test extra trees were the best kind on 2025 and additive
+  boosting the best on 2026; this averages just those two (model averaging: Breiman 1996).
+
+### 2 · Chart patterns
+- `pitchfork`: Andrews pitchfork (Alan Andrews' median line method; Murphy, Technical Analysis of the Financial Markets):
+  a middle line from the third-last swing through the middle of the last two, where price sits between the outer lines,
+  the slope, whether price left the fork. Swings are used only once they are known. No-future check: 0 of 28 changed.
+
+### 3 · Candle patterns
+- `candles_matching`: matching low / high, homing pigeon, stick sandwich (Bulkowski, Encyclopedia of Candlestick Charts).
+  Homing pigeon was loosened by 0.15 ATR, because without price gaps it could never happen. No-future check: 0 of 28.
+
+### 4 · News
+- `fed_testimony`: SCHEDULED. The Fed chair answering questions in Congress, with date and time from the Fed's own list
+  (federalreserve.gov, free, no key): 280 hearings 2006 to 2026, 101 by the chair, 41 of them the twice-a-year Monetary
+  Policy Report; download added to `research/macro.py` (`fed_testimony.parquet`). Hours until the next (only the last
+  48, hearings are announced well ahead), hours since the last, move since it. No-future check: 0 of 28.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+- `extra trees + additive blend` ➖: when ≥ 55% sure 55.1% / 54.7% against 53.9% / 53.9% (4 of 4, 4 of 4), but on 1,684 calls
+  against 6,987. Fair test (most-sure 10%): 53.3% / 52.4% against 53.0% / 52.7% (2 of 4, 1 of 4): no real difference.
+  Per candle size: still running at the end of the day (this model is slow), to be logged on day 21.
+- `pitchfork` ❌ −0.74 / −1.17 (stopped after 3 runs).
+- `candles_matching` ➖ −0.05 / −1.00.
+- `fed_testimony` ❌ −2.00 / −0.92 (stopped after 3 runs).
+- Gold and forex: waiting for the Mac.
 
 ## Day 19 · 2026-12-24 · models, chart patterns, candle patterns, news
 
