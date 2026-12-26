@@ -378,6 +378,33 @@ def download_fed_testimony() -> pd.DataFrame:
     return D
 
 
+# Day 21 · FED PRESS RELEASES: every announcement of the Fed with date and time (the Fed's own list; free, no key).
+PRESS_PATH = store.NEWS / "fed_press.parquet"
+ROUTINE = ("issues FOMC statement", "Minutes of the", "economic projections", "tentative schedule", "tentative meeting schedule", "meeting schedule")
+
+
+def download_fed_press() -> pd.DataFrame:
+    import html
+    import json
+    import requests
+    try:
+        r = requests.get("https://www.federalreserve.gov/json/ne-press.json", timeout=90, headers={"User-Agent": "research-script/1.0"})
+        rows = [{"when": pd.Timestamp(x["d"]), "link": x["l"], "money": float(x.get("pt") == "Monetary Policy"),
+                 "routine": float(any(k.lower() in html.unescape(str(x.get("t", ""))).lower() for k in ROUTINE))}
+                for x in json.loads(r.content.decode("utf-8-sig")) if isinstance(x, dict) and x.get("d") and x.get("l")]
+    except Exception:
+        rows = []
+    if not rows:
+        return pd.DataFrame()
+    D = pd.DataFrame(rows)
+    if PRESS_PATH.exists():
+        D = pd.concat([pd.read_parquet(PRESS_PATH), D])
+    D = D.drop_duplicates("link", keep="last").sort_values("when").reset_index(drop=True)
+    PRESS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    D.to_parquet(PRESS_PATH)
+    return D
+
+
 if __name__ == "__main__":
     print("⬇️  daily US rates and fear index from FRED", flush=True)
     D = download()
@@ -394,6 +421,8 @@ if __name__ == "__main__":
     print(f"🎙️  Fed speeches: {len(P):,} speeches" if len(P) else "🎙️  Fed speeches: could not be downloaded here")
     T = download_fed_testimony()
     print(f"🏛️  Fed testimony: {len(T):,} hearings" if len(T) else "🏛️  Fed testimony: could not be downloaded here")
+    R = download_fed_press()
+    print(f"📣 Fed press releases: {len(R):,}" if len(R) else "📣 Fed press releases: could not be downloaded here")
     from .idea_lab import FOMC
     F = download_fed_words(FOMC)
     print(f"🏛️  Fed statements: {len(F):,} meetings" if len(F) else "🏛️  Fed statements: could not be downloaded here")

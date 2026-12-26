@@ -1419,6 +1419,103 @@ def _fed_testimony(df, V):
                          "tst_move": ((c - ref) / a).where(since <= 24, 0.0).fillna(0.0).clip(-15, 15)}, index=t)
 
 
+@idea("harmonic_xabcd", "five-point harmonic patterns (Gartley, bat, butterfly, crab): four swings whose sizes follow set ratios, ending at a point where price is expected to turn: which pattern, which way, how well the ratios fit, how far price is from the turning point")
+def _xabcd(df, V):
+    h, l, c = (df[x].to_numpy(float) for x in ("high", "low", "close"))
+    a = _atr(df).replace(0, np.nan).to_numpy(float)
+    k, n = 3, len(c)
+    hi = (df["high"] == df["high"].rolling(2 * k + 1, center=True).max()).to_numpy()
+    lo = (df["low"] == df["low"].rolling(2 * k + 1, center=True).min()).to_numpy()
+    RULES = {1: ((0.55, 0.68), (1.13, 1.75), (0.70, 0.86)),      # Gartley: B retraces ~0.618 of XA, CD ~1.27-1.62 of BC, D at ~0.786 of XA
+             2: ((0.35, 0.52), (1.50, 2.80), (0.82, 0.94)),      # bat:       B ~0.382-0.5,  D at ~0.886
+             3: ((0.72, 0.84), (1.50, 2.80), (1.20, 1.70)),      # butterfly: B ~0.786,      D beyond X at ~1.27-1.62
+             4: ((0.35, 0.65), (2.20, 3.80), (1.50, 1.75))}      # crab:      B ~0.382-0.618, D beyond X at ~1.618
+    sw: list[list] = []                                      # swings as they are KNOWN at each candle
+    side, kind, fit, dist, age = (np.zeros(n) for _ in range(5))
+    live = None                                              # (side, kind, fit, price of D, candle where it became known)
+    for t in range(n):
+        j = t - k
+        changed = False
+        if j >= k:
+            for kd, flag, px in ((1, hi[j], h[j]), (-1, lo[j], l[j])):
+                if flag:
+                    if sw and sw[-1][1] == kd:
+                        if (px - sw[-1][2]) * kd > 0:
+                            sw[-1] = [j, kd, px]
+                            changed = True
+                    else:
+                        sw.append([j, kd, px])
+                        changed = True
+            if len(sw) > 6:
+                del sw[0]
+        if changed and len(sw) >= 5:
+            (_, _, X), (_, _, A), (_, _, B), (_, _, C), (_, kD, D) = sw[-5:]
+            xa, ab, bc, cd = A - X, B - A, C - B, D - C
+            live = None
+            if xa != 0 and bc != 0 and ab != 0:
+                rb, rc, rd, rbc = abs(ab / xa), abs(cd / bc), abs((D - A) / xa), abs(bc / ab)
+                if 0.35 <= rbc <= 0.92:
+                    for name, ((b0, b1), (c0, c1), (d0, d1)) in RULES.items():
+                        if b0 <= rb <= b1 and c0 <= rc <= c1 and d0 <= rd <= d1:
+                            mid = lambda v, lo_, hi_: 1 - abs(v - (lo_ + hi_) / 2) / ((hi_ - lo_) / 2)
+                            live = (-kD, name, (mid(rb, b0, b1) + mid(rd, d0, d1)) / 2, D, t)     # D is a low → buy (+1)
+                            break
+        if live is not None and a[t] == a[t]:
+            if t - live[4] > 20:
+                live = None
+            else:
+                side[t], kind[t], fit[t] = live[0], live[1] * live[0], live[2]
+                dist[t] = np.clip((c[t] - live[3]) / a[t], -10, 10)
+                age[t] = t - live[4] + 1
+    return pd.DataFrame({"xabcd_side": side, "xabcd_kind": kind, "xabcd_fit": fit, "xabcd_dist": dist, "xabcd_age": age}, index=df.index)
+
+
+@idea("candles_five_bar", "two five-candle patterns: ladder bottom / top (three or four candles one way, the last with a long wick against the move, then a strong candle the other way) and breakaway (a big candle, three small ones that keep drifting the same way, then a big candle back through them)")
+def _five_bar(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    a = _atr(df).replace(0, np.nan)
+    body, way = (c - o).abs(), np.sign(c - o)
+    avg = body.rolling(20).mean().shift(5)
+    w = lambda i: way.shift(i)
+    # ladder: candles −4, −3, −2 the same way, candle −1 the same way with a long wick against it, candle 0 strong the other way closing past candle −1's open
+    wick_against = pd.Series(np.where(w(1) < 0, h.shift(1) - o.shift(1), o.shift(1) - l.shift(1)), index=df.index)
+    ladder = ((w(4) == w(3)) & (w(3) == w(2)) & (w(2) == w(1)) & (w(1) != 0) & (way == -w(1)) & (wick_against > body.shift(1)) & (body > avg)
+              & (((way > 0) & (c > o.shift(1))) | ((way < 0) & (c < o.shift(1))))).astype(float) * way
+    # breakaway: candle −4 big, candles −3 … −1 small and drifting the same way, candle 0 big the other way, closing back inside candle −4's body
+    small = (body.shift(1) < 0.7 * avg) & (body.shift(2) < 0.7 * avg) & (body.shift(3) < 0.7 * avg)
+    drift = ((c.shift(1) - c.shift(4)) * w(4)) > 0
+    back = ((way > 0) & (c > c.shift(4)) & (c < o.shift(4))) | ((way < 0) & (c < c.shift(4)) & (c > o.shift(4)))
+    breakaway = ((body.shift(4) > 1.3 * avg) & (w(4) != 0) & small & drift & (way == -w(4)) & (body > avg) & back).astype(float) * way
+    D = pd.DataFrame({"ladder": ladder, "breakaway": breakaway}, index=df.index).fillna(0.0)
+    D = D.rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    return D.add_prefix("cdl14_")
+
+
+@idea("fed_press", "UNSCHEDULED Fed news: announcements about money and rates that are NOT the routine statement, minutes or forecasts (emergency moves, new programmes): hours since the last one, how many in the last 5 and 30 days")
+def _fed_press(df, V):
+    from . import macro
+    if not macro.PRESS_PATH.exists():
+        return pd.DataFrame(index=df.index)
+    P = pd.read_parquet(macro.PRESS_PATH)
+    P = P[P["money"] > 0]
+    t = df.index
+    dur = (t[1] - t[0]) if len(t) > 1 else pd.Timedelta(hours=1)
+    end = (t + dur).tz_convert("UTC") if t.tz is not None else (t + dur).tz_localize("UTC")
+    when = pd.DatetimeIndex(P["when"]).tz_localize("America/New_York", ambiguous="NaT", nonexistent="NaT").tz_convert("UTC")
+    ok = ~when.isna()
+    hours = lambda x: np.asarray((x - pd.Timestamp("2000-01-01", tz="UTC")).total_seconds() / 3600.0)
+    w, routine = hours(when[ok]), P["routine"].to_numpy(float)[ok]
+    order = np.argsort(w)
+    w, routine = w[order], routine[order]
+    news = w[routine == 0]                                   # only what was not on the calendar
+    e = hours(end)
+    upto = np.searchsorted(news, e, side="right")            # published before this candle closed
+    since = np.where(upto > 0, e - news[np.clip(upto - 1, 0, max(len(news) - 1, 0))], 999.0) if len(news) else np.full(len(e), 999.0)
+    return pd.DataFrame({"fp_ago": np.clip(since, 0, 240), "fp_fresh": (since <= 6).astype(float),
+                         "fp_5days": np.clip(upto - np.searchsorted(news, e - 120, side="right"), 0, 10),
+                         "fp_30days": np.clip(upto - np.searchsorted(news, e - 720, side="right"), 0, 30)}, index=t)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)

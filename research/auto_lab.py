@@ -53,68 +53,90 @@ def running(pid: int) -> bool:
         return False
 
 
+HEADS = {"models": "## Kinds of model", "inputs": "## Inputs (patterns, candle patterns, news, other ideas)",
+         "walk": "## 12-year check (learn up to June, predict July to December, every year)"}
+
+
+def publish(new: dict, push: bool) -> None:
+    """Write the scoreboard with the parts that are ready (the other parts stay as they were) and send it."""
+    old = OUT.read_text() if OUT.exists() else ""
+    have = {}
+    for key, head in HEADS.items():                          # the parts of the scoreboard as it is now
+        if head in old:
+            rest = old.split(head, 1)[1]
+            ends = [rest.index(h) for h in HEADS.values() if h in rest]
+            have[key] = rest[:min(ends)] if ends else rest
+    for key, text in new.items():
+        if text.strip():
+            have[key] = "\n\n```\n" + text.rstrip("\n") + "\n```\n\n"
+    body = "".join(HEADS[k] + have[k] for k in HEADS if k in have)
+    if not body or body in old:
+        say("nothing new on the scoreboard")
+        return
+    OUT.write_text("# Idea lab scoreboard (written by the automatic tester)\n\n"
+                   f"Last update: {dt.datetime.now().astimezone():%Y-%m-%d %H:%M %Z}. ✅ = better in most runs on BOTH 2025 and 2026.\n\n" + body)
+    say(f"scoreboard written to {OUT.relative_to(ROOT)}")
+    if push:
+        sh("git", "add", str(OUT.relative_to(ROOT)))
+        sh("git", "commit", "-q", "-m", "Idea lab: new scoreboard from the automatic tester", "--", str(OUT.relative_to(ROOT)))
+        code, out = sh("git", "push", "-q")
+        if code:                                            # new ideas arrived while testing: take them in, then send again
+            sh("git", "pull", "--rebase", "-q")
+            code, out = sh("git", "push", "-q")
+        say("scoreboard sent" if code == 0 else f"could not send the scoreboard (it is saved here): {out[-300:]}")
+
+
 def one_round(test: bool = True, push: bool = True) -> None:
+    """Every stage sends its part of the scoreboard as soon as it is done, so a long round shows results on the way.
+    Order: the 12-year checks first (gold is the priority and they decide what counts), then models, then inputs."""
     LOGS.mkdir(parents=True, exist_ok=True)
     if LOCK.exists() and LOCK.read_text().strip().isdigit() and running(int(LOCK.read_text())):
         say("a round is still running, so this one is skipped")
         return
     LOCK.write_text(str(os.getpid()))
+    clean = lambda o: "\n".join(l for l in o.splitlines() if "… run" not in l and "inputs ready" not in l)
     try:
         code, out = sh("git", "pull", "--ff-only", "-q")
         say("got the newest ideas" if code == 0 else f"could not get the newest ideas (testing what is here): {out[-300:]}")
-        if test:
-            code, out = sh(sys.executable, "-m", "research.macro")
-            say("downloaded the daily US rates and fear index" if code == 0 else f"could not download the daily US numbers (inputs that need them are skipped): {out[-300:]}")
-            say("1 of 2 · testing every new KIND OF MODEL on all markets (gold first)…")
-            code, out = sh(sys.executable, "-m", "research.model_choice", "--test", "kinds")
-            code2, out2 = sh(sys.executable, "-m", "research.model_choice", "--test", "fair")
-            code3, out3 = sh(sys.executable, "-m", "research.model_choice", "--test", "tf")      # a kind of model per candle size (Rahul, 19 Dec)
-            code, out = code or code2 or code3, out + out2 + out3
-            say("models finished" if code == 0 else f"models stopped with an error:\n{out[-1500:]}")
-            say("2 of 2 · testing every new INPUT (chart patterns, candle patterns, news, other ideas) on all markets (gold first)…")
-            code, out = sh(sys.executable, "-m", "research.idea_lab")
-            say("inputs finished" if code == 0 else f"inputs stopped with an error:\n{out[-1500:]}")
-        _, models = sh(sys.executable, "-m", "research.model_choice", "--test", "kinds") if test else (0, "")
-        if test:
-            models += "\n" + sh(sys.executable, "-m", "research.model_choice", "--test", "fair")[1]
-            models += "\n" + sh(sys.executable, "-m", "research.model_choice", "--test", "tf")[1]
-        walk = ""
-        for name in (WALK if test else []):                  # the 12-year check (learn up to June, predict July to December) for chosen inputs
-            keep = LOGS / f"walk_{name}{WALK_AGAIN.get(name, '')}.txt"
+        if not test:
+            publish({"inputs": sh(sys.executable, "-m", "research.idea_lab", "--board")[1]}, push)
+            return
+        code, out = sh(sys.executable, "-m", "research.macro")
+        say("downloaded the daily US rates and fear index" if code == 0 else f"could not download the daily US numbers (inputs that need them are skipped): {out[-300:]}")
+
+        def walk_text() -> str:
+            files = [LOGS / f"walk_{n}{WALK_AGAIN.get(n, '')}.txt" for n in WALK] + [LOGS / f"walk_model_{i}.txt" for i in range(len(WALK_MODELS))]
+            return "".join(f.read_text() + "\n" for f in files if f.exists())
+
+        say("1 of 3 · the 12-year checks on gold and forex (only those not done yet)…")
+        todo = [(LOGS / f"walk_model_{i}.txt", "--model", n) for i, n in enumerate(WALK_MODELS)] + [(LOGS / f"walk_{n}{WALK_AGAIN.get(n, '')}.txt", "--idea", n) for n in WALK]
+        for keep, flag, name in todo:                        # models first: the gold blend is waiting for this check
             if not keep.exists():
                 say(f"12-year check of {name} on gold and forex…")
-                parts = [sh(sys.executable, "-m", "research.half_years", "--idea", name, "--only", k) for k in ("gold", "forex")]
+                parts = [sh(sys.executable, "-m", "research.half_years", flag, name, "--only", k) for k in ("gold", "forex")]
                 if all(c == 0 for c, _ in parts):
-                    keep.write_text("\n".join("\n".join(l for l in o.splitlines() if "inputs ready" not in l) for _, o in parts))
-            walk += (keep.read_text() + "\n") if keep.exists() else ""
-        for i, name in enumerate(WALK_MODELS if test else []):
-            keep = LOGS / f"walk_model_{i}.txt"
-            if not keep.exists():
-                say(f"12-year check of the model '{name}' on gold and forex…")
-                parts = [sh(sys.executable, "-m", "research.half_years", "--model", name, "--only", k) for k in ("gold", "forex")]
-                if all(c == 0 for c, _ in parts):
-                    keep.write_text("\n".join("\n".join(l for l in o.splitlines() if "inputs ready" not in l) for _, o in parts))
-            walk += (keep.read_text() + "\n") if keep.exists() else ""
-        _, board = sh(sys.executable, "-m", "research.idea_lab", "--board")
-        models = "\n".join(l for l in models.splitlines() if "… run" not in l and "inputs ready" not in l)
-        old = OUT.read_text() if OUT.exists() else ""
-        body = ("## Kinds of model\n\n```\n" + models + "\n```\n\n" if models else "") + "## Inputs (patterns, candle patterns, news, other ideas)\n\n```\n" + board + "\n```\n"
-        if walk:
-            body += "\n## 12-year check (learn up to June, predict July to December, every year)\n\n```\n" + walk + "```\n"
-        if body in old:
-            say("nothing new on the scoreboard")
-            return
-        OUT.write_text("# Idea lab scoreboard (written by the automatic tester)\n\n"
-                       f"Last update: {dt.datetime.now().astimezone():%Y-%m-%d %H:%M %Z}. ✅ = better in most runs on BOTH 2025 and 2026.\n\n" + body)
-        say(f"scoreboard written to {OUT.relative_to(ROOT)}")
-        if push:
-            sh("git", "add", str(OUT.relative_to(ROOT)))
-            sh("git", "commit", "-q", "-m", "Idea lab: new scoreboard from the automatic tester", "--", str(OUT.relative_to(ROOT)))
-            code, out = sh("git", "push", "-q")
-            if code:                                        # new ideas arrived while testing: take them in, then send again
-                sh("git", "pull", "--rebase", "-q")
-                code, out = sh("git", "push", "-q")
-            say("scoreboard sent" if code == 0 else f"could not send the scoreboard (it is saved here): {out[-300:]}")
+                    keep.write_text("\n".join(clean(o) for _, o in parts))
+                    publish({"walk": walk_text()}, push)
+                else:
+                    say(f"the 12-year check of {name} stopped with an error:\n{parts[0][1][-600:]}\n{parts[1][1][-600:]}")
+
+        say("2 of 3 · testing every new KIND OF MODEL on all markets (gold first)…")
+        models, bad = "", 0
+        for t in ("kinds", "fair", "tf"):                    # tf: a kind of model per candle size (Rahul, 19 Dec)
+            code, out = sh(sys.executable, "-m", "research.model_choice", "--test", t)
+            bad = bad or code
+            if code:
+                say(f"model test '{t}' stopped with an error:\n{out[-1500:]}")
+            else:
+                models += clean(out) + "\n"
+                publish({"models": models, "walk": walk_text()}, push)
+        say("models finished" if not bad else "models finished with errors")
+
+        say("3 of 3 · testing every new INPUT (chart patterns, candle patterns, news, other ideas) on all markets (gold first)…")
+        for only in ("gold", "forex", "crypto"):
+            code, out = sh(sys.executable, "-m", "research.idea_lab", "--only", only)
+            say(f"inputs on {only} finished" if code == 0 else f"inputs on {only} stopped with an error:\n{out[-1500:]}")
+            publish({"inputs": sh(sys.executable, "-m", "research.idea_lab", "--board")[1], "walk": walk_text()}, push)
     finally:
         LOCK.unlink(missing_ok=True)
 

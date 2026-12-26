@@ -24,6 +24,7 @@ import json
 
 import numpy as np
 import pandas as pd
+from sklearn.naive_bayes import GaussianNB
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.ensemble import StackingClassifier, VotingClassifier, BaggingClassifier, ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
@@ -155,9 +156,14 @@ KINDS["totally random trees"] = lambda: make_pipeline(SimpleImputer(strategy="me
 # day 20: made for GOLD. On gold's fair test extra trees were the best kind on 2025 and additive boosting the best on 2026.
 # This blend averages just those two (the three-way blend of day 16 also had the model now in it).
 KINDS["extra trees + additive blend"] = lambda: VotingClassifier([("et", KINDS["careful extra trees"]()), ("add", KINDS["additive boosting (no interactions)"]())], voting="soft")
+# day 21: NAIVE BAYES (Hand and Yu 2001, "Idiot's Bayes: not so stupid after all"). Every input gives its own small vote
+# for up or down and the votes are simply added; inputs are never combined. The simplest model there is: if most of what
+# the bigger models find is noise, this cannot find it. Inputs are first reshaped to a bell curve, as the method assumes.
+KINDS["naive Bayes (every input votes alone)"] = lambda: make_pipeline(SimpleImputer(strategy="median"), QuantileTransformer(n_quantiles=200, output_distribution="normal", subsample=100000, random_state=0),
+                                                                      GaussianNB())
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend", "stacking (three models, learned weights)", "three-way blend (extra trees, boosting, additive)", "boosting on random halves of the inputs", "shrinkage discriminant (LDA)", "totally random trees", "extra trees + additive blend"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend", "stacking (three models, learned weights)", "three-way blend (extra trees, boosting, additive)", "boosting on random halves of the inputs", "shrinkage discriminant (LDA)", "totally random trees", "extra trees + additive blend", "naive Bayes (every input votes alone)"]
 TF_KINDS = [n for n in FAIR if not n.startswith("stacking")]      # stacking is about ten times slower: left out of the per-candle-size test
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
