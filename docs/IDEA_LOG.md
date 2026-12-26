@@ -25,9 +25,54 @@ week_month_levels, candles_wide_range, fed_minutes,
 heikin_ashi, candles_marubozu, us_holidays,
 trailing_stops, candles_neck_lines, fed_speakers,
 pitchfork, candles_matching, fed_testimony,
+harmonic_xabcd, candles_five_bar, fed_press,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
-similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive), boosting on random halves of the inputs, shrinkage discriminant (LDA), totally random trees, extra trees + additive blend.
+similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive), boosting on random halves of the inputs, shrinkage discriminant (LDA), totally random trees, extra trees + additive blend, naive Bayes (every input votes alone).
+
+## Day 21 · 2026-12-26 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard
+- Still no new scoreboard (last: 2026-12-20 21:12 PST). The tester was restarted on 25 Dec, but it only published when a
+  whole round was finished, and the round has six days to catch up on. Changed today in `research/auto_lab.py`: it now
+  publishes after EVERY stage, and runs the 12-year checks first (the gold blend is waiting for that). This takes effect
+  from the Mac's next round.
+
+### 1 · Models
+- `naive Bayes (every input votes alone)`: Gaussian naive Bayes on inputs reshaped to a bell curve (Hand and Yu 2001,
+  "Idiot's Bayes: not so stupid after all"). The simplest model there is.
+
+### 2 · Chart patterns
+- `harmonic_xabcd`: five-point harmonic patterns: Gartley, bat, butterfly, crab (Gartley 1935, Profits in the Stock
+  Market; Carney, Harmonic Trading): which pattern, which way, how well the ratios fit, distance from the turning point.
+  Swings are used only once they are known; a pattern stays alive 20 candles. No-future check: 0 of 28 changed.
+
+### 3 · Candle patterns
+- `candles_five_bar`: ladder bottom / top and breakaway (Bulkowski, Encyclopedia of Candlestick Charts; Morris,
+  Candlestick Charting Explained). No-future check: 0 of 28.
+
+### 4 · News
+- `fed_press`: UNSCHEDULED Fed news. Every Fed press release with date and time (federalreserve.gov, free, no key): 4,654
+  from 2006 to 2026; download added to `research/macro.py` (`fed_press.parquet`). Used: the 613 about money and rates
+  that are NOT the routine statement, minutes, forecasts or calendar: hours since the last, count in 5 and 30 days.
+  Weakness: there were only 1 to 4 a year since 2023 (142 in 2008, 43 in 2020), so on 2025 and 2026 it is nearly empty.
+  No-future check: 0 of 28.
+
+### Day 20's last check (crypto, cloud)
+- `extra trees + additive blend`, per candle size: the run was cut off when the cloud machine went to sleep; redone today, result below.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+- `naive Bayes (every input votes alone)` ❌: when ≥ 55% sure 49.1% / 48.4% against 53.9% / 53.9% (0 of 4, 0 of 4). Fair test
+  (most-sure 10%): 50.6% / 47.9% against 53.0% / 52.7% (0 of 4, 0 of 4). Per candle size: 1h 52.2% / 50.9% (1 of 4, 0 of 4);
+  3h 49.8% / 50.3% (0 of 4, 0 of 4). Too simple: the inputs do need to be combined.
+- `harmonic_xabcd` ➖ −0.38 / −0.17.
+- `candles_five_bar` ➖ −0.23 / +0.19.
+- `fed_press` ➖ −0.20 / +0.59.
+- Day 20's `extra trees + additive blend`, per candle size (fair-scored, a model for each candle size): 1h 52.9% / 52.1%
+  against 52.5% / 51.7% (3 of 4, 3 of 4) ✅ small; 3h 54.8% / 54.8% against 54.2% / 53.1% (4 of 4, 4 of 4) ✅. With one
+  model for both candle sizes its fair test was ➖ (day 20). It is the fourth tree blend that does a little better per
+  candle size on crypto in the cloud sample; Rahul's decision of 20 Dec stands: crypto stays as it is.
+- Gold and forex: waiting for the Mac.
 
 ## Day 20 · 2026-12-25 · models, chart patterns, candle patterns, news
 
