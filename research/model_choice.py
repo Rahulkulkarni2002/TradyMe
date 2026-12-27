@@ -161,9 +161,13 @@ KINDS["extra trees + additive blend"] = lambda: VotingClassifier([("et", KINDS["
 # the bigger models find is noise, this cannot find it. Inputs are first reshaped to a bell curve, as the method assumes.
 KINDS["naive Bayes (every input votes alone)"] = lambda: make_pipeline(SimpleImputer(strategy="median"), QuantileTransformer(n_quantiles=200, output_distribution="normal", subsample=100000, random_state=0),
                                                                       GaussianNB())
+# day 22: three DIFFERENT families averaged: trees (careful extra trees), additive curves (additive boosting) and one straight
+# border (shrinkage discriminant). Blends of different families are what passed on gold; this one adds the family not yet in.
+KINDS["three families blend (trees, additive, straight line)"] = lambda: VotingClassifier([("et", KINDS["careful extra trees"]()), ("add", KINDS["additive boosting (no interactions)"]()),
+    ("lda", KINDS["shrinkage discriminant (LDA)"]())], voting="soft")
 # TEST C, the fair one. "Right when ≥ 55% sure" flatters a shy model: it is sure less often, so its sure calls are a
 # pickier set. Here every model is scored on the SAME NUMBER of calls: its own most-sure 10% and most-sure 25%.
-FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend", "stacking (three models, learned weights)", "three-way blend (extra trees, boosting, additive)", "boosting on random halves of the inputs", "shrinkage discriminant (LDA)", "totally random trees", "extra trees + additive blend", "naive Bayes (every input votes alone)"]
+FAIR = [NOW, "random forest", "extra trees", "careful gradient boosting", "forest + careful boosting blend", "careful extra trees", "second opinion (two models)", "calibrated gradient boosting", "similar past moments (nearest neighbours)", "additive boosting (no interactions)", "curved border (kernel machine)", "smooth additive curves (GAM)", "extra trees + boosting blend", "stacking (three models, learned weights)", "three-way blend (extra trees, boosting, additive)", "boosting on random halves of the inputs", "shrinkage discriminant (LDA)", "totally random trees", "extra trees + additive blend", "naive Bayes (every input votes alone)", "three families blend (trees, additive, straight line)"]
 TF_KINDS = [n for n in FAIR if not n.startswith("stacking")]      # stacking is about ten times slower: left out of the per-candle-size test
 SHARES = (0.10, 0.25)
 SHARED = "one per kind of market (now)"
@@ -255,28 +259,28 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
             fa = lambda n, r, e, i: (lambda v: v[2 * i] / v[2 * i + 1] * 100)(done[f"tf|{n}|{r}|{e}"])
             for tf in tfs:
                 print(f"\n🧠 D · A MODEL PER CANDLE SIZE · {kind.upper()} · {', '.join(codes)} · {tf} candles only · every model learns and is scored on {tf} alone · {runs} runs")
-                print(f"   {'':<52}{'most-sure 10% · 2025':<24}{'most-sure 10% · 2026':<24}{'most-sure 25% · 2025':<24}{'most-sure 25% · 2026':<24}better than now at 10% (runs)")
+                print(f"   {'':<56}{'most-sure 10% · 2025':<24}{'most-sure 10% · 2026':<24}{'most-sure 25% · 2025':<24}{'most-sure 25% · 2026':<24}better than now at 10% (runs)")
                 for n in TF_KINDS:
                     m = f"{n}@{tf}"
                     cells = "".join((lambda g: f"{g.mean():.1f}%  ({g.min():.1f} – {g.max():.1f})")(np.array([fa(m, r, e, i) for r in range(runs)])).ljust(24)
                                     for i in range(len(SHARES)) for e in EXAMS)
                     wins = [int(sum(fa(m, r, e, 0) > fa(f"{NOW}@{tf}", r, e, 0) for r in range(runs))) for e in EXAMS]
-                    print(f"   {n:<52}{cells}" + ("—" if n == NOW else f"2025: {wins[0]} of {runs} · 2026: {wins[1]} of {runs}"))
+                    print(f"   {n:<56}{cells}" + ("—" if n == NOW else f"2025: {wins[0]} of {runs} · 2026: {wins[1]} of {runs}"))
             continue
         if t == "fair":
             print(f"\n🧠 C · THE FAIR COMPARISON · {kind.upper()} · {', '.join(codes)} · {', '.join(tfs)} · every model scored on the SAME number of calls · {runs} runs")
-            print(f"   {'':<52}{'most-sure 10% · 2025':<24}{'most-sure 10% · 2026':<24}{'most-sure 25% · 2025':<24}{'most-sure 25% · 2026':<24}better than now at 10% (runs)")
+            print(f"   {'':<56}{'most-sure 10% · 2025':<24}{'most-sure 10% · 2026':<24}{'most-sure 25% · 2025':<24}{'most-sure 25% · 2026':<24}better than now at 10% (runs)")
             fa = lambda n, r, e, i: (lambda v: v[2 * i] / v[2 * i + 1] * 100)(done[f"fair|{n}|{r}|{e}"])
             for n in names:
                 cells = "".join((lambda g: f"{g.mean():.1f}%  ({g.min():.1f} – {g.max():.1f})")(np.array([fa(n, r, e, i) for r in range(runs)])).ljust(24)
                                 for i in range(len(SHARES)) for e in EXAMS)
                 wins = [int(sum(fa(n, r, e, 0) > fa(NOW, r, e, 0) for r in range(runs))) for e in EXAMS]
-                print(f"   {n:<52}{cells}" + ("—" if n == NOW else f"2025: {wins[0]} of {runs} · 2026: {wins[1]} of {runs}"))
+                print(f"   {n:<56}{cells}" + ("—" if n == NOW else f"2025: {wins[0]} of {runs} · 2026: {wins[1]} of {runs}"))
             continue
         base = NOW if t == "kinds" else SHARED
         title = "A · WHICH KIND OF MODEL" if t == "kinds" else "B · HOW MUCH IS SHARED"
         print(f"\n🧠 {title} · {kind.upper()} · {', '.join(codes)} · {', '.join(tfs)} · right when ≥ 55% sure · {runs} runs")
-        print(f"   {'':<52}{'2025':<26}{'2026':<26}{'better than now (runs)':<34}confident calls in 2026")
+        print(f"   {'':<56}{'2025':<26}{'2026':<26}{'better than now (runs)':<34}confident calls in 2026")
         acc = lambda n, r, e: (lambda v: v[0] / v[1] * 100 if v[1] else 50.0)(done[f"{t}|{n}|{r}|{e}"])
         for n in names:
             cells, wins = "", []
@@ -286,7 +290,7 @@ def run(codes: list[str], kind: str, group: str, which: str, runs: int, rows: in
                 wins.append(int(sum(acc(n, r, e) > acc(base, r, e) for r in range(runs))))
             n26 = int(np.mean([done[f"{t}|{n}|{r}|2026"][1] for r in range(runs)]))
             w = "—" if n == base else f"2025: {wins[0]} of {runs} · 2026: {wins[1]} of {runs}"
-            print(f"   {n:<52}{cells}{w:<34}{n26:,}")
+            print(f"   {n:<56}{cells}{w:<34}{n26:,}")
     print("\n   average (lowest – highest). A change is only real if it is better in most runs on BOTH years.", flush=True)
 
 

@@ -1516,6 +1516,65 @@ def _fed_press(df, V):
                          "fp_30days": np.clip(upto - np.searchsorted(news, e - 720, side="right"), 0, 30)}, index=t)
 
 
+@idea("fair_value_gap", "fair value gap (imbalance): three candles where the first and the third do not overlap, so price ran through a zone without trading back: the nearest unfilled gap above and below, how far away, how many are open, and price coming back into one")
+def _fvg(df, V):
+    h, l, c = (df[x].to_numpy(float) for x in ("high", "low", "close"))
+    a = _atr(df).replace(0, np.nan).to_numpy(float)
+    n = len(c)
+    ups: list[list] = []                                     # open gaps left by a rise: [bottom, top, candle]; price falling back fills them
+    dns: list[list] = []
+    up_d, dn_d, n_up, n_dn, inside, fresh = (np.zeros(n) for _ in range(6))
+    for t in range(n):
+        if t >= 2 and a[t] == a[t]:
+            if l[t] > h[t - 2] and (l[t] - h[t - 2]) > 0.2 * a[t]:
+                ups.append([h[t - 2], l[t], t]); fresh[t] = 1.0
+            elif h[t] < l[t - 2] and (l[t - 2] - h[t]) > 0.2 * a[t]:
+                dns.append([h[t], l[t - 2], t]); fresh[t] = -1.0
+        ups = [g for g in ups if not (g[2] < t and l[t] <= g[0]) and t - g[2] <= 300][-20:]      # filled once price trades through the whole zone
+        dns = [g for g in dns if not (g[2] < t and h[t] >= g[1]) and t - g[2] <= 300][-20:]
+        n_up[t], n_dn[t] = len(ups), len(dns)
+        if a[t] == a[t]:
+            below = [g for g in ups if g[2] < t]
+            above = [g for g in dns if g[2] < t]
+            if below:
+                g = max(below, key=lambda g: g[1])           # the nearest rise-gap under price
+                up_d[t] = np.clip((c[t] - g[1]) / a[t], -5, 20)
+                if l[t] <= g[1]:
+                    inside[t] = 1.0                          # price dipped back into it: a buy zone
+            if above:
+                g = min(above, key=lambda g: g[0])
+                dn_d[t] = np.clip((g[0] - c[t]) / a[t], -5, 20)
+                if h[t] >= g[0]:
+                    inside[t] = -1.0 if inside[t] == 0 else 0.0
+    return pd.DataFrame({"fvg_below": up_d, "fvg_above": dn_d, "fvg_n_below": n_up, "fvg_n_above": n_dn, "fvg_inside": inside, "fvg_new": fresh,
+                         "fvg_balance": n_up - n_dn}, index=df.index)
+
+
+@idea("candles_three_rare", "three rarer three-candle patterns: deliberation (two long candles, then a small one: the run is hesitating), two crows (a long up candle, a down candle above it, then a bigger down candle falling back into the first) and unique three river bottom (a long down candle, a hammer making a new low inside it, then a small up candle)")
+def _three_rare(df, V):
+    o, h, l, c = (df[x] for x in ("open", "high", "low", "close"))
+    a = _atr(df).replace(0, np.nan)
+    body, way = (c - o).abs(), np.sign(c - o)
+    avg = body.rolling(20).mean().shift(3)
+    w1, w2, b1, b2 = way.shift(1), way.shift(2), body.shift(1), body.shift(2)
+    long2 = (b2 > 1.2 * avg) & (b1 > 1.2 * avg) & (w1 == w2) & (w1 != 0)
+    delib = (long2 & (body < 0.4 * avg) & (((w1 > 0) & (c >= c.shift(1) - 0.1 * a)) | ((w1 < 0) & (c <= c.shift(1) + 0.1 * a)))).astype(float) * -w1     # after two long up candles: bearish (−1)
+    crows = ((w2 > 0) & (b2 > 1.2 * avg) & (w1 < 0) & (c.shift(1) >= c.shift(2) - 0.15 * a) & (way < 0) & (body > b1) & (c < c.shift(2)) & (c > o.shift(2))).astype(float) * -1.0
+    mirror = ((w2 < 0) & (b2 > 1.2 * avg) & (w1 > 0) & (c.shift(1) <= c.shift(2) + 0.15 * a) & (way > 0) & (body > b1) & (c > c.shift(2)) & (c < o.shift(2))).astype(float)
+    low_wick1 = np.minimum(o.shift(1), c.shift(1)) - l.shift(1)
+    river = ((w2 < 0) & (b2 > 1.2 * avg) & (l.shift(1) < l.shift(2)) & (low_wick1 > 2 * b1) & (np.minimum(o.shift(1), c.shift(1)) >= c.shift(2) - 0.1 * a)
+             & (way > 0) & (body < 0.6 * avg) & (c < c.shift(1) + 0.3 * a)).astype(float)
+    D = pd.DataFrame({"deliberation": delib, "two_crows": crows + mirror, "three_river": river}, index=df.index).fillna(0.0)
+    D = D.rolling(3, min_periods=1).apply(lambda x: x[np.abs(x).argmax()], raw=True)
+    return D.add_prefix("cdl15_")
+
+
+@idea("wiki_world", "world trouble: how many people read the Wikipedia pages on war, sanctions, tariffs, bank runs, financial crisis, US debt, nuclear war and safe havens (two days ago against the usual level): gold is bought in a crisis")
+def _wiki_world(df, V):
+    from . import macro
+    return macro.wiki_inputs(df.index, macro.WIKI_WORLD_PATH)
+
+
 @idea("crypto_winners_5", "the five that helped on crypto, all together: bollinger, yesterday levels, breakout, candle streak, candle shape")
 def _winners5(df, V):
     return pd.concat([f(df, V) for f in (_boll, _yesterday, _breakout, _streak, _shape)], axis=1)

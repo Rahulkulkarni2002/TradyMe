@@ -121,7 +121,13 @@ WIKI_PATH = store.NEWS / "wiki_views.parquet"
 WIKI_URL = "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/{a}/daily/20150701/{end}"
 
 
-def download_wiki() -> pd.DataFrame:
+# Day 22 · WORLD TROUBLE: the same count for pages about war, sanctions, tariffs, bank runs and debt (gold is bought in a crisis).
+WIKI_WORLD = {"war": "War", "sanctions": "International_sanctions", "tariff": "Tariff", "bankrun": "Bank_run", "crisis": "Financial_crisis",
+              "debt": "National_debt_of_the_United_States", "nuclear": "Nuclear_warfare", "safehaven": "Safe_haven"}
+WIKI_WORLD_PATH = store.NEWS / "wiki_world.parquet"
+
+
+def download_wiki(WIKI: dict = WIKI, WIKI_PATH=WIKI_PATH) -> pd.DataFrame:
     import time
 
     import requests
@@ -151,7 +157,7 @@ def download_wiki() -> pd.DataFrame:
     return D
 
 
-def wiki_inputs(index: pd.DatetimeIndex) -> pd.DataFrame:
+def wiki_inputs(index: pd.DatetimeIndex, WIKI_PATH=WIKI_PATH) -> pd.DataFrame:
     if not WIKI_PATH.exists():
         return pd.DataFrame(index=index)
     # one extra day of delay: the count for day D is published during day D + 1, so it is used from day D + 2
@@ -423,6 +429,8 @@ if __name__ == "__main__":
     print(f"🏛️  Fed testimony: {len(T):,} hearings" if len(T) else "🏛️  Fed testimony: could not be downloaded here")
     R = download_fed_press()
     print(f"📣 Fed press releases: {len(R):,}" if len(R) else "📣 Fed press releases: could not be downloaded here")
+    W2 = download_wiki(WIKI_WORLD, WIKI_WORLD_PATH)
+    print(f"🌍 Wikipedia world-trouble pages: {W2.shape[1]} pages, {len(W2):,} days" if len(W2) else "🌍 Wikipedia world-trouble pages: could not be downloaded here")
     from .idea_lab import FOMC
     F = download_fed_words(FOMC)
     print(f"🏛️  Fed statements: {len(F):,} meetings" if len(F) else "🏛️  Fed statements: could not be downloaded here")
