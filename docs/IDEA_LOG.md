@@ -26,9 +26,69 @@ heikin_ashi, candles_marubozu, us_holidays,
 trailing_stops, candles_neck_lines, fed_speakers,
 pitchfork, candles_matching, fed_testimony,
 harmonic_xabcd, candles_five_bar, fed_press,
+fair_value_gap, candles_three_rare, wiki_world,
 and every input of the old model (see round 1). Models tried: logistic regression, random forest, extra trees, neural network,
 careful gradient boosting, 5 gradient boostings averaged, forest + careful boosting blend, careful extra trees, second opinion (two models), calibrated gradient boosting,
-similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive), boosting on random halves of the inputs, shrinkage discriminant (LDA), totally random trees, extra trees + additive blend, naive Bayes (every input votes alone).
+similar past moments (nearest neighbours), additive boosting (no interactions), curved border (kernel machine), smooth additive curves (GAM), extra trees + boosting blend, stacking (three models, learned weights), three-way blend (extra trees, boosting, additive), boosting on random halves of the inputs, shrinkage discriminant (LDA), totally random trees, extra trees + additive blend, naive Bayes (every input votes alone), three families blend (trees, additive, straight line).
+
+## Day 22 · 2026-12-27 · models, chart patterns, candle patterns, news
+
+### Mac scoreboard (2026-12-27 13:02 PST): the tester is back; days 15 to 19 on all markets
+GOLD, models:
+- 12-YEAR CHECK of `extra trees + boosting blend` (learn to June, predict July to December, 2015 to 2026): right 52.1% of
+  23,251 sure calls against 51.2% of 36,558 for the model now; above 50% in 10 of 12 years against 8 of 12; better than
+  the model now in 9 of 12 years (worse in 2021, 2024, 2026). It makes about a third fewer sure calls. ✅ a real, small gain.
+- Fair test (most-sure 10%), now 54.3% / 53.0%. Three blends pass on both years, all 4 of 4 and 4 of 4:
+  `extra trees + additive blend` 56.2% / 55.5% (best), `three-way blend` 56.3% / 54.5%, `extra trees + boosting blend`
+  55.7% / 54.1%. The 12-year check of the first two is queued (`WALK_MODELS`).
+- Not better: `stacking` 53.4% / 52.8% (1 of 4, 2 of 4); `boosting on random halves` 52.9% / 52.1% (0, 0);
+  `shrinkage discriminant` 53.9% / 53.3% (2, 2); `totally random trees` 54.5% / 53.7% (2, 3); `naive Bayes` 51.7% / 49.8% ❌.
+GOLD, inputs (points on 2025 / 2026): nothing helps.
+- `gold_cousins` ❌ −4.28 / −5.68, and its 12-year check with FULL history: 50.8% against 51.2%, above 50% in 7 of 12 years
+  against 8: no help. Closed. `week_open` ❌ −1.00 / −2.17; `heikin_ashi` ❌ −1.26 / −1.57.
+- ➖: `three_line_break` +1.02 / +0.37; `candles_neck_lines` +1.70 / −0.43; `trailing_stops` 0.00 / +1.16; `us_holidays`
+  +0.11 / +0.15; `gold_clock` +1.40 / −1.34; `candles_wide_range` +0.23 / −0.91; `fed_speakers` −0.52 / −0.21; `fed_minutes`
+  +0.03 / −0.94; `fed_words` −0.54 / −0.52; `week_month_levels` −0.57 / −0.67; `candles_tower` −0.26 / −1.10;
+  `candles_marubozu` −0.54 / −1.20; `darvas_box` −1.17 / −1.06; `fed_expected` +0.70 / −4.45.
+FOREX: 12-year check of `extra trees + boosting blend`: 49.9% against 49.8%, above 50% in 6 of 12 years against 7: no help.
+- Fair test, now 51.0% / 51.1%: nothing passes both years. Most new models are better on 2026 only (`extra trees +
+  additive blend` 50.0% / 53.4%, 0 of 4 and 4 of 4); `boosting on random halves` 51.6% / 52.3% (3 of 4, 3 of 4) is the
+  only one ahead on both, by about 1 point around a coin flip.
+- Inputs: all ➖. Nearest: `gold_clock` +0.40 / +2.54 (4 of 6, 6 of 6); `week_open` +0.79 / +0.67 (4 of 6, 4 of 6).
+CRYPTO (Mac sample): fair test, now 53.1% / 51.0%: `three-way blend` 53.7% / 51.4% (4 of 4, 4 of 4) ✅ small; `extra trees +
+  additive blend` 53.6% / 51.4% (3 of 4, 4 of 4) ✅ small; `extra trees + boosting blend` 53.8% / 51.4% (4 of 4, 3 of 4).
+- Inputs: `heikin_ashi` ✅ on the Mac (+0.45 / +1.00, 5 of 6 and 5 of 6) but ➖ in the cloud (+0.42 / −1.37): mixed. `us_holidays`
+  ❌, `fed_expected` ❌, `fed_words` ❌; the rest ➖.
+- Days 20 and 21 inputs and the per-candle-size model tables are not on the board yet.
+
+### 1 · Models
+- `three families blend (trees, additive, straight line)`: careful extra trees + additive boosting + shrinkage discriminant,
+  averaged (model averaging across different families: Breiman 1996; Dietterich 2000, "Ensemble methods in machine learning").
+
+### 2 · Chart patterns
+- `fair_value_gap`: fair value gap / imbalance (ICT "smart money" method; the same idea as single prints in Market
+  Profile, Steidlmayer): three candles where the first and third do not overlap; nearest unfilled gap above and below,
+  how many are open, price coming back into one. No-future check: 0 of 28 changed.
+
+### 3 · Candle patterns
+- `candles_three_rare`: deliberation, two crows (and its mirror), unique three river bottom (Nison; Bulkowski,
+  Encyclopedia of Candlestick Charts). No-future check: 0 of 28.
+
+### 4 · News
+- `wiki_world`: world trouble. Daily readers of the Wikipedia pages on war, sanctions, tariffs, bank runs, US debt and
+  safe havens (wikimedia.org, free, no key; same method and two-day delay as `wiki_attention`). Two more pages (financial
+  crisis, nuclear war) were refused by the rate limit here; the Mac may get them. Download added to `research/macro.py`
+  (`wiki_world.parquet`). No-future check: 0 of 28.
+
+### Crypto results (cloud, 1h and 3h), points on 2025 / 2026
+- `three families blend (trees, additive, straight line)`: NOT tested. Rahul stopped the daily agent on 27 Dec while the model
+  test was running; only the tiny trial ran. If the agent is started again, this is the first thing to test.
+- `fair_value_gap` ❌ −0.91 / −1.66 (stopped after 3 runs).
+- `candles_three_rare` ❌ −0.59 / −1.05 (stopped after 3 runs).
+- `wiki_world` ❌ −2.93 / −3.78 (stopped after 3 runs).
+- THE DAILY AGENT IS OFF from today (Rahul's decision). Open for him: whether gold's app model should become the
+  `extra trees + boosting blend`, which passed the 12-year check.
+- Gold and forex: waiting for the Mac.
 
 ## Day 21 · 2026-12-26 · models, chart patterns, candle patterns, news
 
