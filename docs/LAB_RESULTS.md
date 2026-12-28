@@ -1,6 +1,6 @@
 # Idea lab scoreboard (written by the automatic tester)
 
-Last update: 2026-12-27 17:09 PST. ✅ = better in most runs on BOTH 2025 and 2026.
+Last update: 2026-12-27 17:53 PST. ✅ = better in most runs on BOTH 2025 and 2026.
 
 ## Kinds of model
 
@@ -408,6 +408,7 @@ Last update: 2026-12-27 17:09 PST. ✅ = better in most runs on BOTH 2025 and 20
    three_line_break            ➖ no real difference    +1.02   4 of 6                +0.37   3 of 6                
    candles_neck_lines          ➖ no real difference    +1.70   5 of 6                -0.43   2 of 6                
    trailing_stops              ➖ no real difference    -0.00   2 of 6                +1.16   5 of 6                
+   candles_three_rare          ➖ no real difference    +0.48   4 of 6                +0.61   5 of 6                
    three_drives                ➖ no real difference    +0.44   4 of 6                +0.57   4 of 6                
    wick_pressure               ➖ no real difference    +0.71   4 of 6                +0.24   4 of 6                
    candle_shape                ➖ no real difference    +0.96   5 of 6                -0.19   3 of 6                
@@ -417,11 +418,14 @@ Last update: 2026-12-27 17:09 PST. ✅ = better in most runs on BOTH 2025 and 20
    session_moves               ➖ no real difference    +0.89   5 of 6                -0.28   2 of 6                
    abcd_harmonic               ➖ no real difference    +1.02   5 of 6                -0.43   2 of 6                
    pivot_points                ➖ no real difference    +0.67   5 of 6                -0.33   2 of 6                
+   harmonic_xabcd              ➖ no real difference    -0.16   3 of 6                +0.47   5 of 6                
    us_holidays                 ➖ no real difference    +0.11   3 of 6                +0.15   3 of 6                
    candles_with_volume         ➖ no real difference    +1.59   6 of 6                -1.36   0 of 6                
    fed_decision                ➖ no real difference    +1.14   4 of 6                -0.95   2 of 6                
    ichimoku                    ➖ no real difference    +0.24   4 of 6                -0.10   3 of 6                
    gold_clock                  ➖ no real difference    +1.40   4 of 6                -1.34   2 of 6                
+   fed_testimony               ➖ no real difference    +0.53   4 of 6                -0.48   2 of 6                
+   candles_five_bar            ➖ no real difference    +0.50   4 of 6                -0.47   2 of 6                
    trend_or_chop               ➖ no real difference    +0.76   5 of 6                -0.75   2 of 6                
    divergence                  ➖ no real difference    +1.27   6 of 6                -1.52   1 of 6                
    candles_trap_2              ➖ no real difference    -0.29   3 of 6                +0.02   4 of 6                
@@ -429,8 +433,10 @@ Last update: 2026-12-27 17:09 PST. ✅ = better in most runs on BOTH 2025 and 20
    narrow_range                ➖ no real difference    +1.59   5 of 6                -1.98   0 of 6                
    news_times                  ➖ no real difference    -0.17   4 of 6                -0.22   2 of 6                
    market_structure            ➖ no real difference    -0.07   2 of 6                -0.38   3 of 6                
+   candles_matching            ➖ no real difference    +0.51   5 of 6                -1.06   1 of 6                
    candles_wide_range          ➖ no real difference    +0.23   3 of 6                -0.91   2 of 6                
    fed_speakers                ➖ no real difference    -0.52   2 of 6                -0.21   2 of 6                
+   pitchfork                   ➖ no real difference    +0.80   5 of 6                -1.55   0 of 6                
    fed_minutes                 ➖ no real difference    +0.03   2 of 6                -0.94   1 of 6                
    renko_bricks                ➖ no real difference    +0.39   4 of 6                -1.33   1 of 6                
    fed_words                   ➖ no real difference    -0.54   2 of 6                -0.52   3 of 6                
@@ -455,6 +461,7 @@ Last update: 2026-12-27 17:09 PST. ✅ = better in most runs on BOTH 2025 and 20
    breakout_20                 ➖ no real difference    -2.19   1 of 6                -0.18   3 of 6                
    order_block                 ➖ no real difference    -2.00   1 of 6                -0.73   4 of 6                
    heikin_ashi                 ❌ worse                 -1.26   1 of 6                -1.57   1 of 6                
+   fed_press                   ❌ worse                 -1.87   0 of 3                -1.00   0 of 3                
    price_gap                   ❌ worse                 -1.11   1 of 6                -1.93   0 of 6                
    week_open                   ❌ worse                 -1.00   0 of 3                -2.17   0 of 3                
    macd                        ➖ no real difference    -0.02   3 of 6                -3.45   0 of 6                
@@ -464,6 +471,7 @@ Last update: 2026-12-27 17:09 PST. ✅ = better in most runs on BOTH 2025 and 20
    yesterday_levels            ❌ worse                 -1.37   0 of 3                -2.64   0 of 3                
    candle_streak               ❌ worse                 -2.57   0 of 3                -1.55   0 of 3                
    vwap_distance               ❌ worse                 -1.54   0 of 3                -3.24   0 of 3                
+   fair_value_gap              ❌ worse                 -1.44   0 of 3                -3.38   0 of 3                
    candles_bigger              ❌ worse                 -2.36   0 of 3                -2.89   0 of 3                
    regression_channel          ❌ worse                 -2.54   0 of 3                -2.78   0 of 3                
    fed_surprise                ❌ worse                 -3.42   0 of 3                -2.66   0 of 3                
