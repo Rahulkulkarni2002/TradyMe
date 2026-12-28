@@ -1,6 +1,6 @@
 # Idea lab scoreboard (written by the automatic tester)
 
-Last update: 2026-12-27 23:14 PST. ✅ = better in most runs on BOTH 2025 and 2026.
+Last update: 2026-12-28 10:17 PST. ✅ = better in most runs on BOTH 2025 and 2026.
 
 ## Kinds of model
 
@@ -346,6 +346,7 @@ Last update: 2026-12-27 23:14 PST. ✅ = better in most runs on BOTH 2025 and 20
    abcd_harmonic               ➖ no real difference    +0.01   3 of 6                +1.55   5 of 6                
    volume_profile              ➖ no real difference    +0.35   3 of 6                +1.19   5 of 6                
    candles_bigger              ➖ no real difference    -0.18   3 of 6                +1.70   5 of 6                
+   fair_value_gap              ✅ HELPS                 +0.48   5 of 6                +1.03   5 of 6                
    crypto_winners_5            ➖ no real difference    +0.42   8 of 12               +1.08   10 of 12              
    heikin_ashi                 ✅ HELPS                 +0.45   5 of 6                +1.00   5 of 6                
    three_drives                ➖ no real difference    +0.94   6 of 6                +0.49   4 of 6                
@@ -357,6 +358,8 @@ Last update: 2026-12-27 23:14 PST. ✅ = better in most runs on BOTH 2025 and 20
    candles_wide_range          ➖ no real difference    +0.11   3 of 6                +0.96   5 of 6                
    candles_three_bar_4         ➖ no real difference    +0.61   6 of 6                +0.47   4 of 6                
    price_gap                   ➖ no real difference    +0.20   3 of 6                +0.79   6 of 6                
+   fed_press                   ➖ no real difference    -0.91   0 of 6                +1.88   5 of 6                
+   candles_five_bar            ➖ no real difference    +0.17   4 of 6                +0.73   5 of 6                
    fib_pullback                ➖ no real difference    +0.40   5 of 6                +0.43   4 of 6                
    news_tone                   ➖ no real difference    -1.80   1 of 6                +2.62   5 of 6                
    v_reversal                  ➖ no real difference    +0.28   4 of 6                +0.47   5 of 6                
@@ -365,18 +368,22 @@ Last update: 2026-12-27 23:14 PST. ✅ = better in most runs on BOTH 2025 and 20
    ichimoku                    ➖ no real difference    -0.54   1 of 6                +1.09   5 of 6                
    candles_failed              ➖ no real difference    +0.13   4 of 6                +0.36   5 of 6                
    gold_clock                  ➖ no real difference    +0.20   4 of 6                +0.27   4 of 6                
+   candles_three_rare          ➖ no real difference    +0.22   4 of 6                +0.17   5 of 6                
    gold_cousins                ➖ no real difference    -0.60   2 of 6                +0.94   4 of 6                
+   pitchfork                   ➖ no real difference    -0.02   3 of 6                +0.34   5 of 6                
    candles_marubozu            ➖ no real difference    +0.02   2 of 6                +0.28   5 of 6                
    fed_speakers                ➖ no real difference    +0.52   6 of 6                -0.34   4 of 6                
    darvas_box                  ➖ no real difference    -0.53   1 of 6                +0.70   5 of 6                
    quasimodo                   ➖ no real difference    +0.13   5 of 6                -0.03   2 of 6                
    week_open                   ➖ no real difference    -0.75   1 of 6                +0.79   5 of 6                
+   candles_matching            ➖ no real difference    +0.21   5 of 6                -0.21   2 of 6                
    volume_spike                ➖ no real difference    -0.22   3 of 6                +0.21   4 of 6                
    week_month_levels           ➖ no real difference    -0.07   2 of 6                -0.02   3 of 6                
    candles_tower               ➖ no real difference    -0.46   0 of 6                +0.36   4 of 6                
    narrow_range                ➖ no real difference    -0.39   1 of 6                +0.22   5 of 6                
    candles_trap_2              ➖ no real difference    -0.14   1 of 6                -0.03   5 of 6                
    chart_new_8                 ➖ no real difference    -0.46   2 of 6                +0.28   4 of 6                
+   harmonic_xabcd              ➖ no real difference    -0.10   4 of 6                -0.16   2 of 6                
    candles_rare_5              ➖ no real difference    -0.22   2 of 6                -0.05   4 of 6                
    liquidity_sweep             ➖ no real difference    -0.18   2 of 6                -0.12   3 of 6                
    news_times                  ➖ no real difference    -0.51   0 of 6                +0.19   4 of 6                
@@ -391,6 +398,7 @@ Last update: 2026-12-27 23:14 PST. ✅ = better in most runs on BOTH 2025 and 20
    round_numbers               ➖ no real difference    -0.90   2 of 6                -0.55   2 of 6                
    news_uncertainty            ➖ no real difference    -2.57   0 of 6                +0.73   5 of 6                
    order_block                 ➖ no real difference    -1.76   0 of 6                -0.13   2 of 6                
+   fed_testimony               ❌ worse                 -1.18   0 of 6                -0.81   1 of 6                
    us_holidays                 ❌ worse                 -0.43   1 of 6                -1.65   0 of 6                
    wiki_attention              ➖ no real difference    -1.83   0 of 6                -1.25   2 of 6                
    fear_greed_yesterday        ❌ worse                 -2.43   0 of 3                -1.54   0 of 3                
