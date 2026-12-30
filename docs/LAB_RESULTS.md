@@ -1,6 +1,6 @@
 # Idea lab scoreboard (written by the automatic tester)
 
-Last update: 2026-12-28 10:17 PST. ✅ = better in most runs on BOTH 2025 and 2026.
+Last update: 2026-12-30 10:52 PST. ✅ = better in most runs on BOTH 2025 and 2026.
 
 ## Kinds of model
 
@@ -870,6 +870,42 @@ Last update: 2026-12-28 10:17 PST. ✅ = better in most runs on BOTH 2025 and 20
    2026   50.0%  (10,617)           51.0%  (6,286)            50.8%  (9,850)            52.3%  (618)                      59.5%  (163)
    ALL    50.1%  (212,213)          50.3%  (116,642)          50.0%  (204,635)          49.8%  (45,610)                   49.9%  (23,536)           
           > 50% in 6 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years            > 50% in 6 of 12 years    
+   In the last year the second half may not be finished yet, so it has fewer calls.
+
+📅 6 MONTHS → NEXT 6 MONTHS · GOLD · GOLD · 1h, 3h · right when ≥ 55% sure (number of sure calls)
+   year   support / resistance      candle patterns           both                      both, EVERYTHING before July      both, extra trees + additive blend, EVERYTHING before July
+   2015   49.9%  (8,603)            54.1%  (5,792)            51.9%  (8,404)            51.9%  (8,404)                    54.5%  (2,567)
+   2016   49.0%  (9,159)            48.5%  (4,274)            49.9%  (8,818)            53.0%  (5,144)                    56.9%  (934)
+   2017   52.4%  (8,916)            50.6%  (6,053)            51.7%  (9,018)            51.0%  (4,028)                    57.2%  (778)
+   2018   48.1%  (9,042)            50.8%  (5,985)            47.8%  (9,212)            51.0%  (3,513)                    56.1%  (776)
+   2019   50.7%  (9,115)            51.7%  (5,001)            49.5%  (9,044)            50.0%  (3,363)                    51.7%  (999)
+   2020   50.4%  (8,956)            49.4%  (5,582)            51.3%  (9,108)            50.5%  (2,798)                    55.9%  (426)
+   2021   48.1%  (8,430)            49.6%  (5,375)            49.5%  (8,432)            48.2%  (2,840)                    52.7%  (319)
+   2022   48.6%  (9,086)            49.8%  (5,172)            48.6%  (8,549)            48.9%  (1,840)                    55.3%  (123)
+   2023   50.5%  (8,542)            49.6%  (4,761)            52.5%  (8,403)            51.4%  (1,459)                    54.4%  (180)
+   2024   51.3%  (9,384)            50.5%  (5,752)            52.2%  (9,187)            54.0%  (1,126)                    51.2%  (123)
+   2025   52.0%  (9,169)            52.2%  (6,603)            52.9%  (9,526)            52.9%  (1,251)                    50.7%  (144)
+   2026   50.5%  (6,463)            51.7%  (3,770)            52.3%  (5,810)            50.0%  (792)                      55.8%  (138)
+   ALL    50.1%  (104,865)          50.8%  (64,120)           50.8%  (103,511)          51.2%  (36,558)                   54.8%  (7,507)            
+          > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 8 of 12 years            > 50% in 12 of 12 years   
+   In the last year the second half may not be finished yet, so it has fewer calls.
+
+📅 6 MONTHS → NEXT 6 MONTHS · FOREX · EURUSD, GBPUSD, USDJPY · 1h, 3h · right when ≥ 55% sure (number of sure calls)
+   year   support / resistance      candle patterns           both                      both, EVERYTHING before July      both, extra trees + additive blend, EVERYTHING before July
+   2015   49.6%  (16,408)           49.8%  (10,712)           49.6%  (16,023)           49.6%  (16,023)                   50.6%  (4,995)
+   2016   51.2%  (19,607)           49.9%  (9,778)            51.8%  (18,471)           50.2%  (8,569)                    56.3%  (631)
+   2017   50.3%  (17,822)           50.7%  (7,217)            50.3%  (16,974)           50.1%  (5,244)                    49.2%  (313)
+   2018   49.9%  (19,732)           50.6%  (9,776)            49.5%  (17,948)           49.0%  (4,052)                    39.7%  (189)
+   2019   50.3%  (18,067)           50.5%  (9,820)            49.3%  (16,688)           51.2%  (2,982)                    68.8%  (16)
+   2020   50.9%  (17,997)           49.4%  (8,899)            50.2%  (19,641)           51.7%  (1,845)                    never sure
+   2021   49.6%  (18,783)           49.6%  (9,792)            50.2%  (18,000)           46.3%  (1,891)                    71.4%  (14)
+   2022   50.9%  (18,285)           49.7%  (10,926)           50.1%  (17,121)           50.7%  (1,172)                    never sure
+   2023   49.4%  (19,573)           50.6%  (12,242)           48.8%  (19,010)           48.9%  (1,256)                    never sure
+   2024   48.3%  (17,432)           51.1%  (11,713)           48.5%  (17,806)           50.6%  (1,047)                    never sure
+   2025   50.8%  (17,890)           50.4%  (9,481)            51.7%  (17,103)           46.9%  (911)                      never sure
+   2026   50.0%  (10,617)           51.0%  (6,286)            50.8%  (9,850)            52.3%  (618)                      never sure
+   ALL    50.1%  (212,213)          50.3%  (116,642)          50.0%  (204,635)          49.8%  (45,610)                   50.9%  (6,158)            
+          > 50% in 6 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years    > 50% in 7 of 12 years            > 50% in 4 of 12 years    
    In the last year the second half may not be finished yet, so it has fewer calls.
 ```
 
