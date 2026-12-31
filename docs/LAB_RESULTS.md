@@ -1,6 +1,6 @@
 # Idea lab scoreboard (written by the automatic tester)
 
-Last update: 2026-12-31 14:02 PST. ✅ = better in most runs on BOTH 2025 and 2026.
+Last update: 2026-12-31 14:29 PST. ✅ = better in most runs on BOTH 2025 and 2026.
 
 ## Kinds of model
 
@@ -413,6 +413,7 @@ Last update: 2026-12-31 14:02 PST. ✅ = better in most runs on BOTH 2025 and 20
    fed_testimony               ❌ worse                 -1.18   0 of 6                -0.81   1 of 6                
    us_holidays                 ❌ worse                 -0.43   1 of 6                -1.65   0 of 6                
    wiki_attention              ➖ no real difference    -1.83   0 of 6                -1.25   2 of 6                
+   wiki_world                  ➖ no real difference    -2.70   0 of 6                -0.68   2 of 6                
    fear_greed_yesterday        ❌ worse                 -2.43   0 of 3                -1.54   0 of 3                
    fed_expected                ❌ worse                 -1.21   0 of 3                -3.08   0 of 3                
    fed_words                   ❌ worse                 -1.09   1 of 6                -3.43   0 of 6                
