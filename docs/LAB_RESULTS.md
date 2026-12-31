@@ -1,6 +1,6 @@
 # Idea lab scoreboard (written by the automatic tester)
 
-Last update: 2026-12-30 22:58 PST. ✅ = better in most runs on BOTH 2025 and 2026.
+Last update: 2026-12-31 00:22 PST. ✅ = better in most runs on BOTH 2025 and 2026.
 
 ## Kinds of model
 
@@ -484,6 +484,7 @@ Last update: 2026-12-30 22:58 PST. ✅ = better in most runs on BOTH 2025 and 20
    fed_press                   ❌ worse                 -1.87   0 of 3                -1.00   0 of 3                
    price_gap                   ❌ worse                 -1.11   1 of 6                -1.93   0 of 6                
    week_open                   ❌ worse                 -1.00   0 of 3                -2.17   0 of 3                
+   wiki_world                  ➖ no real difference    -2.83   0 of 6                -0.50   3 of 6                
    macd                        ➖ no real difference    -0.02   3 of 6                -3.45   0 of 6                
    fear_greed_yesterday        ❌ worse                 -2.18   1 of 6                -1.48   1 of 6                
    fed_expected                ➖ no real difference    +0.70   4 of 6                -4.45   0 of 6                
