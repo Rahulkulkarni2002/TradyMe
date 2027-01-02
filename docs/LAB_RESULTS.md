@@ -97,6 +97,89 @@ Last update: 2027-01-02 05:08 PST. ✅ = better in most runs on BOTH 2025 and 20
    three families blend (trees, additive, straight line)   48.7%  (47.4 – 49.7)      49.0%  (47.6 – 49.7)      2025: 0 of 4 · 2026: 0 of 4       1,492
 
    average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
+🧠 MODEL CHOICE · GOLD
+
+🧠 C · THE FAIR COMPARISON · GOLD · GOLD · 1h, 3h · every model scored on the SAME number of calls · 4 runs
+                                                           most-sure 10% · 2025    most-sure 10% · 2026    most-sure 25% · 2025    most-sure 25% · 2026    better than now at 10% (runs)
+   gradient boosting (now)                                 54.3%  (52.1 – 56.8)    53.0%  (52.3 – 53.3)    52.8%  (52.6 – 53.1)    50.7%  (50.0 – 51.3)    —
+   random forest                                           55.9%  (54.7 – 56.6)    52.1%  (50.5 – 54.8)    53.5%  (52.9 – 54.3)    49.3%  (48.2 – 50.2)    2025: 2 of 4 · 2026: 1 of 4
+   extra trees                                             56.2%  (55.6 – 57.0)    53.8%  (52.6 – 55.0)    53.5%  (53.3 – 53.9)    50.6%  (50.3 – 51.5)    2025: 3 of 4 · 2026: 3 of 4
+   careful gradient boosting                               55.5%  (53.3 – 57.1)    51.6%  (50.7 – 53.0)    53.3%  (51.7 – 54.4)    49.6%  (49.3 – 50.0)    2025: 3 of 4 · 2026: 0 of 4
+   forest + careful boosting blend                         56.7%  (55.1 – 57.8)    53.0%  (52.2 – 53.8)    54.0%  (52.9 – 54.7)    49.3%  (48.6 – 49.9)    2025: 4 of 4 · 2026: 2 of 4
+   careful extra trees                                     54.9%  (53.1 – 57.2)    53.2%  (51.0 – 54.7)    53.1%  (52.7 – 54.0)    50.5%  (49.9 – 51.3)    2025: 1 of 4 · 2026: 3 of 4
+   second opinion (two models)                             53.1%  (51.0 – 55.8)    51.7%  (50.9 – 53.2)    52.5%  (51.6 – 53.5)    49.7%  (49.4 – 49.9)    2025: 1 of 4 · 2026: 1 of 4
+   calibrated gradient boosting                            54.4%  (51.5 – 55.9)    51.9%  (50.4 – 52.8)    53.0%  (51.8 – 53.8)    50.1%  (48.0 – 51.1)    2025: 2 of 4 · 2026: 1 of 4
+   similar past moments (nearest neighbours)               53.5%  (52.4 – 55.3)    50.1%  (49.4 – 51.6)    52.3%  (51.7 – 52.7)    49.5%  (48.0 – 50.6)    2025: 2 of 4 · 2026: 0 of 4
+   additive boosting (no interactions)                     53.3%  (51.9 – 54.6)    56.1%  (54.1 – 57.0)    52.6%  (51.5 – 53.3)    52.0%  (51.2 – 52.6)    2025: 2 of 4 · 2026: 4 of 4
+   curved border (kernel machine)                          53.8%  (52.7 – 54.3)    51.1%  (50.1 – 53.1)    51.7%  (51.5 – 51.9)    50.0%  (49.6 – 50.5)    2025: 1 of 4 · 2026: 1 of 4
+   smooth additive curves (GAM)                            50.1%  (48.8 – 51.1)    52.8%  (52.2 – 53.2)    51.1%  (50.5 – 52.5)    50.3%  (50.1 – 50.7)    2025: 0 of 4 · 2026: 2 of 4
+   extra trees + boosting blend                            55.7%  (53.9 – 57.3)    54.1%  (53.6 – 54.5)    53.6%  (53.4 – 54.1)    50.7%  (50.1 – 51.2)    2025: 4 of 4 · 2026: 4 of 4
+   stacking (three models, learned weights)                53.4%  (51.9 – 55.4)    52.8%  (51.0 – 53.9)    52.2%  (51.3 – 52.6)    51.0%  (50.4 – 51.7)    2025: 1 of 4 · 2026: 2 of 4
+   three-way blend (extra trees, boosting, additive)       56.3%  (55.5 – 57.8)    54.5%  (54.2 – 54.7)    53.6%  (53.3 – 53.9)    51.1%  (50.3 – 52.0)    2025: 4 of 4 · 2026: 4 of 4
+   boosting on random halves of the inputs                 52.9%  (51.5 – 55.1)    52.1%  (51.6 – 52.6)    52.3%  (51.2 – 53.2)    50.4%  (49.7 – 51.0)    2025: 0 of 4 · 2026: 0 of 4
+   shrinkage discriminant (LDA)                            53.9%  (51.6 – 56.1)    53.3%  (52.5 – 54.3)    54.0%  (52.5 – 54.6)    52.4%  (52.0 – 53.0)    2025: 2 of 4 · 2026: 2 of 4
+   totally random trees                                    54.5%  (51.6 – 58.2)    53.7%  (52.2 – 55.5)    53.5%  (51.6 – 54.5)    51.4%  (49.8 – 52.6)    2025: 2 of 4 · 2026: 3 of 4
+   extra trees + additive blend                            56.2%  (54.5 – 57.5)    55.5%  (53.8 – 56.9)    53.5%  (52.5 – 54.2)    51.5%  (51.3 – 51.9)    2025: 4 of 4 · 2026: 4 of 4
+   naive Bayes (every input votes alone)                   51.7%  (50.9 – 52.6)    49.8%  (49.2 – 50.6)    52.5%  (52.2 – 52.7)    50.8%  (50.2 – 52.0)    2025: 1 of 4 · 2026: 0 of 4
+   three families blend (trees, additive, straight line)   56.1%  (54.5 – 57.6)    55.5%  (54.6 – 56.1)    53.9%  (52.9 – 54.7)    51.9%  (51.6 – 52.3)    2025: 4 of 4 · 2026: 4 of 4
+
+   average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
+
+🧠 MODEL CHOICE · FOREX
+
+🧠 C · THE FAIR COMPARISON · FOREX · EURUSD, GBPUSD, USDJPY · 1h, 3h · every model scored on the SAME number of calls · 4 runs
+                                                           most-sure 10% · 2025    most-sure 10% · 2026    most-sure 25% · 2025    most-sure 25% · 2026    better than now at 10% (runs)
+   gradient boosting (now)                                 51.0%  (50.5 – 51.5)    51.1%  (49.6 – 52.0)    50.3%  (49.6 – 51.0)    50.8%  (49.6 – 51.6)    —
+   random forest                                           49.7%  (49.4 – 50.4)    51.3%  (50.8 – 52.5)    50.0%  (49.9 – 50.3)    51.1%  (50.9 – 51.5)    2025: 0 of 4 · 2026: 2 of 4
+   extra trees                                             50.5%  (49.8 – 51.1)    53.3%  (52.7 – 54.1)    50.2%  (49.9 – 50.4)    52.0%  (51.1 – 52.6)    2025: 0 of 4 · 2026: 4 of 4
+   careful gradient boosting                               51.6%  (50.4 – 52.7)    52.1%  (50.6 – 53.1)    50.5%  (49.7 – 51.5)    51.6%  (50.7 – 51.9)    2025: 3 of 4 · 2026: 4 of 4
+   forest + careful boosting blend                         51.1%  (50.2 – 51.4)    51.8%  (51.2 – 52.8)    50.3%  (50.0 – 50.7)    51.2%  (50.7 – 52.1)    2025: 2 of 4 · 2026: 3 of 4
+   careful extra trees                                     50.3%  (49.8 – 51.0)    53.0%  (52.3 – 53.5)    49.9%  (49.7 – 50.1)    51.5%  (51.0 – 51.9)    2025: 0 of 4 · 2026: 4 of 4
+   second opinion (two models)                             51.4%  (51.0 – 51.9)    50.4%  (49.3 – 51.2)    50.6%  (50.2 – 50.9)    50.8%  (50.1 – 51.4)    2025: 3 of 4 · 2026: 0 of 4
+   calibrated gradient boosting                            51.3%  (49.6 – 52.6)    51.0%  (50.4 – 51.4)    50.6%  (50.0 – 51.4)    50.8%  (50.1 – 51.8)    2025: 3 of 4 · 2026: 1 of 4
+   similar past moments (nearest neighbours)               50.7%  (49.8 – 51.7)    50.4%  (49.0 – 51.2)    50.2%  (49.8 – 50.4)    51.0%  (50.3 – 51.5)    2025: 1 of 4 · 2026: 0 of 4
+   additive boosting (no interactions)                     48.8%  (47.8 – 49.8)    50.3%  (48.5 – 52.3)    49.4%  (49.2 – 49.6)    50.8%  (49.8 – 51.3)    2025: 0 of 4 · 2026: 1 of 4
+   curved border (kernel machine)                          48.5%  (47.7 – 49.7)    51.7%  (50.0 – 52.8)    49.6%  (49.0 – 50.0)    51.4%  (50.5 – 51.9)    2025: 0 of 4 · 2026: 3 of 4
+   smooth additive curves (GAM)                            49.9%  (49.3 – 50.6)    51.9%  (50.3 – 53.1)    49.8%  (49.4 – 50.1)    52.1%  (51.2 – 52.8)    2025: 0 of 4 · 2026: 4 of 4
+   extra trees + boosting blend                            50.9%  (50.3 – 51.8)    52.5%  (51.6 – 53.6)    50.5%  (50.0 – 50.6)    51.5%  (50.9 – 52.2)    2025: 2 of 4 · 2026: 4 of 4
+   stacking (three models, learned weights)                51.0%  (50.6 – 51.2)    50.8%  (48.4 – 52.2)    50.4%  (49.5 – 51.2)    50.5%  (49.1 – 51.5)    2025: 2 of 4 · 2026: 2 of 4
+   three-way blend (extra trees, boosting, additive)       50.8%  (49.9 – 51.5)    52.6%  (51.9 – 53.8)    50.4%  (50.2 – 50.6)    51.7%  (51.2 – 52.5)    2025: 1 of 4 · 2026: 4 of 4
+   boosting on random halves of the inputs                 51.6%  (49.8 – 52.4)    52.3%  (51.5 – 52.9)    50.6%  (50.1 – 50.9)    50.6%  (50.4 – 50.7)    2025: 3 of 4 · 2026: 3 of 4
+   shrinkage discriminant (LDA)                            50.1%  (50.0 – 50.4)    53.4%  (52.9 – 54.0)    50.1%  (49.6 – 50.6)    52.3%  (52.0 – 52.6)    2025: 0 of 4 · 2026: 4 of 4
+   totally random trees                                    49.6%  (49.3 – 49.9)    53.0%  (52.3 – 53.8)    49.9%  (49.7 – 50.0)    52.1%  (51.6 – 52.5)    2025: 0 of 4 · 2026: 4 of 4
+   extra trees + additive blend                            50.0%  (49.0 – 50.5)    53.4%  (52.9 – 53.9)    50.0%  (49.4 – 50.4)    51.7%  (51.0 – 52.6)    2025: 0 of 4 · 2026: 4 of 4
+   naive Bayes (every input votes alone)                   49.8%  (49.5 – 50.1)    53.2%  (51.8 – 54.2)    50.4%  (50.1 – 50.5)    51.0%  (50.9 – 51.1)    2025: 0 of 4 · 2026: 4 of 4
+   three families blend (trees, additive, straight line)   50.1%  (49.3 – 50.9)    54.2%  (53.2 – 55.1)    49.9%  (49.5 – 50.2)    52.4%  (51.8 – 53.0)    2025: 0 of 4 · 2026: 4 of 4
+
+   average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
+
+🧠 MODEL CHOICE · CRYPTO
+
+🧠 C · THE FAIR COMPARISON · CRYPTO · BTC, ETH, SOL, XRP · 1h, 3h · every model scored on the SAME number of calls · 4 runs
+                                                           most-sure 10% · 2025    most-sure 10% · 2026    most-sure 25% · 2025    most-sure 25% · 2026    better than now at 10% (runs)
+   gradient boosting (now)                                 53.1%  (52.4 – 53.6)    51.0%  (50.2 – 51.5)    52.9%  (52.8 – 53.1)    51.3%  (51.0 – 51.7)    —
+   random forest                                           53.1%  (52.6 – 53.3)    51.3%  (51.1 – 51.6)    52.4%  (52.3 – 52.6)    51.8%  (51.7 – 52.0)    2025: 2 of 4 · 2026: 3 of 4
+   extra trees                                             53.8%  (53.3 – 54.2)    51.7%  (51.4 – 51.8)    53.2%  (53.0 – 53.3)    51.9%  (51.5 – 52.1)    2025: 3 of 4 · 2026: 4 of 4
+   careful gradient boosting                               53.0%  (52.7 – 53.2)    50.4%  (50.1 – 50.8)    52.8%  (52.5 – 53.0)    51.0%  (50.8 – 51.2)    2025: 1 of 4 · 2026: 1 of 4
+   forest + careful boosting blend                         53.4%  (53.3 – 53.5)    50.9%  (50.6 – 51.3)    52.8%  (52.6 – 53.0)    51.5%  (51.4 – 51.5)    2025: 2 of 4 · 2026: 2 of 4
+   careful extra trees                                     53.9%  (53.7 – 54.1)    52.0%  (51.6 – 52.2)    53.2%  (53.1 – 53.3)    51.8%  (51.4 – 52.2)    2025: 4 of 4 · 2026: 4 of 4
+   second opinion (two models)                             52.8%  (52.5 – 53.4)    51.1%  (50.8 – 51.7)    52.7%  (52.4 – 52.9)    51.6%  (51.1 – 52.3)    2025: 2 of 4 · 2026: 3 of 4
+   calibrated gradient boosting                            53.5%  (53.0 – 54.1)    50.8%  (50.2 – 51.8)    52.5%  (52.0 – 52.8)    51.3%  (51.2 – 51.5)    2025: 4 of 4 · 2026: 2 of 4
+   similar past moments (nearest neighbours)               50.6%  (50.4 – 51.3)    51.3%  (50.6 – 52.2)    51.4%  (51.2 – 51.9)    51.0%  (50.5 – 51.4)    2025: 0 of 4 · 2026: 3 of 4
+   additive boosting (no interactions)                     51.5%  (50.5 – 52.1)    50.0%  (49.1 – 50.5)    52.0%  (51.8 – 52.3)    50.9%  (50.7 – 51.2)    2025: 0 of 4 · 2026: 1 of 4
+   curved border (kernel machine)                          52.4%  (51.7 – 53.8)    51.3%  (50.4 – 52.0)    52.5%  (52.2 – 52.7)    51.1%  (50.3 – 51.3)    2025: 1 of 4 · 2026: 3 of 4
+   smooth additive curves (GAM)                            52.7%  (52.4 – 53.2)    49.5%  (49.3 – 49.7)    52.5%  (52.2 – 52.6)    50.6%  (50.3 – 50.7)    2025: 1 of 4 · 2026: 0 of 4
+   extra trees + boosting blend                            53.8%  (53.2 – 54.2)    51.4%  (50.9 – 51.8)    53.2%  (53.0 – 53.4)    51.7%  (51.4 – 52.0)    2025: 4 of 4 · 2026: 3 of 4
+   stacking (three models, learned weights)                54.1%  (53.8 – 54.3)    51.3%  (51.1 – 51.6)    53.1%  (53.0 – 53.3)    51.6%  (51.4 – 51.9)    2025: 4 of 4 · 2026: 2 of 4
+   three-way blend (extra trees, boosting, additive)       53.7%  (53.2 – 54.0)    51.4%  (51.1 – 51.7)    53.2%  (53.0 – 53.3)    51.5%  (51.4 – 51.6)    2025: 4 of 4 · 2026: 4 of 4
+   boosting on random halves of the inputs                 53.4%  (52.9 – 53.8)    51.1%  (50.8 – 51.5)    52.9%  (52.7 – 53.1)    51.4%  (51.1 – 51.7)    2025: 2 of 4 · 2026: 2 of 4
+   shrinkage discriminant (LDA)                            52.4%  (52.1 – 52.7)    50.4%  (50.0 – 50.6)    53.0%  (52.8 – 53.2)    50.8%  (50.8 – 50.9)    2025: 1 of 4 · 2026: 1 of 4
+   totally random trees                                    53.1%  (52.7 – 53.5)    51.1%  (50.7 – 51.5)    52.8%  (52.7 – 53.0)    51.5%  (51.4 – 51.6)    2025: 2 of 4 · 2026: 2 of 4
+   extra trees + additive blend                            53.6%  (53.5 – 53.9)    51.4%  (50.8 – 51.8)    53.1%  (52.9 – 53.3)    51.6%  (51.4 – 51.9)    2025: 3 of 4 · 2026: 4 of 4
+   naive Bayes (every input votes alone)                   51.4%  (50.8 – 51.8)    48.7%  (48.2 – 49.0)    50.5%  (50.2 – 50.9)    49.8%  (49.7 – 49.9)    2025: 0 of 4 · 2026: 0 of 4
+   three families blend (trees, additive, straight line)   53.5%  (53.2 – 53.8)    51.0%  (50.6 – 51.4)    53.1%  (52.9 – 53.3)    51.4%  (51.2 – 51.7)    2025: 3 of 4 · 2026: 3 of 4
+
+   average (lowest – highest). A change is only real if it is better in most runs on BOTH years.
 ```
 
 ## Inputs (patterns, candle patterns, news, other ideas)
